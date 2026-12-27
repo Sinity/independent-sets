@@ -1,0 +1,1003 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={A degree-sequence lower bound for hard-core variance},pdfauthor={Sinity}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{example}{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\newcommand{\br}[1]{\left\langle #1\right\rangle}
+\raggedbottom
+\begin{document}
+\title{A degree-sequence lower bound for hard-core variance}
+\author{Sinity}
+\date{27 December 2026}
+\maketitle
+
+\begin{abstract}
+Let $I$ be a random independent set of a finite graph $G$, drawn with
+probability proportional to $\lambda^{|I|}$, where $\lambda>0$. We prove
+\[
+  \Var|I|\ \ge\ \sum_{v\in V(G)}\frac{\lambda}{(1+(d_v+1)\lambda)^2},
+\]
+where $d_v$ is the degree of $v$, with equality exactly when $G$ is a
+disjoint union of complete graphs. Davies, Sandhu and Tan had suggested that
+such a bound is plausible, and Zhang and Xu proved it with every degree
+replaced by the maximum degree. Our theorem allows a different
+activity at each vertex. Integrating it once gives the lower bound for $\E|I|$
+conjectured by Davies and Kang and proved by OpenAI Codex and Davis, and
+integrating twice gives the lower bound of Sah, Sawhney, Stoner and Zhao for
+the partition function. Letting $\lambda\to\infty$ gives a sharp lower bound for the ratio of the numbers of
+independent sets of the two largest sizes. The proof studies a
+minimal counterexample, in which every edge must join a local maximum to a
+local minimum of a certain vertex probability. It then uses a comparison of
+squares from the work of Codex and Davis, whose proof we include. Lean verifies both bounds and their equality cases.
+We give the precise scope of the formal verification in Section~\ref{sec:lean}.
+\end{abstract}
+
+\section{Introduction}
+
+Let $G$ be a finite simple graph with a real activity $x_i\ge0$ at each vertex
+$i$. The \emph{hard-core model} is the random independent set $I$ with
+\[
+  \Pr(I=S)=\frac1Z\prod_{i\in S}x_i ,\qquad
+  Z=Z(G,x)=\sum_{S\text{ independent}}\ \prod_{i\in S}x_i .
+\]
+The empty set is independent and has weight $1$, so $Z\ge1$. Write $N(i)$ for
+the set of neighbors of $i$ and $N[i]=N(i)\cup\{i\}$. Put
+\[
+  s_i=\sum_{j\in N[i]}x_j ,\qquad
+  V(G,x)=\Var|I| ,\qquad
+  B(G,x)=\sum_i\frac{x_i}{(1+s_i)^2} .
+\]
+
+\begin{theorem}\label{main}
+For every finite simple graph $G$ and all activities $x_i\ge0$,
+\[
+  \Var|I|\ \ge\ \sum_i\frac{x_i}{(1+s_i)^2}.
+\]
+Equality holds if and only if every connected component of the subgraph
+induced on $\{i:x_i>0\}$ is complete.
+\end{theorem}
+
+At common activity $x_i=\lambda$ we have $s_i=(d_i+1)\lambda$, where $d_i$ is
+the degree.
+
+\begin{corollary}\label{common}
+Let $\lambda>0$ and let every vertex have activity $\lambda$. Then
+\[
+  \Var|I|\ \ge\ \sum_i\frac{\lambda}{(1+(d_i+1)\lambda)^2},
+\]
+with equality if and only if $G$ is a disjoint union of complete graphs.
+\end{corollary}
+
+Each summand is the variance contributed by one vertex of a complete graph
+$K_{d_i+1}$, since a complete graph on $m$ vertices has size variance
+$m\lambda/(1+m\lambda)^2$. The \emph{variance fraction} in the literature is
+$\Var|I|/n$ on a graph with $n\ge1$ vertices, so the corollary bounds it below
+by the average of the variance fractions of the graphs $K_{d_i+1}$.
+
+\begin{example}
+On the path with three vertices at $\lambda=1$ the five independent sets are
+equally likely. The variance is $2/5$, the bound of Corollary~\ref{common} is
+$2/9+1/16=41/144$, and the same bound with every degree replaced by the maximum
+degree is $3/16$.
+\end{example}
+
+Two features of the weighted statement deserve care. The denominator involves
+the total activity of the closed neighborhood, and $(d_i+1)x_i$ cannot be used
+in its place. On a single edge with activities $1$ and $2$ the variance is
+$3/16$, while $1/(1+2)^2+2/(1+4)^2=43/225$ is larger. Also, the equality
+condition sees only vertices of positive activity. A path with activities
+$1,0,2$ along it has variance $1/4+2/9=17/36$ and attains equality, although the
+path itself is not complete.
+
+\paragraph{Earlier work.}
+Davies, Sandhu and Tan \cite[Conjecture~1.6]{DST} conjectured that
+$\Var|I|/n\ge\lambda/(1+(\Delta+1)\lambda)^2$ when $G$ has maximum degree
+$\Delta$. Immediately afterwards they call it plausible that the
+corresponding bound with the whole degree sequence holds. This is
+Corollary~\ref{common}. Zhang and Xu \cite[Theorem~1.3]{ZX} proved the bound
+for the maximum degree, with its equality case. For the mean, the analogous inequality
+\begin{equation}\label{meanintro}
+  \E|I|\ \ge\ \sum_i\frac{x_i}{1+s_i}
+\end{equation}
+was proved for small common activity in \cite[Theorem~1.3]{DST} and conjectured
+for every common activity by Davies and Kang \cite[Conjecture~A]{DK}. OpenAI
+Codex and Davis \cite{CD} proved it with arbitrary activities.
+
+Two parts of our argument come from \cite{CD}. One is the plan of varying the activities at a
+minimal counterexample until its edges are ordered by a vertex probability.
+There it is applied to the ratio of the two sides of \eqref{meanintro}. Here
+we apply it to the difference of the two sides of Theorem~\ref{main}, where
+the variance is no longer linear in the law and the case of an induced path
+needs a new estimate (Section~\ref{sec:path}). The other part is the
+endgame, consisting of Propositions~\ref{score} and~\ref{squares}, which we use
+unchanged. We give their proofs so that the paper is self-contained apart from
+standard facts.
+
+\section{The reduction to ordered bipartite graphs}\label{sec:reduction}
+
+\subsection{Preliminaries}
+
+Let $A_i$ be the event $I\cap N[i]=\varnothing$ and put
+\[
+  a_i=\Pr(A_i),\qquad q_i=\frac1{1+s_i},\qquad p_i=\Pr(i\in I).
+\]
+We call $a_i$ the \emph{vacancy} of $i$. Adding $i$ is a bijection from the
+independent sets that avoid $N[i]$ to those that contain $i$, and it multiplies
+the weight by $x_i$. We call this \emph{insertion}. In particular
+\begin{equation}\label{insertion}
+  p_i=x_ia_i ,\qquad \frac{\partial Z}{\partial x_i}=Za_i .
+\end{equation}
+
+Write $\Phi=V-B$. We say that $(G,x)$ is a \emph{clique instance} if every
+component of the subgraph induced on $\{x_i>0\}$ is complete. Deleting a vertex
+of activity zero changes neither the law of $I$ nor $B$. On a complete graph
+with total activity $s$ the size $|I|$ is $1$ with probability $s/(1+s)$ and
+otherwise $0$, so
+\[
+  V=\frac{s}{(1+s)^2}=\sum_i\frac{x_i}{(1+s)^2}=B .
+\]
+Both $V$ and $B$ add over connected components, because the choices in
+different components are independent. Hence $\Phi=0$ for every clique instance,
+and Theorem~\ref{main} says that $\Phi>0$ for every other instance.
+
+\begin{proposition}\label{reduction}
+Suppose some instance that is not a clique instance has $\Phi\le0$. Then there is an
+instance $(G,x)$ with $\Phi(G,x)\le0$, with all activities positive and at least one edge,
+whose vertex set has a partition $U\sqcup W$ such that every edge joins some
+$u\in U$ to some $w\in W$ with $a_u>a_w$.
+\end{proposition}
+
+The rest of this section proves the proposition.
+
+\subsection{A minimal counterexample}
+
+Let the given instance have $n$ vertices and total activity $T$. Consider all
+instances with at most $n$ vertices, nonnegative activities and total activity
+at most $T$. Up to isomorphism there are finitely many graphs, and for each of
+them the activities range over a compact set on which $\Phi$ is continuous, since
+$Z\ge1$. Let $c\le0$ be the minimum of $\Phi$. Thus
+\begin{equation}\label{admissible}
+  \Phi(H,y)\ge c\quad\text{whenever $H$ has at most $n$ vertices, $y\ge0$ and
+  $\textstyle\sum y_v\le T$.}
+\end{equation}
+Some minimizer is not a clique instance. If $c<0$ this is true of every
+minimizer, and if $c=0$ the given instance is one. Delete its vertices of
+activity zero, and among all minimizers obtained in this way that are not clique instances
+choose one, $(G,x)$, with the fewest vertices. It has positive activities and
+at least one edge. All quantities below refer to $(G,x)$ unless we say otherwise.
+
+\medskip\noindent\textbf{Claim 1.} \emph{Distinct vertices have distinct closed neighborhoods.}
+
+\smallskip
+Suppose $N[i]=N[j]$ with $i\ne j$. Then $i$ and $j$ are adjacent. Delete $j$ and
+give $i$ the activity $x_i+x_j$. An independent set contains at most one of
+$i,j$, and either choice excludes the same other vertices, so the law of $|I|$
+is unchanged. The remaining sums $s_v$ are unchanged as well, and the terms of $i$ and $j$ in $B$
+combine to $(x_i+x_j)q_i^2$. Hence the smaller instance has the same total
+activity and the same $\Phi=c$. By the choice of $G$ it is a clique instance. But
+$G$ is recovered by replacing $i$ with two adjacent vertices that have the same
+other neighbors, which keeps every component complete. This contradicts the choice
+of $(G,x)$.
+
+\subsection{Moving activity inside a clique}
+
+\noindent\textbf{Claim 2.} \emph{Let $Q$ be a set of pairwise adjacent vertices and
+let $h\in\R^{V(G)}$ vanish outside $Q$ and satisfy $\sum_vh_v=0$ and
+$\sum_vh_va_v=0$. Then $\sum_{v\in N[w]}h_v=0$ for every vertex $w$.}
+
+\smallskip
+Put $u_w=\sum_{v\in N[w]}h_v$ and suppose that some $u_w\neq0$. For $w\in Q$ we
+have $Q\subseteq N[w]$ and $u_w=0$, so this $w$ lies outside $Q$. Take $t>0$ so small that
+$x\pm th$ are positive. Both have the same total activity as $x$. We mark quantities at
+$x\pm th$ by $\pm$.
+
+An independent set contains at most one vertex of $Q$, so its weight is an
+affine function of $t$. Therefore $Z$ is affine in $t$ too, with slope $\sum_vh_vZa_v=0$ by
+\eqref{insertion}. So $Z_+=Z_-=Z$, and the law of $|I|$ at $x$ is the average of
+the laws at $x\pm th$. Variance is concave as a function of the law, and so
+$V\ge\frac12(V_++V_-)$.
+
+In $B$, the terms of $v\in Q$ have fixed denominators and average to their value
+at $x$. The terms of $v\notin Q$ have a fixed numerator $x_v$ and
+denominators $(1+s_v\pm tu_v)^2$. By convexity of $s\mapsto(1+s)^{-2}$ their average is at least the value at $x$, and it is
+strictly larger for $v=w$. Hence $B<\frac12(B_++B_-)$, and
+$\frac12(\Phi_++\Phi_-)<\Phi=c$. This contradicts \eqref{admissible}.
+
+\medskip\noindent\textbf{Claim 3.} \emph{Adjacent vertices have different vacancies.}
+
+\smallskip
+If $i$ and $j$ are adjacent with $a_i=a_j$, apply Claim~2 to $Q=\{i,j\}$ with $h_i=1$ and
+$h_j=-1$. Every closed neighborhood $N[w]$ then contains both of $i,j$ or neither, so
+$N[i]=N[j]$, contrary to Claim~1.
+
+\subsection{Paths with increasing vacancies}\label{sec:path}
+
+\noindent\textbf{Claim 4.} \emph{There are no distinct vertices $i,j,k$ with $j$ adjacent to $i$
+and $k$ and $a_i<a_j<a_k$.}
+
+\smallskip
+Suppose there are. Let
+\[
+  p=\frac{a_k-a_j}{a_k-a_i},\qquad q=1-p=\frac{a_j-a_i}{a_k-a_i},
+\]
+so that $p,q>0$ and $pa_i+qa_k=a_j$. Let $h_i=p$, $h_j=-1$, $h_k=q$ and $h_v=0$ for all
+other $v$. Then $\sum_vh_v=0$ and $\sum_vh_va_v=0$.
+
+\smallskip
+\emph{Case 1: $i$ and $k$ are adjacent.} Claim 2 applies to $Q=\{i,j,k\}$. The
+sums of $h$ over the nonempty proper subsets of $Q$ are $p$, $q$, $-1$, $-q$, $-p$ and
+$1$, and none of them is zero. So every closed neighborhood contains all of $Q$ or none of it, and
+$N[i]=N[j]$, contrary to Claim~1.
+
+\smallskip
+\emph{Case 2: $i$ and $k$ are not adjacent.} Let $G^+$ be the graph $G$ with the edge
+$ik$ added, with the same activities $x$, and mark its quantities by a
+superscript $+$. Take $t>0$ so small that $x\pm th$ are positive, and mark
+quantities of $G$ at these activities by subscripts $\pm$. All of these instances are
+admissible in \eqref{admissible}. A bar denotes the average of the two signs,
+so that $\overline V=\frac12(V_++V_-)$ and $\overline B=\frac12(B_++B_-)$. Put
+\[
+  \eta=\frac{t^2pq}{x_ix_k}>0,\qquad L=B-B^+,\qquad \varphi(s)=\frac1{(1+s)^2}.
+\]
+Only $s_i$ and $s_k$ change when the edge is added. The function $\varphi$ is strictly decreasing and
+strictly convex, so
+\begin{equation}\label{loss}
+\begin{aligned}
+  0<L&=x_i\bigl(\varphi(s_i)-\varphi(s_i+x_k)\bigr)+x_k\bigl(\varphi(s_k)-\varphi(s_k+x_i)\bigr)\\
+  &<x_ix_k\bigl(-\varphi'(s_i)-\varphi'(s_k)\bigr).
+\end{aligned}
+\end{equation}
+Since $V^+-B^+\ge c=V-B$ by \eqref{admissible}, we also have
+\begin{equation}\label{edgegap}
+  V-V^+\le L .
+\end{equation}
+We make no claim about the sign of $V-V^+$.
+
+\smallskip
+\emph{The variance rises by at most $\eta L$.} Let $\omega(S)$ be the weight of the
+independent set $S$ of $G$ at activities $x$. Let $\omega^+(S)=\omega(S)$ if $S$ does not
+contain both $i$ and $k$, and $\omega^+(S)=0$ if it does. These are the weights
+for $G^+$. If $S$ contains both $i$ and $k$, then it does not contain $j$, and the average of its
+weights at $x\pm th$ is $\omega(S)$ times
+\[
+  \frac{(x_i+tp)(x_k+tq)+(x_i-tp)(x_k-tq)}{2x_ix_k}=1+\eta .
+\]
+Every other independent set contains at most one of $i,j,k$. Its weight is
+affine in $t$, and the average is $\omega(S)$. In both cases the averaged weight is
+\begin{equation}\label{mixture}
+  \overline\omega(S)=(1+\eta)\,\omega(S)-\eta\,\omega^+(S).
+\end{equation}
+The linear term in $t$ of the partition function is $\sum_vh_vZa_v=0$ and its
+quadratic term does not depend on the sign, so $Z_+=Z_-=\overline Z$, where
+$\overline Z=(1+\eta)Z-\eta Z^+$. Since $Z^+\le Z$ we have $\overline Z\ge Z\ge Z^+$.
+
+Let $M=\E|I|$ at $x$. The mean square distance of a random variable from a constant is at least its
+variance. We use this for the two laws at $x\pm th$ and also for the law on $G^+$, which enters
+\eqref{mixture} with a negative sign. This gives
+\begin{align*}
+  \overline Z\,\overline V
+  &\le\sum_S(|S|-M)^2\,\overline\omega(S)
+   =(1+\eta)ZV-\eta\sum_S(|S|-M)^2\omega^+(S)\\
+  &\le(1+\eta)ZV-\eta Z^+V^+
+   =\overline Z\,V+\eta Z^+(V-V^+).
+\end{align*}
+By \eqref{edgegap}, and since $L>0$ and $Z^+\le\overline Z$,
+\begin{equation}\label{vup}
+  \overline V-V\le\eta\,\frac{Z^+}{\overline Z}\,L\le\eta L .
+\end{equation}
+
+\smallskip
+\emph{The benchmark rises by more than $\eta L$.} The sums $s_i,s_j,s_k$ change at
+$x\pm th$ by $\pm t$ times
+\[
+  h_i+h_j=-q,\qquad h_i+h_j+h_k=0,\qquad h_j+h_k=-p .
+\]
+The average of the terms of $j$ is therefore unchanged. For $v\notin\{i,j,k\}$ the numerator is
+fixed, and by convexity the average does not decrease. For $i$ we use that
+$\varphi$ lies strictly above its tangent at $s_i$ away from $s_i$. The two terms are
+\[
+  (x_i\pm tp)\,\varphi(s_i\mp tq)>(x_i\pm tp)\bigl(\varphi(s_i)\mp tq\,\varphi'(s_i)\bigr),
+\]
+and the right sides average to $x_i\varphi(s_i)-t^2pq\,\varphi'(s_i)$. The same argument applies to $k$
+with $p$ and $q$ exchanged. Together with \eqref{loss},
+\[
+  \overline B-B>t^2pq\bigl(-\varphi'(s_i)-\varphi'(s_k)\bigr)
+  =\eta\,x_ix_k\bigl(-\varphi'(s_i)-\varphi'(s_k)\bigr)>\eta L .
+\]
+With \eqref{vup} this gives $\frac12(\Phi_++\Phi_-)<\Phi=c$, contrary to
+\eqref{admissible}. This proves Claim~4.
+
+\subsection{The ordering}\label{sec:ordering}
+
+By Claim~3 the vacancy of a vertex differs from those of all its neighbors. By
+Claim~4 it cannot lie strictly between the vacancies of two of them. So every
+vertex that is not isolated has a vacancy larger than those of all its neighbors, or
+smaller than those of all its neighbors. Let $U$ contain the vertices of the first kind
+and all isolated vertices, and let $W$ contain those of the second kind. Two
+adjacent vertices cannot be of the same kind. So every edge joins $U$ to $W$,
+with the larger vacancy in $U$. This proves Proposition~\ref{reduction}. \qed
+
+\begin{remark}
+Adding an edge can increase the variance, which is why \eqref{edgegap} is only an
+upper bound for $V-V^+$. On the path $1$--$2$--$3$--$4$ with activities $1,4,2,2$ the variance is
+$15/44$, and after adding the edge between $1$ and $3$ it is $139/400$.
+\end{remark}
+
+\section{The ordered case}\label{sec:ordered}
+
+The next two propositions are due to OpenAI Codex and Davis \cite{CD}.
+
+\begin{proposition}[{\cite{CD}}]\label{score}
+For every finite simple graph and all activities $x_i\ge0$,
+\[
+  \Var|I|\ \ge\ \sum_ix_ia_i^2+\sum_{ij\in E(G)}x_ix_j\Pr(A_i\cap A_j)(a_i-a_j)^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+Put $X=|I|$ and $Y_i=\one_{i\in I}-x_i\one_{A_i}$. Condition on $I\setminus\{i\}$. If this
+set meets $N(i)$ then $Y_i=0$. Otherwise $i\in I$ has conditional
+probability $x_i/(1+x_i)$ and $A_i$ has conditional probability $1/(1+x_i)$. In both cases the
+conditional mean of $Y_i$ is zero. Hence $Y_i$ is uncorrelated with
+every function of $I\setminus\{i\}$, and
+\begin{equation}\label{XY}
+  \E[XY_i]=\E[\one_{i\in I}Y_i]=p_i=x_ia_i .
+\end{equation}
+
+Let $C_{ij}=\E[Y_iY_j]$. Since $i\in I$ and $A_i$ are disjoint events,
+$C_{ii}=x_ia_i+x_i^2a_i=x_i(1+x_i)a_i$. If $i\ne j$ are not adjacent, then $Y_j$
+is a function of $I\setminus\{i\}$ and $C_{ij}=0$. If they are adjacent, then
+only the product of the last terms of $Y_i$ and $Y_j$ survives, and
+$C_{ij}=x_ix_j\Pr(A_i\cap A_j)$. For adjacent $i,j$, inserting $j$ into sets
+that avoid $N[i]\cup N[j]$ gives exactly the independent sets with
+$I\cap N[i]=\{j\}$. Therefore
+\begin{equation}\label{rows}
+  \sum_jC_{ij}=x_i\Bigl(a_i+x_ia_i+\sum_{j\in N(i)}x_j\Pr(A_i\cap A_j)\Bigr)
+  =x_i\Pr\bigl(|I\cap N[i]|\le1\bigr)\le x_i .
+\end{equation}
+
+Now expand the variance of $X-\sum_ia_iY_i$. By \eqref{XY},
+$2a_ia_j=a_i^2+a_j^2-(a_i-a_j)^2$ and \eqref{rows},
+\begin{align*}
+  0&\le\Var X-2\sum_ix_ia_i^2+\sum_{i,j}a_ia_jC_{ij}\\
+   &=\Var X-2\sum_ix_ia_i^2+\sum_ia_i^2\sum_jC_{ij}-\sum_{ij\in E(G)}C_{ij}(a_i-a_j)^2\\
+   &\le\Var X-\sum_ix_ia_i^2-\sum_{ij\in E(G)}C_{ij}(a_i-a_j)^2 . \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposition}[Comparison of squares {\cite{CD}}]\label{squares}
+Let $G$ be a finite bipartite graph with parts $U,W$ and positive activities, and
+suppose that $a_u>a_w$ for every edge $uw$ with $u\in U$ and $w\in W$. Then
+\[
+  \sum_ix_ia_i^2\ \ge\ \sum_ix_iq_i^2 .
+\]
+\end{proposition}
+
+The proof is given in Appendix~\ref{app:squares}.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Clique instances have $\Phi=0$. If the theorem fails, then some instance that is not a clique
+instance has $\Phi\le0$, and Proposition~\ref{reduction} supplies an ordered
+instance $(G,x)$ with $\Phi\le0$ and at least one edge. On each of its edges $a_i\ne a_j$ and
+$x_ix_j\Pr(A_i\cap A_j)\ge x_ix_j\Pr(I=\varnothing)>0$. Propositions~\ref{score}
+and~\ref{squares} now give
+\[
+  V>\sum_ix_ia_i^2\ge\sum_ix_iq_i^2=B ,
+\]
+which contradicts $\Phi\le0$.
+\end{proof}
+
+\section{Consequences}\label{sec:consequences}
+
+\subsection{The maximum degree}
+
+The function $d\mapsto\lambda/(1+(d+1)\lambda)^2$ is strictly decreasing, so
+Corollary~\ref{common} contains the theorem of Zhang and Xu.
+
+\begin{corollary}[{\cite[Theorem~1.3]{ZX}}]\label{maxdeg}
+Let $G$ have $n\ge1$ vertices and maximum degree $\Delta$, with common activity $\lambda>0$. Then
+\[
+  \frac{\Var|I|}n\ \ge\ \frac{\lambda}{(1+(\Delta+1)\lambda)^2},
+\]
+with equality if and only if $G$ is a disjoint union of copies of $K_{\Delta+1}$.
+\end{corollary}
+
+\subsection{The mean and the partition function}
+
+Let all $x_i$ be positive and let $M(x)=\E|I|$. For $t\ge0$ define
+\[
+  \Delta(t)=M(tx)-\sum_i\frac{tx_i}{1+ts_i},\qquad
+  \Lambda(t)=\log Z(G,tx)-\sum_i\frac{x_i}{s_i}\log(1+ts_i).
+\]
+Both vanish at $t=0$. An independent set $S$ has weight proportional to $t^{|S|}$ along
+the ray, so $\frac{d}{dt}\log Z(G,tx)=M(tx)/t$ and $\frac{d}{dt}M(tx)=V(G,tx)/t$ for $t>0$.
+Differentiating the two sums as well,
+\begin{equation}\label{ray}
+  \Delta'(t)=\frac{\Phi(G,tx)}t,\qquad \Lambda'(t)=\frac{\Delta(t)}t\qquad(t>0).
+\end{equation}
+By Theorem~\ref{main}, $\Delta$ and then $\Lambda$ are identically zero when all components of $G$ are
+complete, and otherwise both are strictly increasing on $[0,\infty)$. At $t=1$ we
+obtain the following. Vertices of activity zero may be deleted, and they contribute zero to both sums.
+
+\begin{corollary}\label{integrated}
+For every finite simple graph and all activities $x_i\ge0$,
+\[
+  \E|I|\ \ge\ \sum_i\frac{x_i}{1+s_i},\qquad
+  \log Z\ \ge\ \sum_{i:\,x_i>0}\frac{x_i}{s_i}\log(1+s_i).
+\]
+In each case equality holds if and only if every component of the subgraph
+induced on $\{x_i>0\}$ is complete.
+\end{corollary}
+
+The first bound is the theorem of Codex and Davis \cite{CD}. At common activity it is Conjecture~A of
+\cite{DK}, and the second bound becomes
+\[
+  Z\ \ge\ \prod_i\bigl(1+(d_i+1)\lambda\bigr)^{1/(d_i+1)},
+\]
+which is a theorem of Sah, Sawhney, Stoner and Zhao \cite[Theorem~1.7]{SSSZ}. That a bound
+on variances integrates to one on means and then to one on partition functions
+is well known (see \cite[Theorem~1.9]{DST}). This derivation of the mean bound is not
+independent of \cite{CD}, because it uses Proposition~\ref{squares}. In the variable $\theta=\log t$ the function
+$\Lambda$ has second derivative $\Phi(G,e^\theta x)$. So Theorem~\ref{main} says
+exactly that $\theta\mapsto\Lambda(e^\theta)$ is convex for every graph and all positive activities, with strict
+convexity unless the graph is a disjoint union of complete graphs.
+
+\subsection{The two largest sizes}
+
+Let all $x_i$ be positive, let $\alpha\ge1$ be the largest size of an independent set, and let
+$c_k=\sum_{|S|=k}\prod_{i\in S}x_i$, summed over independent sets.
+
+\begin{proposition}\label{top}
+We have
+\[
+  \frac{c_{\alpha-1}}{c_\alpha}\ \ge\ \sum_i\frac{x_i}{s_i^2},
+\]
+with equality if and only if $G$ is a disjoint union of complete graphs. In particular, a graph
+with $n\ge1$ vertices and $i_k$ independent sets of size $k$ satisfies
+$i_{\alpha-1}/i_\alpha\ge\sum_v(d_v+1)^{-2}$, with the same equality cases.
+\end{proposition}
+
+\begin{proof}[Proof of the inequality]
+At activities $tx$ with $t\to\infty$ we have $\Pr(|I|=\alpha-1)=c_{\alpha-1}/(c_\alpha t)+O(t^{-2})$ and
+$\Pr(|I|\le\alpha-2)=O(t^{-2})$. Hence $t\,V(G,tx)\to c_{\alpha-1}/c_\alpha$. Also
+$t\,B(G,tx)=\sum_it^2x_i/(1+ts_i)^2\to\sum_ix_i/s_i^2$.
+\end{proof}
+
+The limit does not preserve strict inequalities, so equality needs a separate argument. It uses
+the reduction of Section~\ref{sec:reduction} again, but not the comparison of squares.
+
+\begin{proof}[Proof of the equality case]
+If $G$ is a disjoint union of complete graphs with total activities
+$\sigma_1,\dots,\sigma_\alpha$, then $c_\alpha=\prod_l\sigma_l$ and both sides equal
+$\sum_l1/\sigma_l$.
+
+Conversely, suppose that equality holds for some $(G,x)$ with positive activities, where $G$ is not a disjoint union
+of complete graphs, and choose such an instance with the fewest vertices. Write
+\[
+  D=c_\alpha,\quad A=c_{\alpha-1},\quad R=\frac AD,\quad
+  \beta=\sum_i\frac{x_i}{s_i^2},\quad b_i=\frac1D\,\frac{\partial D}{\partial x_i}.
+\]
+We follow Section~\ref{sec:reduction} with $R,\beta,b_i$ in place of $V,B,a_i$. The inequality
+$R\ge\beta$, which holds for all positive activities on all graphs, replaces \eqref{admissible}, and here $R=\beta$. Merging two vertices with the same closed neighborhood
+preserves $D$, $A$ and $\beta$, so Claim~1 holds. Take $h$ supported on a clique $Q$, with
+$\sum_vh_v=\sum_vh_vb_v=0$. Along $x\pm th$ both $D$ and $A$ are affine and $D$ is constant, so
+$R$ is the average of $R_+$ and $R_-$. If some sum $\sum_{v\in N[w]}h_v$ were not zero, then
+$\beta$ would be smaller than the average of $\beta_+$ and $\beta_-$, and $R_\pm\ge\beta_\pm$ could not both
+hold. So Claims~2 and~3 hold, and so does Claim~4 when $i$ and $k$ are adjacent.
+
+Suppose now that $j$ is adjacent to $i$ and $k$, that $i$ and $k$ are not adjacent, and that $b_i<b_j<b_k$. Define
+$p,q,h,\eta$ and $G^+$ as in Claim~4, with $b$ in place of $a$. Let $D^+$ and $A^+$ be the sums $c_\alpha$ and
+$c_{\alpha-1}$ for $G^+$, with the same $\alpha=\alpha(G)$. Summing \eqref{mixture} over sets of size $\alpha$ and of size
+$\alpha-1$ gives the identities below.
+In the first one $D_+=D_-$ because the coefficient of $t$ in
+$D(x+th)$ is $D\sum_vh_vb_v=0$.
+\[
+  D_+=D_-=\overline D=(1+\eta)D-\eta D^+,\qquad \overline A=(1+\eta)A-\eta A^+ .
+\]
+Let $L=\beta-\beta^+$, which is positive. We have $A^+\ge\beta^+D^+$. This is trivial if $D^+=0$, and otherwise $\alpha$
+is also the largest size of an independent set of $G^+$ and the inequality already proved applies. Since $A=RD$ and $R=\beta$,
+\[
+  \overline R-R=\frac{\overline A-R\,\overline D}{\overline D}
+  =\frac{\eta\,(RD^+-A^+)}{\overline D}\le\eta\,\frac{D^+}{\overline D}\,L\le\eta L ,
+\]
+because $D^+\le D\le\overline D$. The computation for the benchmark in Claim~4, with
+$\varphi(s)=s^{-2}$, gives $\overline\beta-\beta>\eta L$. Hence $\overline R<\overline\beta$, which is
+impossible. As in Section~\ref{sec:ordering}, it follows that $G$ is bipartite.
+
+Write $n=|V(G)|$. By K\"onig's theorem a maximum matching of $G$ has $n-\alpha$ edges. Its edges and the remaining
+single vertices partition the vertex set into $\alpha$ blocks. Every independent set of size $\alpha$
+has exactly one vertex in each block. For a block $C$ let $\mathcal F_C$ be the family of sets that arise from
+independent sets of size $\alpha$ by deleting their vertex in $C$. These are independent sets of size
+$\alpha-1$, and the families for different blocks are disjoint, since $C$ is the only block that a member
+of $\mathcal F_C$ misses. A given member arises from sets of total weight at most
+$x(C)=\sum_{i\in C}x_i$ times its own weight, so the total weight of $\mathcal F_C$ is at least $D/x(C)$. Therefore
+\[
+  R\ \ge\ \sum_C\frac1{x(C)}=\sum_C\sum_{i\in C}\frac{x_i}{x(C)^2}\ \ge\ \sum_i\frac{x_i}{s_i^2}=\beta ,
+\]
+because $C\subseteq N[i]$ for $i\in C$. Since $R=\beta$ and all $x_i>0$, we have $N[i]=C$ whenever $i\in C$. So no edge joins
+different blocks, and $G$ is a disjoint union of complete graphs, a contradiction.
+\end{proof}
+
+\section{A bound for arbitrary vertex scores}
+
+The method of Proposition~\ref{score} also gives a bound with a short direct proof.
+It holds for every real score on the vertices. At common activity it coincides with an
+inequality of Codex and Davis \cite[(1)]{CN}, which they prove by a similar argument. At unequal
+activities the two bounds have different denominators, and neither is always the larger one.
+
+\begin{proposition}\label{scores}
+For every finite simple graph, all activities $x_i\ge0$ and all real numbers $f_i$,
+\[
+  \Var\Bigl(\sum_{i\in I}f_i\Bigr)\ \ge\ \sum_i\frac{f_i^2\,\Pr(i\in I)}{1+s_i}.
+\]
+Equivalently, the covariance matrix of the indicators $\one_{i\in I}$ minus the
+diagonal matrix with entries $\Pr(i\in I)/(1+s_i)$ is positive semidefinite.
+\end{proposition}
+
+\begin{proof}
+Let $X_f=\sum_{i\in I}f_i$ and $T=\sum_if_iq_iY_i$, with $Y_i$ and $C_{ij}$ as in the
+proof of Proposition~\ref{score}. As in \eqref{XY}, $\E[X_fY_i]=f_ix_ia_i$, so
+$\Cov(X_f,T)=\sum_if_i^2x_ia_iq_i$. Denote this sum by $D$. Since $\Pr(A_i\cap A_j)\le a_i$,
+\[
+  \sum_jC_{ij}\le x_ia_i\Bigl(1+x_i+\sum_{j\in N(i)}x_j\Bigr)=\frac{x_ia_i}{q_i}.
+\]
+The entries $C_{ij}$ are nonnegative and symmetric, so
+\[
+  \Var T=\sum_{i,j}f_iq_if_jq_jC_{ij}\le\sum_if_i^2q_i^2\sum_jC_{ij}\le D .
+\]
+Therefore $0\le\Var(X_f-T)=\Var X_f-2D+\Var T\le\Var X_f-D$.
+\end{proof}
+
+For $f\equiv1$ the bound is $\Var|I|\ge\sum_ip_iq_i$, which can be compared with
+$B=\sum_ix_iq_i^2$. Neither right-hand side dominates the other.
+\begin{itemize}
+\item On the path with three vertices at $\lambda=1$ we have $\sum_ip_iq_i=19/60$, which is larger than
+$B=41/144$.
+\item Let $G$ have vertices $u,v,w_1,w_2,w_3,z$, with edges $uv$, $vw_l$ and
+$w_lz$ for $l=1,2,3$, and activities $100,100,2,2,2,5$ in this order. Then
+\[
+  \sum_ip_iq_i=\frac{943517}{23620448}<0.03995<0.04004<
+  \frac{369731297}{9232759728}=B .
+\]
+Replacing each vertex by a complete graph with as many vertices as its activity, and joining these
+completely along the edges of $G$, changes none of the quantities involved. So the
+comparison also fails for a graph with $211$ vertices at common activity $1$.
+\end{itemize}
+Theorem~\ref{main} also does not extend to arbitrary scores in the form
+$\Var(\sum_{i\in I}f_i)\ge\sum_if_i^2x_iq_i^2$. On the star with six leaves at $\lambda=1$, let $f$ be $1$ at the
+center and $0$ at the leaves. The center is selected with probability $1/65$. The left side is
+$64/4225$, and the right side is $1/64$, which is larger.
+
+\section{Formal verification}\label{sec:lean}
+
+Proofs and source files are at
+\url{https://github.com/Sinity/independent-sets}.
+
+The accompanying Lean~4 development proves the statements in the following table
+from the definition of the model as a finite sum over independent sets. The file
+\lean{HardCoreVariance.lean} contains the definitions and all final statements except
+Proposition~\ref{top}, which is in \lean{HardCoreTop.lean}. Declarations without a prefix are in the namespace
+\lean{HardCore}.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+Statement & Lean declarations\\
+\midrule
+Theorem~\ref{main} & \lean{variance\_lower\_bound}, \lean{variance\_eq\_iff}\\
+Corollary~\ref{common} & \lean{variance\_degree\_lower\_bound}, \lean{variance\_degree\_eq\_iff}\\
+Corollary~\ref{maxdeg} & \lean{variance\_fraction\_maxDegree}\\
+First formula in \eqref{ray} & \lean{gap\_hasDerivAt}, \lean{gap\_strictMono}\\
+Corollary~\ref{integrated}, mean & \lean{mean\_lower\_bound}, \lean{mean\_eq\_iff}, \lean{mean\_degree\_lower\_bound}\\
+Corollary~\ref{integrated}, $\log Z$ & \lean{log\_partition\_lower\_bound}, \lean{log\_partition\_eq\_iff}, \lean{log\_partition\_degree\_lower\_bound}\\
+Proposition~\ref{top} & \lean{top\_sizes\_lower\_bound}, \lean{top\_sizes\_eq\_iff}, \lean{top\_sizes\_count\_lower\_bound}, \lean{top\_sizes\_count\_eq\_iff}\\
+Proposition~\ref{scores} & \lean{variance\_score\_lower\_bound}, \lean{variance\_marginal\_lower\_bound}\\
+\midrule
+Proposition~\ref{score} & \lean{DaviesKangOccupancy.var\_lower}\\
+Proposition~\ref{squares} & \lean{DaviesKangOccupancy.squares\_comparison}\\
+Lemma~\ref{scalar} & \lean{DaviesKangOccupancy.scalar\_estimate}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last three rows, and the modules they depend on, are the work of Codex and Davis \cite{CDL}, used
+under the MIT license with two small changes to proofs for a newer Lean version. The formal
+proof of Theorem~\ref{main} follows Sections~\ref{sec:reduction} and~\ref{sec:ordered} step by step. The development uses Lean 4.37.1 and Mathlib
+revision \lean{58f6e1abecd1}. Its theorems depend only on the axioms
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, the standard axioms of
+Lean and Mathlib.
+
+The restatement of Theorem~\ref{main} as convexity, the semidefinite form of
+Proposition~\ref{scores} and the numerical examples are not part of this development. The numerical examples were checked separately in exact rational
+arithmetic. The formal proofs differ from the text in a few places. Some elementary estimates for Lemma~\ref{scalar} are
+different. The inequality in Proposition~\ref{top} is obtained by differentiating at $1/t=0$ instead of taking a
+limit of variances, and the partition into blocks comes from Hall's theorem instead of K\"onig's.
+
+\section*{Use of AI and provenance}
+
+AI systems developed the argument, wrote the formal proofs and prepared this paper
+under the direction of Sinity. Propositions~\ref{score}
+and~\ref{squares}, Lemma~\ref{scalar} and the plan of ordering a minimal counterexample are due to
+OpenAI Codex and Cinna Davis \cite{CD,CDL}. The proofs in the
+appendices follow their text, with some changes of notation and of detail. The manuscript has not had independent human review.
+We make no claim of priority. Sinity's original text is available under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The license notice
+for the material adapted from \cite{CDL} appears at the end.
+
+\appendix
+
+\section{The comparison of squares}\label{app:squares}
+
+This appendix proves Proposition~\ref{squares}, following \cite{CD}. An isolated
+vertex has $a_i=q_i=1/(1+x_i)$ and contributes equally to both sides. Deleting it affects no other
+vertex, so we assume that every vertex has a neighbor. We must show that
+\begin{equation}\label{goal}
+  \sum_{j\in W}x_j(q_j^2-a_j^2)\le\sum_{i\in U}x_i(a_i^2-q_i^2).
+\end{equation}
+Throughout, $i$ denotes a vertex of $U$ and $j$ a vertex of $W$. Logarithms are natural, and
+$r_+=\max(r,0)$.
+
+\subsection{An estimate at each vertex of \texorpdfstring{$U$}{U}}
+
+For $i\in U$ let $L_i=|I\cap N(i)|$ and
+\[
+  R_i=\frac{a_i}{q_i}-1,\qquad m_i=\E[(L_i-1)_+],\qquad h_i=1+\log\frac1{a_i}-\frac{p_i}2 ,
+\]
+and for $j\in N(i)$ let
+\[
+  \beta_{ij}=x_j(a_i-a_j)>0,\qquad \rho_{ij}=\bigl(1-(1+x_j)a_i-p_i\bigr)_+ .
+\]
+
+\begin{lemma}\label{local}
+For every $i\in U$,
+\[
+  \sum_{j\in N(i)}\beta_{ij}=R_i-m_i,\qquad \sum_{j\in N(i)}p_j\rho_{ij}\le2m_i .
+\]
+In particular $R_i>0$.
+\end{lemma}
+
+\begin{proof}
+We have $R_i+1=a_i(1+x_i+\sum_{j\in N(i)}x_j)$ and $x_ja_j=p_j$, so
+\[
+  \sum_{j\in N(i)}\beta_{ij}=R_i+1-a_i-p_i-\E L_i .
+\]
+No neighbor of $i$ is selected exactly when $A_i$ occurs or $i\in I$, so
+$\Pr(L_i=0)=a_i+p_i$. Hence $m_i=\E L_i-\Pr(L_i\ge1)=\E L_i-1+a_i+p_i$, and the
+identity follows. The left side is positive since $i$ has a neighbor, so $R_i>0$.
+
+For the second claim, order independent sets by $S\preceq S'$ if
+$S\cap W\subseteq S'\cap W$ and $S\cap U\supseteq S'\cap U$. The join of $S$ and
+$S'$ has the union of the parts in $W$ and the intersection of the parts in $U$, and for the
+meet these are exchanged. Both are independent sets, so we have a distributive lattice. The product of the
+weights of the join and the meet equals the product of the weights of $S$ and $S'$. By the inequality of
+Fortuin, Kasteleyn and Ginibre \cite{FKG}, increasing functions are nonnegatively correlated. Let $j\in N(i)$ and let $E$ be the event that some
+neighbor of $i$ other than $j$ is selected. Both $\{j\in I\}$ and $E$ are increasing. So
+\[
+  \Pr(E\mid j\in I)\ge\Pr(E)\ge\Pr(L_i\ge1)-p_j=1-a_i-p_i-x_ja_j\ge1-(1+x_j)a_i-p_i ,
+\]
+where the last step uses $a_j<a_i$. Thus $p_j\rho_{ij}\le\Pr(j\in I,\,L_i\ge2)$. Summing
+over $j\in N(i)$ gives at most $\E[L_i\one_{L_i\ge2}]\le2m_i$.
+\end{proof}
+
+\subsection{The entropy of covered neighborhoods}
+
+For $j\in W$ let $T_j=I\cap N(j)$ and $\ell_j=\log(1+x_j)$.
+
+\begin{lemma}\label{entropy}
+For all numbers $b_i\ge0$ on $U$,
+\[
+  \sum_{j\in W}\ell_j\,\E\Bigl[\one_{T_j\ne\varnothing}\min_{i\in T_j}b_i\Bigr]
+  \le\sum_{i\in U}b_ip_ih_i .
+\]
+\end{lemma}
+
+\begin{proof}
+Suppose first that $b$ is the indicator of a set $D\subseteq U$. The
+integrand is then $1$ if $\varnothing\ne T_j\subseteq D$, and otherwise $0$. Let $S=I\cap U$. Summing the weights over
+the choices in $W$ shows that $\Pr(S)$ is proportional to
+\[
+  \prod_{i\in S}x_i\prod_{j:\,T_j=\varnothing}(1+x_j)\ \propto\
+  \prod_{i\in S}x_i\,\exp\Bigl(-\sum_{j:\,T_j\ne\varnothing}\ell_j\Bigr).
+\]
+Condition on $S\setminus D$. The indices $j$ for which $T_j$ meets $S\setminus D$ contribute a
+constant factor. After dropping it, the conditional weight of $S\cap D$ is
+\[
+  \omega(S\cap D)=\prod_{i\in S\cap D}x_i\,\exp\Bigl(-\sum_{j:\,\varnothing\ne T_j\subseteq D}\ell_j\Bigr).
+\]
+The empty choice has weight $1$, so the logarithm of the sum of these weights is nonnegative. This logarithm is
+the conditional entropy of $S\cap D$ plus the conditional mean of $\log\omega(S\cap D)$. Averaging over
+$S\setminus D$ gives
+\[
+  \sum_{j\in W}\ell_j\Pr(\varnothing\ne T_j\subseteq D)
+  \le H(S\cap D\mid S\setminus D)+\sum_{i\in D}p_i\log x_i .
+\]
+By the chain rule the conditional entropy is at most the sum of the entropies of the indicators $\one_{i\in I}$ for $i\in D$.
+Finally $-p_i\log p_i+p_i\log x_i=p_i\log(1/a_i)$, and
+\[
+  -(1-p)\log(1-p)=p-\sum_{n\ge2}\frac{p^n}{n(n-1)}\le p-\frac{p^2}2\qquad(0\le p<1).
+\]
+So each $i\in D$ contributes at most $p_ih_i$. This proves the lemma for indicators.
+For general $b$ apply it to $D_t=\{i:b_i\ge t\}$ and integrate over $t>0$, using
+$\min_{T}b=\int_0^\infty\one_{T\subseteq D_t}\,dt$ for nonempty $T$.
+\end{proof}
+
+\subsection{Neighborhoods with two or more selections}
+
+Fix $j\in W$ and write
+\[
+  y=x_j,\quad a=a_j,\quad T=T_j,\quad \gamma=\Pr(T\ne\varnothing)=1-(1+y)a>0 .
+\]
+For $i\in N(j)$ let $d_i=a/a_i<1$. Inserting $i$ shows that
+$\Pr(T=\{i\})=x_i\Pr(A_i\cap A_j)$, so
+\[
+  \theta_i:=\frac{\Pr(T=\{i\})}{p_i}=\frac{\Pr(A_i\cap A_j)}{a_i}\le d_i<1,\qquad
+  \omega_i:=\frac1{1-\theta_i}\ge1 .
+\]
+Thus $\Pr(i\in T,\,|T|\ge2)=p_i/\omega_i$. Write $\br{g}=\E[g\,\one_{|T|\ge2}]$ and, when $|T|\ge2$,
+\[
+  \widehat B=1+\sum_{i\in T}(\omega_i-1),\qquad
+  \widehat Z=\sum_{i\in T}\frac{\omega_i}{a_i},\qquad
+  E=\widehat B-a\widehat Z .
+\]
+Since $(\omega_i-1)/\omega_i=\theta_i$,
+\begin{equation}\label{brackets}
+  \br{\widehat B}=\Pr(|T|\ge2)+\sum_{i\in N(j)}p_i\theta_i=\gamma,\qquad
+  \br{\widehat Z}=\sum_{i\in N(j)}\frac{p_i}{a_i}=\sum_{i\in N(j)}x_i .
+\end{equation}
+By the first identity, $\widehat B/\gamma$ is a probability density on the event $|T|\ge2$. Under the resulting
+law, $\gamma\widehat Z/\widehat B$ has mean $\sum_{i\in N(j)}x_i$. Let
+\[
+  Q=\frac1{1+y+\gamma\widehat Z/\widehat B}=\frac{\widehat B}{\widehat Z+(1+y)E},
+  \qquad\text{so that}\qquad Q-a=\frac{\gamma E}{\widehat Z+(1+y)E}.
+\]
+Since $s\mapsto(1+y+s)^{-2}$ is convex, Jensen's inequality gives
+\begin{equation}\label{jensen}
+  y(q_j^2-a^2)\le\br{\frac{y\widehat B}\gamma(Q^2-a^2)}=\br{yEQ(Q+a)} .
+\end{equation}
+
+We now bound the integrand in terms of any single $i\in T$. Since $\omega_k-1=\omega_k\theta_k$,
+\[
+  E=1-\sum_{k\in T}\omega_k(d_k-\theta_k)\le1-\omega_i(d_i-\theta_i)=\omega_i(1-d_i),
+\]
+and $\widehat Z\ge\omega_i/a_i$. Suppose $E>0$. Then $E/\widehat Z\le a_i(1-d_i)=a_i-a$. The
+function $s\mapsto(a+s)/(1+(1+y)s)$ is increasing for $s\ge0$ because
+$1-(1+y)a=\gamma>0$, and its value at $s=E/\widehat Z$ is $Q$. Hence
+\[
+  Q\le\frac{a_i}{1+t_i},\qquad t_i=(1+y)(a_i-a).
+\]
+With $\beta_{ij}=ya_i(1-d_i)$ we obtain, for every $i\in T$,
+\begin{equation}\label{each}
+  yEQ(Q+a)\le a_i\omega_i\,\beta_{ij}\Bigl(\frac1{(1+t_i)^2}+\frac{d_i}{1+t_i}\Bigr).
+\end{equation}
+If $E\le0$ this holds because the left side is not positive.
+
+\subsection{Conclusion}
+
+The following scalar estimate is proved in Appendix~\ref{app:scalar}. It is essential that its three
+coefficients do not depend on $y$ and $d$.
+
+\begin{lemma}[{\cite{CD}}]\label{scalar}
+Let $z\ge1$, $0\le p\le1-1/z$, $R>0$ and $h=1+\log z-p/2$. There are numbers $C,K,F\ge0$, depending
+only on $z,p,R$, such that
+\begin{equation}\label{scalar1}
+  CR+Kh\le1-\frac1{(1+R)^2},\qquad 2F\le C,
+\end{equation}
+and such that for all $y>0$ and $0<d<1$ with $(1+y)d\le z$,
+\begin{equation}\label{scalar2}
+  \beta\Bigl(\frac1{(1+t)^2}+\frac d{1+t}\Bigr)\le C\beta+K\ell+F\alpha\rho ,
+\end{equation}
+where
+\[
+  \ell=\log(1+y),\quad v=\frac z{1+y},\quad \beta=\frac{y(1-d)}z,\quad
+  \alpha=\frac{yd}z,\quad t=\frac{1-d}v,\quad \rho=\Bigl(1-\frac1v-p\Bigr)_+ .
+\]
+\end{lemma}
+
+For each $i\in U$ apply the lemma with $z=1/a_i$, $p=p_i$ and $R=R_i$. Here
+$p_i\le1-a_i$ since $a_i+p_i=\Pr(L_i=0)$, and $R_i>0$ by Lemma~\ref{local}. Let $C_i,K_i,F_i$ be the coefficients. For
+$j\in N(i)$ take $y=x_j$ and $d=a_j/a_i$. Then $(1+y)d\le z$ says that
+$(1+x_j)a_j\le1$, which holds since $a_j+p_j\le1$. The
+quantities $h,\beta,\alpha,t,\rho$ of the lemma are $h_i$, $\beta_{ij}$, $p_j$, $t_i$ and
+$\rho_{ij}$. Put
+\[
+  b_i=a_iK_i,\qquad f_{ij}=a_i(C_i\beta_{ij}+F_ip_j\rho_{ij}).
+\]
+By \eqref{each} and \eqref{scalar2}, $yEQ(Q+a)\le\omega_i(f_{ij}+\ell_jb_i)$ for every
+$i\in T$. Choose $i\in T$ with $b_i$ minimal and enlarge the nonnegative terms $\omega_if_{ij}$ and $(\omega_i-1)b_i$ to
+sums over $T$. This gives
+\[
+  yEQ(Q+a)\le\sum_{i\in T}\omega_if_{ij}+\ell_j\sum_{i\in T}(\omega_i-1)b_i+\ell_j\min_{i\in T}b_i .
+\]
+Now apply $\br{\cdot}$. The first sum gives $\sum_{i\in N(j)}p_if_{ij}$. The second gives
+\[
+  \ell_j\sum_{i\in N(j)}p_i\theta_ib_i=\ell_j\sum_{i\in N(j)}\Pr(T=\{i\})\,b_i ,
+\]
+which is exactly the contribution of the event $|T|=1$ that is missing from the third. With \eqref{jensen},
+\[
+  x_j(q_j^2-a_j^2)\le\sum_{i\in N(j)}p_if_{ij}
+  +\ell_j\,\E\Bigl[\one_{T_j\ne\varnothing}\min_{i\in T_j}b_i\Bigr].
+\]
+Sum over $j\in W$. By Lemmas~\ref{entropy} and~\ref{local}, then $2F_i\le C_i$ and \eqref{scalar1}, the right side is at most
+\begin{align*}
+  \sum_{i\in U}p_ia_i\bigl(C_i(R_i-m_i)+2F_im_i+K_ih_i\bigr)
+  &\le\sum_{i\in U}p_ia_i\Bigl(1-\frac1{(1+R_i)^2}\Bigr)\\
+  &=\sum_{i\in U}x_i(a_i^2-q_i^2),
+\end{align*}
+where the last step uses $p_i=x_ia_i$ and $1+R_i=a_i/q_i$. This is \eqref{goal}, which proves
+Proposition~\ref{squares}. \qed
+
+\section{The scalar estimate}\label{app:scalar}
+
+This appendix proves Lemma~\ref{scalar}, again following \cite{CD}. Note that $d\le v$, and that
+$h\ge\frac12$ since $p\le1$.
+
+\subsection{Logarithmic estimates}
+
+Let $\psi=\ell/(1-e^{-\ell})$. We claim that
+\begin{equation}\label{psi}
+  \psi\ge1,\qquad 4\psi-3(1+\ell)>\tfrac3{20},\qquad \psi-\ell+\log\psi\ge1 .
+\end{equation}
+The first inequality is immediate. Let $s=\ell/2$, so that $\psi=se^s/\sinh s=s+s\coth s$. In the
+power series of $\sinh^2s=\frac12(\cosh2s-1)$ the first term is $s^2$ and the ratio of
+successive coefficients of even powers is at most $\frac13$. Hence $\sinh^2s\le s^2/(1-s^2/3)$ for
+$s^2<3$, and $(s/\sinh s)^2\ge1-s^2/3$ for all $s>0$. Therefore
+$s\coth s=\sqrt{s^2+(s/\sinh s)^2}\ge\sqrt{1+2s^2/3}$ and
+\[
+  4\psi-3(1+\ell)=4s\coth s-2s-3\ge4\sqrt{1+\tfrac23s^2}-2s-3\ge\sqrt{10}-3>\tfrac3{20}.
+\]
+The middle step follows from
+$16(1+\frac23s^2)-(2s+\sqrt{10})^2=\frac{20}3\bigl(s-\frac3{\sqrt{10}}\bigr)^2\ge0$. For the last
+part of \eqref{psi}, $\psi-\ell+\log\psi=s\coth s+\log(s/\sinh s)$. This tends to $1$ as $s\to0$ and has derivative
+$1/s-s/\sinh^2s\ge0$.
+
+Now let
+\[
+  J=1+\frac{v-d}4\ge1,\qquad H=4\psi J-3h .
+\]
+We claim that
+\begin{equation}\label{H}
+  H>-\tfrac3{10},\qquad H\ge-\tfrac32\rho,\qquad
+  H<0\ \Longrightarrow\ v>1\text{ and }d>\tfrac7{10}.
+\end{equation}
+Since $z=v(1+y)$, we have $h=1+\ell+\log v-p/2$. If $v\le1$ then $h\le1+\ell$, and $H>0$ by
+\eqref{psi}. Let $v\ge1$ and put
+\[
+  N=(3+v)\psi-3(1+\ell+\log v),\qquad\text{so that}\qquad H=N+(1-d)\psi+\tfrac32p .
+\]
+For fixed $\ell$ the minimum of $v\psi-3\log v$ over $v>0$ is at $v=3/\psi$. With \eqref{psi},
+\[
+  N\ge3(\psi-\ell+\log\psi-\log3)\ge3(1-\log3)>-\tfrac3{10},
+\]
+because $\log3<\frac{11}{10}$. This gives the first claim in \eqref{H}. If $H<0$, then $v>1$ and
+$1-d\le(1-d)\psi<\frac3{10}$, which is the third claim. For the second claim, $\rho\ge1-1/v-p$ gives
+\[
+  H+\tfrac32\rho\ge N+\tfrac32\Bigl(1-\frac1v\Bigr).
+\]
+If $v\ge\frac54$, the right side exceeds $-\frac3{10}+\frac3{10}=0$. If
+$1\le v\le\frac54$, then by \eqref{psi} it exceeds
+\[
+  g(v)=\frac3{20}+(v-1)-3\log v+\frac32\Bigl(1-\frac1v\Bigr).
+\]
+Here $g'(v)=(2v^2-6v+3)/(2v^2)<0$ on this interval, and
+$g(\frac54)=\frac7{10}-3\log\frac54>0$ because $\log\frac54<\frac9{40}$. The two numerical bounds follow from
+partial sums of the exponential series. Through degree five it exceeds $3$ at $\frac{11}{10}$,
+and through degree two it exceeds $\frac54$ at $\frac9{40}$.
+
+\subsection{A rational upper bound}
+
+Let $\kappa=\frac34$ and $F=\frac15$ if $R<\frac12$, and let $\kappa=\frac{11}{16}$ and $F=0$ if
+$R\ge\frac12$. Put $\sigma=\kappa\beta h/\ell$. Since $\beta=ty/(1+y)=t\ell/\psi$, we also have
+$\sigma=\kappa th/\psi$. We show that
+\begin{equation}\label{rational}
+  \beta\Bigl(\frac1{(1+t)^2}+\frac d{1+t}\Bigr)\le\frac{2\beta}{(1+\sigma)^2}+F\alpha\rho .
+\end{equation}
+Since $1-d(1+t)=t(v-d)$ and $1-2r\le(1+r)^{-2}$ for $r\ge0$,
+\[
+  \frac1{(1+t)^2}+\frac d{1+t}=\frac{2\bigl(1-\frac12t(v-d)\bigr)}{(1+t)^2}
+  \le\frac2{(1+t)^2\bigl(1+\frac14t(v-d)\bigr)^2}\le\frac2{(1+tJ)^2}.
+\]
+It remains to compare $\sigma$ with $tJ$.
+
+If $H\ge0$, then $3h\le4\psi J$ and $\sigma\le\frac43\kappa tJ\le tJ$. This proves \eqref{rational}.
+
+If $H<0$ and $\kappa=\frac{11}{16}$, then by \eqref{H}
+$\frac{3h}{4\psi}<J+\frac3{40\psi}\le\frac{43}{40}J$. Hence
+$\sigma\le\frac43\cdot\frac{11}{16}\cdot\frac{43}{40}\,tJ=\frac{473}{480}\,tJ\le tJ$, and \eqref{rational} follows again.
+
+If $H<0$ and $\kappa=\frac34$, then $\sigma-tJ=-\frac{tH}{4\psi}\le\frac{3t\rho}{8\psi}$ by
+\eqref{H}. Moreover $t=(1-d)/v<\frac3{10}$ and $\beta/\alpha=(1-d)/d<\frac37$. The derivative of
+$2/(1+s)^2$ has absolute value at most $4$ for $s\ge0$. So replacing $tJ$ by $\sigma$
+costs at most
+\[
+  4\beta\cdot\frac{3t\rho}{8\psi}\le\frac32\cdot\frac37\cdot\frac3{10}\,\alpha\rho
+  =\frac{27}{140}\,\alpha\rho\le\frac15\,\alpha\rho=F\alpha\rho .
+\]
+This completes the proof of \eqref{rational}.
+
+\subsection{A tangent line}
+
+Let $f(s)=2s/(1+s)^2$ and
+\[
+  \tau=\min(1,\kappa R),\qquad C=\frac{2(1-\tau)}{(1+\tau)^3},\qquad
+  K=\frac{4\tau^2}{(1+\tau)^3\kappa h}.
+\]
+These and $F$ depend only on $z,p,R$. The function $f$ is concave on $[0,1]$ and decreasing on
+$[1,\infty)$. Its tangent at $\tau$ is $Cs+K\kappa h$, with slope $C\ge0$. The tangent therefore lies above $f$ on
+$[0,\infty)$, and $f(\sigma)\le C\sigma+K\kappa h$. Multiplying by $\ell/(\kappa h)$ gives
+\[
+  \frac{2\beta}{(1+\sigma)^2}\le C\beta+K\ell .
+\]
+With \eqref{rational} this proves \eqref{scalar2}.
+
+For $R<\frac12$ we have $\tau<\frac38$. Since $C$ decreases in $\tau$, it is at least
+$\frac{640}{1331}>\frac25=2F$. For $R\ge\frac12$ we have $F=0$. So $2F\le C$.
+
+Finally, let $\kappa R\le1$. Then $\tau=\kappa R$ and
+$CR+Kh=\frac1\kappa(C\tau+K\kappa h)=\frac1\kappa f(\tau)=\frac{2R}{(1+\kappa R)^2}$. The first part of \eqref{scalar1} reads
+\[
+  \frac{2R}{(1+\kappa R)^2}\le\frac{R(2+R)}{(1+R)^2},
+\]
+and it is equivalent to
+\[
+  \frac{(2+R)(1+\kappa R)^2-2(1+R)^2}R
+  =4\kappa-3+(2\kappa^2+2\kappa-2)R+\kappa^2R^2\ge0 .
+\]
+For $\kappa=\frac34$ all coefficients are nonnegative. For $\kappa=\frac{11}{16}$ the coefficients
+of $R$ and $R^2$ are positive and the value at $R=\frac12$ is $\frac{29}{1024}$, so the
+expression is positive for $R\ge\frac12$. If $\kappa R\ge1$, then $\kappa=\frac{11}{16}$, $C=0$ and
+$CR+Kh=\frac1{2\kappa}$. This does not depend on $R$, while the right side of \eqref{scalar1} increases with $R$. So the
+inequality follows from the case $\kappa R=1$. This proves Lemma~\ref{scalar}. \qed
+
+\begin{thebibliography}{9}
+\bibitem{CD} OpenAI Codex and C.~Davis, \emph{Davies--Kang occupancy conjecture}, 2026,
+  \url{https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/}. Text at revision
+  \href{https://github.com/1337isnot1337/solved-conjectures/tree/508bcd48849de29f36762492a40131491e15952a}{\texttt{508bcd4}}
+  of the repository \cite{CDL}.
+\bibitem{CDL} OpenAI Codex and C.~Davis, \emph{Solved conjectures}, Lean sources, 2026,
+  \url{https://github.com/1337isnot1337/solved-conjectures}, revision
+  \href{https://github.com/1337isnot1337/solved-conjectures/tree/7321bdbfad2d8114b73205d94ea99c337c31c0aa/lean/Conjectures/DaviesKangOccupancy}{\texttt{7321bdb}}.
+  See also \url{https://itsdavis.com/}.
+\bibitem{CN} OpenAI Codex and C.~Davis, \emph{Weighted covariance}, note in the repository \cite{CDL}, revision
+  \href{https://github.com/1337isnot1337/solved-conjectures/blob/a028ccae5b30ff9856db665d75b4ffc6b73d7c4d/research/davies-sandhu-tan-variance/WEIGHTED-COVARIANCE.md}{\texttt{a028cca}},
+  24 November 2026.
+\bibitem{DK} E.~Davies and R.~J. Kang, \emph{The hard-core model in graph theory},
+  \href{https://arxiv.org/abs/2501.03379v3}{arXiv:2501.03379v3}, 2026.
+\bibitem{DST} E.~Davies, J.~S. Sandhu and B.~Tan, \emph{On expectations and variances in the hard-core
+  model on bounded degree graphs}, \href{https://arxiv.org/abs/2505.13396v2}{arXiv:2505.13396v2}, 2025.
+\bibitem{FKG} C.~M. Fortuin, P.~W. Kasteleyn and J.~Ginibre, \emph{Correlation inequalities on some
+  partially ordered sets}, Comm. Math. Phys. \textbf{22} (1971), 89--103.
+\bibitem{SSSZ} A.~Sah, M.~Sawhney, D.~Stoner and Y.~Zhao, \emph{The number of independent sets in an
+  irregular graph}, J. Combin. Theory Ser. B \textbf{138} (2019), 172--195,
+  \href{https://arxiv.org/abs/1805.04021}{arXiv:1805.04021}.
+\bibitem{ZX} W.~Zhang and K.~Xu, \emph{On the variance fraction of the hard-core model on graphs with
+  bounded maximum degree}, \href{https://arxiv.org/abs/2604.01717v3}{arXiv:2604.01717v3}, 2026.
+\end{thebibliography}
+\section*{License for the material adapted from Codex and Davis}
+\begingroup\footnotesize
+MIT License
+
+Copyright (c) 2026 Repository contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+\endgroup
+\end{document}

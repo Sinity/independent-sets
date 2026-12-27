@@ -1,0 +1,10 @@
+.lake/
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.fls
+*.fdb_latexmk
