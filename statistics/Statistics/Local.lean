@@ -261,7 +261,46 @@ theorem loss (f : Finset V → ι → ℝ) {G : SimpleGraph V} {x : V → ℝ} {
     (by positivity) hL.le hbound (sum_nonneg fun _ _ => sq_nonneg _)
     (sum_nonneg fun _ _ => sq_nonneg _) (sum_nonneg fun _ _ => sq_nonneg _) sum
 
-private theorem VPathProof_total {V : Type u} [Fintype V] (x : V → ℝ)
+private theorem balance_strict {W R p q L A B C v d e g : ℝ}
+    (hw : 0 < W) (hr : 0 < R) (hrw : R ≤ W) (hp : 0 ≤ p) (hq : 0 < q)
+    (hl : 0 ≤ L) (hc : v - C < L) (hd : 0 ≤ d) (he : 0 ≤ e) (hg : 0 ≤ g)
+    (h : p * (W * (A - v + d) + W * (B - v + e)) = -q * (R * (C - v + g))) :
+    p * (A + B - 2*v) < q * L := by
+  apply lt_of_mul_lt_mul_left _ hw.le
+  have h₁ := mul_nonneg (mul_nonneg hp hw.le) (add_nonneg hd he)
+  have h₂ := mul_lt_mul_of_pos_left (show v - C - g < L from
+    (sub_le_self _ hg).trans_lt hc) (mul_pos hq hr)
+  have h₃ := mul_le_mul_of_nonneg_left hrw (mul_nonneg hq.le hl)
+  linarith only [h, h₁, h₂, h₃]
+
+/-- `loss` with a strict comparison of the two graphs, which also allows `L = 0`. -/
+theorem loss_strict (f : Finset V → ι → ℝ) {G : SimpleGraph V} {x : V → ℝ} {i j k : V}
+    {a b t : ℝ} (hx : ∀ v, 0 < x v) (hij : G.Adj i j) (hjk : G.Adj j k) (hik : ¬ G.Adj i k)
+    (hne : i ≠ k) (ha : 0 < a) (hb : 0 < b) (ht : 0 < t)
+    (hpos : ∀ v, 0 < vshift x (vdir i j k a b) t v)
+    (hneg : ∀ v, 0 < vshift x (vdir i j k a b) (-t) v)
+    (hv : a * vac G x i - vac G x j + b * vac G x k = 0)
+    (L : ℝ) (hL : 0 ≤ L) (hbound : varf f G x - varf f (addEdge G i k) x < L) :
+    x i * x k * (varf f G (vshift x (vdir i j k a b) t) +
+        varf f G (vshift x (vdir i j k a b) (-t)) - 2 * varf f G x) < 2 * t^2 * a * b * L := by
+  let g : Finset V → ℝ := fun I => ∑ c, (f I c - mf f G x c)^2 - varf f G x * 1
+  have base : S G x (fun _ => True) g = 0 := by
+    simpa [g] using center f G x hx (mf f G x) (varf f G x)
+  have sum : x i * x k * (S G (vshift x (vdir i j k a b) t) (fun _ => True) g +
+      S G (vshift x (vdir i j k a b) (-t)) (fun _ => True) g) =
+      -(2*t^2*a*b) * S (addEdge G i k) x (fun _ => True) g := by
+    rw [VLossProof_expand x hij hjk hik hne a b t g,
+        VLossProof_expand x hij hjk hik hne a b (-t) g, S_addEdge G x g hik hne, base]
+    ring
+  obtain ⟨heq, hle⟩ := VLossProof_mass (t := t) hx hij hjk hik hne ha hb hv
+  unfold g at sum
+  rw [center f G _ hpos, center f G _ hneg, center f (addEdge G i k) x hx, heq] at sum
+  exact balance_strict (Z_pos (fun v => (hpos v).le))
+    (Z_pos (fun v => (hx v).le)) hle (mul_pos (hx i) (hx k)).le
+    (by positivity) hL hbound (sum_nonneg fun _ _ => sq_nonneg _)
+    (sum_nonneg fun _ _ => sq_nonneg _) (sum_nonneg fun _ _ => sq_nonneg _) sum
+
+theorem VPathProof_total {V : Type u} [Fintype V] (x : V → ℝ)
     (i j k : V) {a b : ℝ} (hab : a + b = 1) (s : ℝ) :
     ∑ v, vshift x (vdir i j k a b) s v = ∑ v, x v := by
   have hz : ∑ v, vdir i j k a b v = 0 := by
@@ -270,7 +309,7 @@ private theorem VPathProof_total {V : Type u} [Fintype V] (x : V → ℝ)
   unfold vshift
   rw [sum_add_distrib, ← mul_sum, hz, mul_zero, add_zero]
 
-private theorem VPathProof_step {V : Type u} [Fintype V] {x : V → ℝ}
+theorem VPathProof_step {V : Type u} [Fintype V] {x : V → ℝ}
     (hx : ∀ v, 0 < x v) {i j k : V} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
     ∃ t : ℝ, 0 < t ∧ (∀ v, 0 < vshift x (vdir i j k a b) t v) ∧

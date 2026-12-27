@@ -2,7 +2,7 @@
 
 **Sinity · 27 December 2026 · Research preprint**
 
-[Paper (PDF)](statistics.pdf) · [LaTeX](statistics.tex) · [Main theorems in Lean](Statistics/Theorems.lean) · [Exact examples](check_statistics.py)
+[Paper (PDF)](statistics.pdf) · [LaTeX](statistics.tex) · Lean: [unit insertions](Statistics/Theorems.lean), [claw-free graphs](Statistics/ClawFree.lean) · [Exact examples](check_statistics.py)
 
 Give each vertex $v$ of a finite graph an activity $x_v\ge0$. Draw an independent set $I$ with probability proportional to the product of its activities. Let $s_v$ be the sum of the activities in the closed neighborhood of $v$. The [main paper](../README.md) of this repository proves
 
@@ -31,10 +31,14 @@ How unequal the scores may be on a general graph is open. The critical ratio of 
 | Theorem 3, diagonal matrix | `covariance_diagonal_lower_bound` in [Matrix](Statistics/Matrix.lean) |
 | Theorem 4(1), unions of complete graphs | `variance_unequal_iff` in [Unequal](Statistics/Unequal.lean) |
 | Theorem 4(2), a claw breaks the bound | `claw_counterexample` in [Unequal](Statistics/Unequal.lean) |
-| Theorem 4(2), claw-free graphs satisfy it | **Written proof only**, Section 5 |
+| Theorem 4(2), exactly the claw-free graphs satisfy it | `clawFree_iff_variance`, `variance_clawFree_lower_bound` in [ClawFree](Statistics/ClawFree.lean) |
+| Theorem 4(2), all cases of equality | `variance_clawFree_eq_iff` in [ClawFree](Statistics/ClawFree.lean) |
+| The bound for random matchings | `variance_matching_lower_bound` in [Matching](Statistics/Matching.lean) |
 | Proposition 5, a bound for all insertion sizes | `variance_insertion_lower_bound` in [Unequal](Statistics/Unequal.lean) |
 | Proposition 6, unit insertions on part of the graph | `variance_local_lower_bound` in [LocalForm](Statistics/LocalForm.lean) |
 | Proposition 13, the critical ratio is at most 2 | **Written proof only** |
+
+The proof for claw-free graphs has three parts. [EvenCycle](Statistics/EvenCycle.lean) proves the bound on even cycles with activities that may vanish, which includes all paths. [Triangle](Statistics/Triangle.lean) treats every graph with a triangle, assuming the statement whenever some activity is zero. [Cyclic](Statistics/Cyclic.lean) reduces odd cycles to a cycle with one chord, which contains a triangle.
 
 From the root of the repository:
 
@@ -48,6 +52,6 @@ The shell script compiles these files and everything they import from this repos
 
 ## Provenance
 
-The ordered comparison of squares and the test-function method are due to [OpenAI Codex and Cinna Davis](https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/). `Local.lean`, `Moves.lean` and `Induction.lean` adapt their Lean proofs and those of the main paper. The [MIT notice](../LICENSE.upstream) applies to that material.
+The ordered comparison of squares and the test-function method are due to [OpenAI Codex and Cinna Davis](https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/). `Local.lean`, `Moves.lean` and `Induction.lean` adapt their Lean proofs and those of the main paper. `WeightedMoves.lean` extends the same moves to vertex weights. The [MIT notice](../LICENSE.upstream) applies to that material.
 
 AI systems developed the arguments, formal proofs and text under Sinity's direction. There has been no independent human review, and we make no claim of priority. Original code is under [Apache 2.0](../LICENSE) and text under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -36,8 +36,7 @@ sums of vertex scores of either sign and size at least one. As a consequence, on
 diagonal matrix of trace $B$ lies below the covariance matrix of the indicators $\one_{v\in I}$.
 When insertions may have different sizes the graph matters. The natural weighted bound holds for all
 functions exactly on disjoint unions of complete graphs, and for all sums of vertex scores
-exactly on claw-free graphs. Lean verifies all of this except the bound on claw-free graphs, for which we
-give a written proof.
+exactly on claw-free graphs. In particular it holds for sums of edge weights over a random matching. All of these results are verified in Lean.
 \end{abstract}
 
 \section{Results}
@@ -352,53 +351,80 @@ If $G$ is connected, claw-free and not complete, $x>0$ and $w\ne0$, then $F>0$.
 Proposition~\ref{strict} holds for paths with at least three vertices and for even cycles.
 \end{lemma}
 
-\begin{proof}
-Let $\partial_i=x_i\,\partial/\partial x_i$. Then $\Pr(i\in I)=\partial_i\log Z$ and $\Sigma=(\partial_i\partial_j\log Z)$.
+A path is an even cycle on which one or two consecutive vertices have activity zero. So we take an even cycle with vertices $1,\dots,n$ in cyclic
+order, $n\ge4$, and activities $x_i\ge0$. Indices are modulo $n$. We show that $F\ge0$, and that if $F=0$, then $w$ vanishes on any three consecutive vertices of positive activity.
+On a path with at least three vertices and on a cycle with $x>0$, every vertex of positive activity is in such a triple. So this proves the lemma.
 
-\emph{Formulas for the covariance.} For an even cycle with vertices $1,\dots,n$ in cyclic order, $Z$ is the trace of the product of the matrices
-$M_i=\bigl(\begin{smallmatrix}1&x_i\\1&0\end{smallmatrix}\bigr)$. The rows and columns are indexed by the states of $i-1$ and $i$. The product has positive entries and determinant $\prod_i(-x_i)=\prod_ix_i>0$.
-So it has eigenvalues $\lambda$ and $r\lambda$ with $\lambda>0$, $0<r<1$ and $r=\lambda^{-2}\prod_ix_i$. For a path let $\lambda=Z$ and $r=0$. In both cases $Z=(1+r)\lambda$. Put $p_i=\partial_i\log\lambda$ and
-$S_{ij}=\partial_jp_i$. On the cycle $\partial_i\log r=1-2p_i$, and therefore
+\begin{proof}
+\emph{Messages.} There are $\rho_i,\eta_i\ge0$ with
+\[
+  \rho_i(1+\rho_{i-1})=x_i,\qquad \eta_i(1+\eta_{i+1})=x_i .
+\]
+Indeed, in terms of $\log(1+\rho_i)$ the map $\rho_{i-1}\mapsto x_i/(1+\rho_{i-1})$ is a contraction with constant $X/(1+X)$, where $X=\sum_ix_i$. Put
+\[
+  \theta_i=\frac{\eta_{i+1}}{1+\eta_{i+1}}\in[0,1),\qquad p_i=\frac{\rho_i}{1+\rho_i+\eta_{i+1}},\qquad r=\prod_i\theta_i\in[0,1).
+\]
+The two recursions give $p_{i+1}=\theta_i(1-p_i)$.
+
+\emph{Traces.} Let $\sigma_i\in\{0,1\}$ indicate that $i\in I$. Let $T_i$ be the matrix with rows $(1-\theta_i,\theta_i)$ and $(1,0)$, indexed by the states of $i$ and $i+1$.
+Since $x_i=\eta_i(1+\eta_{i+1})$, the product $\prod_iT_i(\sigma_i,\sigma_{i+1})$ is proportional to the weight of an independent set, and it is zero for all other states.
+If the rows of a $2\times2$ matrix $K_i$ both have the sum $\alpha_i$, then $K_i$ is triangular in the basis consisting of $1$ and the indicator of the state $1$, with diagonal entries $\alpha_i$ and
+$\beta_i=K_i(1,1)-K_i(0,1)$. For matrices of this kind,
+\[
+  \sum_\sigma\prod_iK_i(\sigma_i,\sigma_{i+1})=\prod_i\alpha_i+\prod_i\beta_i .
+\]
+For $K_i=T_i$ we have $\alpha_i=1$ and $\beta_i=-\theta_i$. As $n$ is even, the sum is $1+r$.
+Now let $m_i=(1-\sigma_i)(\sigma_{i+1}-\theta_i)$. Multiplying the entries of $T_i$ by $m_i$ gives a matrix with $\alpha_i=0$ and $\beta_i=-\theta_i(1-\theta_i)$. Hence
+\[
+  (1+r)\,\E m_i=r(1-\theta_i),\qquad (1+r)\,\E m_im_j=r(1-\theta_i)(1-\theta_j)\quad(i\ne j).
+\]
+On independent sets $\sigma_{i+1}=m_i+\theta_i(1-\sigma_i)$. Taking expectations gives a recursion for $\Pr(i\in I)$ around the cycle. It has only one solution, because all $\theta_i<1$, namely
 \begin{equation}\label{cov}
-  \Pr(i\in I)=\frac{p_i+r(1-p_i)}{1+r},\qquad
-  \Sigma=\frac{1-r}{1+r}\,S+\frac r{(1+r)^2}\,(\one-2p)(\one-2p)^{\!\top} .
+  \Pr(i\in I)=\frac{p_i+r(1-p_i)}{1+r}.
+\end{equation}
+With $m_i^2=(1-2\theta_i)m_i+\theta_i(1-\theta_i)(1-\sigma_i)$ we obtain
+\[
+  (1+r)\,\E m_i^2=r(1-\theta_i)^2+(1-r)\,e_i,\qquad e_i=\theta_i(1-\theta_i)(1-p_i)=\frac{\eta_{i+1}}{(1+\eta_{i+1})(1+\rho_i+\eta_{i+1})} .
+\]
+
+\emph{The variance.} For the same reason there is a unique $W$ with $W_i+\theta_iW_{i+1}=w_i$ for all $i$. Then $\sum_iw_i\sigma_i=\sum_iW_{i+1}(\sigma_{i+1}+\theta_i\sigma_i)=\sum_iW_{i+1}(m_i+\theta_i)$, and therefore
+\begin{equation}\label{telescope}
+  \Var\Bigl(\sum_iw_i\sigma_i\Bigr)=\frac{1-r}{1+r}\sum_iW_{i+1}^2e_i+\frac r{(1+r)^2}\Bigl(\sum_iW_{i+1}(1-\theta_i)\Bigr)^2 .
 \end{equation}
 
-\emph{A local law.} On a cycle, take at most three consecutive vertices. Multiply their matrices by the positive left eigenvector for $\lambda$ of the
-cyclic product that starts there, and by the corresponding right eigenvector at the other end. This defines a probability law on the states of these vertices. The laws for different choices
-are consistent, since the matrices carry eigenvectors to eigenvectors. By the formula for the derivative of a simple eigenvalue, $p_i$ is the probability that $i$ is occupied. On a path, use the
-true law.
-
-Let $i$ have neighbors $j$ and $k$, and put $s=x_i$, $a=x_j$, $d=x_k$. Under the local law, the states of $j,i,k$ are distributed as a random independent
-set of a path with activities $b,s,c$, where $0<b\le a$ and $0<c\le d$. The factor for an occupied $j$ is at most $a$ because the vertex before $j$ must then be vacant, and similarly for $k$.
-If $i$ is an end of a path, set $a=b=0$ or $d=c=0$. Put
+\emph{The share of a vertex.} Fix $i$. Let $a,s,d$ be the activities of $i-1$, $i$, $i+1$, and let $b=\rho_{i-1}\le a$ and $c=\eta_{i+1}\le d$. Put
 \[
-  T=(1+b)(1+c),\quad L=1+b+c,\quad D=T+s,\quad J=\frac{bc}T,\quad H=1+a+s+d .
+  T=(1+b)(1+c),\quad L=1+b+c,\quad D=T+s,\quad J=\frac{bc}T,\quad H=1+a+s+d ,
 \]
-Then $p_i=s/D$, $p_j=b(1+c)/D$ and $p_k=c(1+b)/D$. For an edge $uv$ let $\epsilon_{uv}=1-p_u-p_v$. Then $\epsilon_{ij}=(1+c)/D$ and
-$\epsilon_{ik}=(1+b)/D$, so $x_i=p_i(1-p_i)/(\epsilon_{ij}\epsilon_{ik})$. At an end of a path a missing neighbor has $p=0$. Differentiating the
-logarithm of this identity gives $PS=\mathrm{Id}$ for the symmetric matrix
 \[
-  P_{ii}=\frac1{p_i}-\frac1{1-p_i}+\frac1{\epsilon_{ij}}+\frac1{\epsilon_{ik}},\qquad P_{ij}=\frac1{\epsilon_{ij}}\ \ (ij\in E),
+  A_i=\frac D{1+c}\,(1+a+c+s),\qquad B_i=\frac D{1+b}\Bigl(d+\frac{sc}{1+c}\Bigr).
 \]
-with all other entries zero. If all activities are multiplied by a small factor, then $P$ is diagonally dominant and so positive definite. It stays invertible when the factor grows to $1$, so $P$ is positive definite.
+By the Cauchy--Schwarz inequality,
+\begin{equation}\label{share}
+  x_iw_i^2=x_i(W_i+\theta_iW_{i+1})^2\le(A_i+B_i)\Bigl(\frac{x_i}{A_i}W_i^2+\frac{x_i\theta_i^2}{B_i}W_{i+1}^2\Bigr),
+\end{equation}
+where the last term is omitted if $\theta_i=0$. The two terms with $W_{i+1}^2$, from $i$ and from $i+1$, fit together. A direct computation gives
+$x_{i+1}/A_{i+1}+x_i\theta_i^2/B_i=e_i$, and all terms are zero if $x_{i+1}=0$. Hence
+\begin{equation}\label{shares}
+  \sum_i\frac{x_iw_i^2}{A_i+B_i}\ \le\ \sum_iW_{i+1}^2e_i .
+\end{equation}
+By \eqref{telescope} it now suffices to show that, with $K=(1+r)/(1-r)$ and whenever $s>0$,
+\begin{equation}\label{K}
+  K(A_i+B_i)\le H^2,\ \text{ with strict inequality if also }a,d>0 .
+\end{equation}
 
 \emph{Row sums.} We have
 \[
-  (Px)_i=D\Bigl[1+\frac{s+a}{1+c}+\frac{s+d}{1+b}-\frac sT\Bigr]\ \le\ \frac{HDL}T-\frac{Dbc}T .
+  A_i+B_i=D\Bigl[1+\frac{s+a}{1+c}+\frac{s+d}{1+b}-\frac sT\Bigr]\ \le\ \frac{HDL}T-\frac{Dbc}T .
 \]
 Both sides agree if $a=b$ and $d=c$. The right side grows at least as fast in $a$ and $d$, since $L/T\ge1/(1+c)$ and $L/T\ge1/(1+b)$. Moreover
 \begin{equation}\label{HDL}
   H-\frac{DL}T=(a-b)+(d-c)+sJ\ \ge\ 0 .
 \end{equation}
-Hence $(Px)_i\le H^2$, and the inequality is strict if $i$ has two neighbors.
+Hence $A_i+B_i\le H^2$, and the inequality is strict if $a,d>0$, since then $b,c>0$. This proves \eqref{K} if $r=0$.
 
-\emph{The effect of the cycle.} Put $K=(1+r)/(1-r)$. For the even cycle we claim that
-\begin{equation}\label{K}
-  K\,(Px)_i<H^2 .
-\end{equation}
-Let $Q=\Pr(j,k\in I)$. Given that $j,k\notin I$, the odds of $i\in I$ are $s$. So $Q=\Pr(j\in I)+\Pr(k\in I)-1+\Pr(i\in I)(1+s)/s$, and
-\eqref{cov} gives
+\emph{The effect of the cycle.} Let $r>0$. Then all activities are positive. Let $j=i-1$, $k=i+1$ and $Q=\Pr(j,k\in I)$. Given that $j,k\notin I$, the odds of $i\in I$ are $s$. So $Q=\Pr(j\in I)+\Pr(k\in I)-1+\Pr(i\in I)(1+s)/s$. Here
+$p_i=s/D$, $p_j=b(1+c)/D$ and $p_k=c(1+b)/D$, and \eqref{cov} gives
 \[
   (1+r)D\,Q=bc+\frac rs(1+b+s)(1+c+s) .
 \]
@@ -412,14 +438,11 @@ Put $t=\dfrac{rD}{(1-r)s}>0$. Then $(a-b)c\ge t(1+a+s)$, that is, $(a-b)(c-t)\ge
   H-\frac{DL}T>ts\Bigl[\frac1{c-t}+\frac1{b-t}+\frac Jt\Bigr]\ge ts\Bigl(1+\sqrt{J/2}\Bigr)^2\Bigl(\frac1b+\frac1c\Bigr)>\frac{2tsL}T=\frac{2r}{1-r}\cdot\frac{DL}T .
 \]
 The last strict inequality says that $2JL/(b+c)<(1+\sqrt{J/2})^2$. To see this put $y=\sqrt J<1$. The inequality between the arithmetic and geometric means gives $y\le(b+c)/(2+b+c)$, so
-$L/(b+c)\le(1+y)/(2y)$ and $2JL/(b+c)\le y+y^2<(1+y/\sqrt2)^2$. Thus $H>K\,DL/T$. Since $(Px)_i\le HDL/T$, this proves \eqref{K}.
+$L/(b+c)\le(1+y)/(2y)$ and $2JL/(b+c)\le y+y^2<(1+y/\sqrt2)^2$. Thus $H>K\,DL/T$. Since $A_i+B_i\le HDL/T$, this proves \eqref{K}.
 
-\emph{Conclusion.} Let $\Delta=\diag(x_i/H_i^2)$, and for a path let $K=1$. For $v_i=x_iz_i$,
-\[
-  v^{\!\top}(\Delta^{-1}-KP)v=\sum_ix_i\bigl(H_i^2-K(Px)_i\bigr)z_i^2+K\sum_{ij\in E}x_ix_jP_{ij}(z_i-z_j)^2 .
-\]
-This is positive for $z\ne0$, because the graph is connected and at least one row is strict. So $\Delta^{-1}\succ KP$, and $K^{-1}S=(KP)^{-1}\succ\Delta$. By \eqref{cov},
-$\Sigma\succeq K^{-1}S\succ\Delta$. This is the claim.
+\emph{Equality.} By \eqref{telescope}, \eqref{shares} and \eqref{K}, $F\ge0$. Let $F=0$, and let $i-1,i,i+1$ have positive activity. Equality holds for each vertex, so the strict case of \eqref{K} shows that the right side of \eqref{share} is zero.
+Its coefficients are positive, so $W_i=W_{i+1}=0$ and $w_i=0$. Next, $w_{i+1}=\theta_{i+1}W_{i+2}$. This is zero, because either $x_{i+2}=0$ and $\theta_{i+1}=0$, or the same argument for $i+1$ gives $W_{i+2}=0$.
+Finally, $w_{i-1}=W_{i-1}$. If this were not zero, then equality for $i-1$ would give $H_{i-1}^2=KA_{i-1}$. But $B_{i-1}>0$, so this contradicts \eqref{K}.
 \end{proof}
 
 \subsection{Induction}
@@ -498,7 +521,9 @@ Corollary~\ref{examples}(1) & \lean{variance\_score\_unit\_lower\_bound}, \lean{
 Corollary~\ref{examples}(2) & \lean{variance\_covered\_lower\_bound}, \lean{variance\_covered\_eq\_iff}\\
 Theorem~\ref{matrix} & \lean{covariance\_diagonal\_lower\_bound}\\
 Theorem~\ref{unequal}(1) & \lean{variance\_unequal\_iff}, \lean{variance\_unequal\_of\_cliques}\\
-Theorem~\ref{unequal}(2), ``only if'' & \lean{claw\_counterexample}\\
+Theorem~\ref{unequal}(2) & \lean{clawFree\_iff\_variance}, \lean{variance\_clawFree\_lower\_bound}, \lean{claw\_counterexample}\\
+Theorem~\ref{unequal}(2), equality & \lean{variance\_clawFree\_eq\_iff}\\
+Random matchings & \lean{variance\_matching\_lower\_bound}, \lean{closedSum\_lineGraph}\\
 Proposition~\ref{rho} & \lean{variance\_insertion\_lower\_bound}\\
 Proposition~\ref{local} & \lean{variance\_local\_lower\_bound}\\
 \bottomrule
@@ -506,18 +531,17 @@ Proposition~\ref{local} & \lean{variance\_local\_lower\_bound}\\
 \end{center}
 
 These declarations depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The development uses Lean 4.37.1 and Mathlib
-revision \lean{58f6e1abecd1}. \textbf{Not verified in Lean} are the ``if'' part of Theorem~\ref{unequal}(2) with its cases of equality (Section~\ref{sec:claw}), its consequence for matchings,
-Proposition~\ref{ratio} and the numerical values in the examples. The script \lean{check\_statistics.py} checks the examples in exact rational arithmetic. It also tests the
-statements, including the one for claw-free graphs, on small graphs. These tests are not used in any proof.
+revision \lean{58f6e1abecd1}. The Lean proof for claw-free graphs follows Section~\ref{sec:claw}, and its statement about equality allows zero activities. \textbf{Not verified in Lean} are Proposition~\ref{ratio} and the numerical values in the examples. The script \lean{check\_statistics.py} checks the examples in exact rational arithmetic. It also tests the
+statements on small graphs. No proof uses these tests.
 
 \section*{Use of AI and provenance}
 
 AI systems developed the arguments, wrote the formal proofs and prepared this paper under the direction of Sinity. The matrix $C$, the test-function method and
-Proposition~\ref{squares} are due to OpenAI Codex and Cinna Davis \cite{CD}, and parts of the Lean files are adapted from their sources \cite{CDL} under the MIT license, reproduced in \lean{LICENSE.upstream}. An earlier version of the proof for claw-free graphs was checked in two separate AI reviews.
-The manuscript has not had independent human review. We make no claim of priority. The text is available under
+Proposition~\ref{squares} are due to OpenAI Codex and Cinna Davis \cite{CD}, and parts of the Lean files are adapted from their sources \cite{CDL} under the MIT license, reproduced in \lean{LICENSE.upstream}. There has been no independent human review, and we make no claim of priority. The text is under
 \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
 
-\begin{thebibliography}{9}
+{\small\enlargethispage{\baselineskip}
+\begin{thebibliography}{9}\itemsep=0pt \parskip=0pt
 \bibitem{CD} OpenAI Codex and C.~Davis, \emph{Davies--Kang occupancy conjecture}, 2026,
   \url{https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/}.
 \bibitem{CDL} OpenAI Codex and C.~Davis, \emph{Solved conjectures}, Lean sources, 2026,
@@ -525,5 +549,5 @@ The manuscript has not had independent human review. We make no claim of priorit
   \href{https://github.com/1337isnot1337/solved-conjectures/tree/7321bdbfad2d8114b73205d94ea99c337c31c0aa/lean/Conjectures/DaviesKangOccupancy}{\texttt{7321bdb}}.
 \bibitem{V} Sinity, \emph{A degree-sequence lower bound for hard-core variance}, 2026,
   \url{https://github.com/Sinity/independent-sets}.
-\end{thebibliography}
+\end{thebibliography}}
 \end{document}

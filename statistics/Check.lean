@@ -3,6 +3,8 @@ import Statistics.Theorems
 import Statistics.Matrix
 import Statistics.Unequal
 import Statistics.LocalForm
+import Statistics.ClawFree
+import Statistics.Matching
 
 #print axioms HardCore.variance_statistic_lower_bound
 #print axioms HardCore.variance_statistic_eq_iff
@@ -16,3 +18,9 @@ import Statistics.LocalForm
 #print axioms HardCore.variance_unequal_of_cliques
 #print axioms HardCore.variance_unequal_iff
 #print axioms HardCore.claw_counterexample
+#print axioms HardCore.variance_clawFree_lower_bound
+#print axioms HardCore.variance_clawFree_eq_iff
+#print axioms HardCore.clawFree_iff_variance
+#print axioms HardCore.lineGraph_isIndepSet_iff
+#print axioms HardCore.closedSum_lineGraph
+#print axioms HardCore.variance_matching_lower_bound
