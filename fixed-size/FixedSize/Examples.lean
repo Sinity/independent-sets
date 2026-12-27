@@ -1,4 +1,4 @@
-import FixedSize.Main
+import FixedSize.TwoDegrees
 
 /-!
 # Disjoint paths with three vertices
@@ -86,13 +86,15 @@ theorem threePaths_benchmark (hN : 0 < N) :
   rw [prod_pair (by norm_num), threePaths_count, threePaths_count]
   norm_num
 
-/-- The main theorem for disjoint paths, with an explicit order. -/
-theorem threePaths_fixed_size (h : 3 ∣ N) (hN : 5 * 10 ^ 9 ≤ 3 * N) (k : ℕ) :
+/-- The comparison for disjoint paths, for every order. -/
+theorem threePaths_fixed_size (h : 3 ∣ N) (k : ℕ) :
     numIndep (threePaths N) k * ((1 + 2 * X) ^ N * (1 + 3 * X) ^ (N / 3) : ℕ[X]).coeff (k + 1) ≤
     numIndep (threePaths N) (k + 1) * ((1 + 2 * X) ^ N * (1 + 3 * X) ^ (N / 3) : ℕ[X]).coeff k := by
-  rw [← threePaths_benchmark N (by omega)]
-  refine fixed_size_of_large_noncomplete (threePaths_divisible N h) (fun p => ?_)
-    (by rw [threePaths_noncomplete]; exact hN) k
-  rw [threePaths_degree]; split_ifs <;> norm_num
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp [coeff_one]
+  rw [← threePaths_benchmark N hN]
+  refine two_degrees (threePaths_divisible N h) (A := 2) (B := 3) (by norm_num) (by norm_num)
+    (fun p _ => ?_) k
+  rw [threePaths_degree]; split_ifs <;> simp
 
 end FixedSize

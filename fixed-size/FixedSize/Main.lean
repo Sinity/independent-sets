@@ -153,7 +153,7 @@ theorem lin_pow_init (r : ℕ) (s : ℕ) {A : ℝ[X]} (h : NN A) (h' : Init A) :
 /-- Structure of a divisible graph. -/
 theorem Divisible.split (h : Divisible G) :
     ∃ (W : Type u) (_ : Fintype W) (H : SimpleGraph W) (L : Multiset ℕ), NoComplete H ∧
-      Divisible H ∧ (∀ i ∈ L, 0 < i ∧ ∃ v, cd G v = i) ∧ (∀ w, ∃ v, cd G v = cd H w) ∧
+      Divisible H ∧ (∀ i ∈ L, 0 < i ∧ ∃ v, cd G v = i) ∧ (∀ w, ∃ v, OnPath G v ∧ cd G v = cd H w) ∧
       Fintype.card V = Fintype.card W + L.sum ∧ Fintype.card W = noncompletePart G ∧
       genA G = (L.map fun i : ℕ => lin (i : ℝ)).prod * genA H ∧
       benchR (Fintype.card V + 1) (degCount G) =
@@ -207,7 +207,7 @@ theorem fixed_size_of_large_noncomplete (h : Divisible G) (hD : ∀ v, G.degree 
   refine Good.multiset ⟨fun k => ?_, genA_nn, genB_nn s, hs.genB_init⟩ L
   rw [genA_coeff, genA_coeff, genB_coeff, genB_coeff]
   refine hs.noncomplete h1 (fun w => ?_) (by rw [h6]; exact hN) k
-  obtain ⟨v, hv⟩ := h4 w
+  obtain ⟨v, _, hv⟩ := h4 w
   rw [← hv, cd_degree]
   exact Nat.succ_le_succ (hD v)
 

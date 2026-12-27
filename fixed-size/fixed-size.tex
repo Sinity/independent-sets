@@ -32,7 +32,9 @@ one-vertex extensions as one of the union of complete graphs. We prove this at
 every $k$ for all sufficiently large graphs of maximum degree at most eight.
 The proof exchanges sets of vertices of unbounded size. The exchanges come
 from the circuits of a hypergraph, and a short counting argument bounds how
-often the same result can arise. The theorem has been verified in Lean.
+often the same result can arise. If only two degrees occur, and the larger
+closed degree is at most twice the smaller, the inequality holds for every order.
+Both theorems have been verified in Lean.
 \end{abstract}
 
 \section{Introduction}
@@ -67,6 +69,16 @@ vertices in total.
 There is no restriction on the number of different degrees or on how they are
 connected. The value of $n_0$ is not explicit, because of the graphs in which
 almost every vertex lies in a complete component (Section~\ref{sec:pad}).
+
+For two degrees that are not too far apart there is no condition on the order, and none on the size of the degrees.
+
+\begin{theorem}\label{two}
+Let $G$ be divisible, and let $s\le s'\le2s$. If every vertex in a component of $G$ that is not a complete graph has
+closed degree $s$ or $s'$, then \eqref{fv} holds.
+\end{theorem}
+
+For example, it holds for all divisible graphs in which every degree is $3$ or $6$, and for $N$ disjoint copies of the path with three vertices
+whenever $3\mid N$. There may be additional components that are complete graphs of any orders.
 
 Call a vertex $v$ \emph{available} for an independent set $I$ if $v\notin I$ and
 $I\cup\{v\}$ is independent. Counting pairs $(I,v)$ with $|I|=k$ gives
@@ -110,6 +122,9 @@ them. Section~\ref{sec:circ} contains two general lemmas about
 such exchanges, for hypergraphs instead of cycles. Section~\ref{sec:disc} combines them
 with exchanges of two vertices, and reduces the claim to finitely many
 inequalities between rational functions, which we check exactly.
+
+Theorem~\ref{two} is proved in Section~\ref{sec:two} by exchanges of at most two vertices. The available vertices get weights that depend on their
+degree and on the number of selected vertices of the larger degree.
 
 \section{Low ranks}\label{sec:low}
 
@@ -576,9 +591,165 @@ is never more than $p$. For an order by increasing distance from a fixed vertex 
 components, which is less than $p$ because every component contains two nonadjacent vertices. So $m<p$.
 \end{proof}
 
+\section{Two degrees}\label{sec:two}
+
+We now prove Theorem~\ref{two}. By Lemma~\ref{mult} we may assume that no component is complete. If only one closed degree $s$ occurs, then
+every independent $k$-set has at least $n-ks$ available vertices, with equality in the union of complete graphs. So let the
+closed degrees be $s<s'\le2s$, with $sm_1$ vertices of closed degree $s$, called \emph{small}, and $s'm_2$ vertices of closed degree $s'$, called
+\emph{large}, where $m_1,m_2\ge1$. Put
+\[
+  d=s'-s,\qquad x=\frac ds\in(0,1],\qquad m=m_1+m_2,\qquad \theta=\frac{x^2}{(m+x)(m-1)} .
+\]
+For $k\ge m$ the right side of \eqref{fv} is zero, and for $k\le1$ equality holds. For $k=2$, an independent pair $\{u,v\}$ has at least $n-s_u-s_v$ available
+vertices, with equality in the union of complete graphs, and the sum of these numbers over all independent pairs depends only on the degrees. So let $3\le k<m$, and let
+$q=(k+1)b_{k+1}/b_k$.
+
+\subsection*{Two weights}
+
+An available vertex of $I$ will get a weight that depends on its degree and on the number $h$ of large vertices in $I$.
+
+\begin{lemma}\label{twoweights}
+There are numbers $U_h,V_h$ for $0\le h\le k$ with the following properties, where $T_h=V_h-U_h$.
+\begin{align}
+  s'(m_2-h)U_h+s(m_1-k+h)V_h&\ge q&&(0\le h\le k),\label{w1}\\
+  hU_{h-1}+(k+1-h)V_h&\le k+1&&(0\le h\le k+1),\label{w2}\\
+  U_h\le V_h,\qquad 1\le V_h&\le(1+x)U_h&&(0\le h\le k),\label{w3}\\
+  T_h-T_{h-1}&\le(k-1)\theta&&(1\le h\le k).\label{w4}
+\end{align}
+If $T_h>T_{h-1}$, then also $(2k-h)U_h\ge k-h(k-h)\theta$.
+\end{lemma}
+
+In \eqref{w2} the undefined $U_{-1}$ and $V_{k+1}$ have the factor zero.
+
+\begin{proof}
+Let $L=\max(0,k-m_1)$ and $R=\min(m_2,k)$, so that $L<R$. Put
+\[
+  P_h=s'(k-h)(m_2-h),\qquad Q_h=sh(m_1-k+h).
+\]
+Choose $k$ of the $m$ complete graphs of the union with probability proportional to the product of their orders. Let $\pi_h$ be the
+probability that $h$ of them are large, which is positive exactly for $L\le h\le R$, and let $\mu$ be the mean of $h$. Counting available vertices gives
+$q=sm_1+s'm_2-sk-d\mu$. We solve
+\begin{equation}\label{edge}
+  P_hg_h-Q_hg_{h-1}=d(\mu-h)\qquad(L\le h\le R).
+\end{equation}
+Since $Q_L=0$, the equations with $h<R$ determine $g_L,\dots,g_{R-1}$. The last equation, in which $P_R=0$, follows by
+multiplying with $\pi_h$ and summing, because $\pi_hP_h=\pi_{h+1}Q_{h+1}$.
+
+\emph{Bounds.} Subtracting consecutive equations we get, for $L\le h<R$,
+\begin{equation}\label{diff}
+  \bigl(sm+d(m_2+k-2h-1)\bigr)g_h-P_{h+1}(g_{h+1}-g_h)+Q_h(g_h-g_{h-1})=d .
+\end{equation}
+Terms with the factor $P_R$ or $Q_L$ are absent. At a minimum of $g$ this shows $g\ge0$. Let $f_h=x/(m+x(k-h))$, which increases with $h$. With $f$ in place of $g$ the left side of \eqref{diff} is at
+least
+\[
+  d+\frac{sx^2(m_2-h-1)(m-k+h+1)}{(m+x(k-h))(m+x(k-h-1))}\ \ge\ d .
+\]
+At a maximum of $g-f$ we see that $g_h\le f_h$. In particular $g_h\le x/(m+x)$. For $z_h=g_{h+1}-g_h$, a second subtraction gives
+\[
+  2\bigl(s(m-1)+d(m_2+k-2h-3)\bigr)z_h-P_{h+2}(z_{h+1}-z_h)+Q_h(z_h-z_{h-1})=2dg_h
+\]
+for $L\le h\le R-2$. Hence $z\ge0$, the maximum of $g$ is $g_{R-1}$, and $z_h\le\sigma:=xg_{R-1}/(m-1)\le\theta$.
+
+\emph{Other values of $h$.} Continue $g$ linearly to the left down to $h=0$ with slope $\theta$, and to the right up to $h=k-1$ with slope $\sigma$. We claim that
+\begin{equation}\label{drift}
+  P_hg_h-Q_hg_{h-1}\le d(\mu-h)\qquad(0\le h\le k).
+\end{equation}
+By \eqref{edge} and \eqref{diff}, the right side minus the left side at $h=L-1-t$ with $t\ge0$, where $k=m_1+L$, equals
+\[
+  (t+1)\Bigl(P_{L+1}(\theta-z_L)+(t+2)\bigl(s(m-1)\theta-dg_L+d(m-L+t)\theta\bigr)\Bigr),
+\]
+and at $h=R+1+t$, where $R=m_2$, it equals
+\[
+  (t+1)\Bigl(Q_{R-1}(\sigma-z_{R-2})+(t+2)\bigl(s(m-1)\sigma-dg_{R-1}+d(k-h)\sigma\bigr)\Bigr).
+\]
+All terms are nonnegative, since $s(m-1)\theta=dx/(m+x)$ and $s(m-1)\sigma=dg_{R-1}$.
+
+The continued values satisfy $0\le g_h\le x/m$. If $L>0$, then \eqref{diff} at $L$ gives $g_L\ge x/(m+x(m-L-1))$, which is at least $L\theta$
+because $L\le m-2$ and $x\le1$. So $g\ge0$. On the left $g_h\le f_h$ remains true, because the increments of $f$ there are at most $\theta$. On
+the right put $u=h-R+1\le m-1$. Then
+\[
+  g_h=g_{R-1}\Bigl(1+\frac{xu}{m-1}\Bigr)\le\frac{x}{m+x(u+1)}\Bigl(1+\frac{xu}{m-1}\Bigr)\le\frac xm .
+\]
+
+\emph{Weights.} First let $U_h=1-(k-h)g_h$ and $V_h=1+hg_{h-1}$. Then \eqref{w1} is \eqref{drift}, equality holds in \eqref{w2}, and
+$U_h\le1\le V_h$. Since
+\[
+  T_h-T_{h-1}=(k-h)(g_h-g_{h-1})+(h-1)(g_{h-1}-g_{h-2}),
+\]
+\eqref{w4} holds. For $h<R$ we have $(1+x)U_h-V_h\ge x-(k+x(k-h))g_h\ge0$ by $g_h\le f_h$, and for $h=k$ the same follows from $g_{k-1}\le x/m$.
+
+If \eqref{w3} fails, let $j$ be the first index with $V_j>(1+x)U_j$. Then $R=m_2\le j<k$. For every $h\ge j$ we
+replace $(U_h,V_h)$ by $(V_j/(1+x),V_j)$. The left side of \eqref{w1} is then $s(m-k)V_j\ge s(m-k)V_{m_2}=q$ for $h\ge j$, with the original $V_{m_2}$, where the last equation
+is \eqref{edge} at $h=m_2$. In \eqref{w2} nothing changes for $h\le j$, and for $h>j$ the left side decreases with $h$. So it suffices to consider $h=j+1$. By
+the equality at $j$ the claim is $(j+1)V_j/(1+x)\le jU_{j-1}+V_j$. If $j=m_2$, then
+$V_j\le(1+x)U_{j-1}$ follows from $g_{j-1}\le f_{j-1}$ and $k+1\le m$. If $j>m_2$, then $V_{j-1}\le(1+x)U_{j-1}$, and it is enough that $j(V_j-V_{j-1})\le xV_j$. This holds because
+$V_j-V_{j-1}=g_{j-1}+(j-1)\sigma$, $\sigma\le xg_{j-1}/(m-1)$ and $jg_{j-1}\le x$. In \eqref{w4} the replacement decreases the increment at $j$ and makes the later ones zero.
+
+If $T_h>T_{h-1}$, then $V_h=1+hg_{h-1}$ and $U_h\ge1-(k-h)g_h$ in all cases. For $h=k$ the last claim is $U_k\ge1$. For $h<k$ we have $2U_h\ge V_h\ge1+h(g_h-\theta)$, and multiplication by $k-h$ gives the
+claim.
+\end{proof}
+
+\subsection*{Payments}
+
+Let $I$ be an independent $k$-set with $h$ large vertices. Put $w_v=U_h$ if $v$ is large and $w_v=V_h$ if it is small. By \eqref{w2}, every
+independent $(k+1)$-set $J$ receives at most $k+1$ from the weights of $v$ at $J\setminus\{v\}$, $v\in J$. So
+\[
+  (k+1)a_{k+1}\ \ge\ \sum_{|I|=k}\ \sum_{v\text{ available}}w_v .
+\]
+The \emph{hits} of $v$ are the elements of $I\cap N[v]$, and $v$ is covered if it has a hit. We have
+\[
+  \sum_{v\text{ available}}w_v=\sum_vw_v-\sum_{u\in I}s_uw_u+\sum_{v\text{ covered}}E_v,\qquad E_v=\sum_{u\in I\cap N[v]}w_u-w_v .
+\]
+The first two terms on the right are together the left side of \eqref{w1}, so they are at least $q$. It remains to show that the sum of all $E_v$ over all $I$ is nonnegative.
+
+If $v$ has only one hit $u$, then $E_v=0$ if $u,v$ have the same degree, $E_v=-T_h$ if $u$ is large and $v$ is small, and $E_v=T_h$ in the opposite case. Call $(u,v)$ a \emph{bad pair}
+in the second case. Replacing $u$ by $v$ reverses the pair and lowers $h$ by one. So the
+vertices with one hit contribute $-(T_h-T_{h-1})$ per bad pair in total, and it suffices that the vertices with at least two hits can pay $c_h=\max(0,T_h-T_{h-1})$ for each bad pair.
+
+Let $(u,v)$ be a bad pair of $I$. The set $N[u]\setminus N[v]$ has at least $d$ elements. We divide $c_h$ equally among them, so that each share is at most $c_h/d$. The
+share of $z$ is paid as follows.
+\begin{enumerate}
+\item If $u$ is the only hit of $z$, divide the share equally among the $k-1$ other vertices $y\in I$. Replace $u,y$ by $v,z$. In the result, $u$ pays.
+\item If $z$ is small and has exactly two hits $u,y$, and $y$ is large, replace $u,y$ by $v,z$. In the result, $u$ pays the whole share.
+\item Otherwise $z$ has at least two hits, and $z$ pays.
+\end{enumerate}
+The results in the first two cases are independent $k$-sets in which the hits of $u$ are exactly $v$ and $z$. The result, $u$ and $v$ determine $z$, and together with $y$ they
+determine $I$.
+
+\emph{Costs.} In the third case a vertex pays for each large hit $u$ at most $C=s'c_h/d$, since $v\in N[u]$. In the first two cases we have $y\notin N[u]$, so for given $u$ and $v$ there are
+at most $sm_1+s'm_2-s'\le s'(m-1)$ choices of $y$. In the second case $z$ is small and $y\in N[z]$, which leaves at most $s$ choices.
+By \eqref{w4}, a share is at most $(k-1)\theta/d$. Hence a large vertex $u$ with exactly two hits $v,z$, where $v$ is small, pays for the
+incoming exchanges with this $v$ at most
+\[
+  M=\frac{s'(m-1)\theta}d\ \text{ if $z$ is large},\qquad M'=M+\frac{(k-2)s\theta}d\ \text{ if $z$ is small}.
+\]
+We have $M=x(1+x)/(m+x)\le2/(m+1)$, and $s\theta/d$ and $\theta$ are at most $1/(m^2-1)$. With $k\le m-1$ and $m\ge4$ this gives
+\[
+  C\le\frac{2(k-1)}{m^2-1}\le\frac12,\qquad C+M\le\frac{4m-6}{m^2-1}\le1,\qquad M'\le\frac{3m-5}{m^2-1}\le\frac12 .
+\]
+Moreover $U_h\ge\frac12\ge C$ by \eqref{w3}. We also need
+\begin{equation}\label{many}
+  U_h\ge2C\ \text{ if }h\ge2,\qquad U_h\ge3C\ \text{ if }h\ge3 .
+\end{equation}
+This is clear if $c_h=0$. Otherwise the last claim of Lemma~\ref{twoweights} gives
+$(2k-h)U_h(m^2-1)\ge k(m^2-1)-k^2/4$, and $m^2-1\ge k^2+2k$. So \eqref{many} follows from
+\[
+  k^3+\tfrac74k^2\ \ge\ 8(k-1)^2,\qquad k^3+\tfrac74k^2\ \ge\ 6(k-1)(2k-3)\qquad(k\ge3).
+\]
+
+\emph{Balance.} Let $v$ have $i$ large and $j$ small hits, $i+j\ge2$. We check that $E_v$ covers all payments of $v$. Note that $i\le h$.
+\begin{itemize}
+\item Let $v$ be large with $i+j=2$. If $j=2$, then $E_v=2V_h-U_h\ge V_h\ge1\ge2M'$. If $j=1$, then $E_v=V_h\ge1\ge C+M$. If $j=0$, then
+$E_v=U_h\ge2C$.
+\item Let $v$ be large with $i+j\ge3$. Then $v$ pays at most $iC$. If $j\ge1$, then $E_v\ge iU_h\ge iC$. If $j=0$, then $E_v=(i-1)U_h\ge3(i-1)C\ge iC$.
+\item Let $v$ be small. Then $v$ pays at most $iC$. If $j\ge1$, then $E_v\ge iU_h\ge iC$. If $j=0$ and $i\ge3$, then $E_v\ge(i-2)U_h\ge3(i-2)C\ge iC$. If $j=0$ and $i=2$, then
+$E_v=2U_h-V_h\ge0$, and $v$ pays nothing by the second rule.
+\end{itemize}
+This proves Theorem~\ref{two}.\qed
+
 \section{Verification and limits}\label{sec:limits}
 
-\paragraph{Lean.} Theorem~\ref{main} has been verified in Lean~4 with Mathlib. The source files accompany this paper
+\paragraph{Lean.} Theorems~\ref{main} and~\ref{two} have been verified in Lean~4 with Mathlib. The source files accompany this paper
 at \url{https://github.com/Sinity/independent-sets/tree/main/fixed-size}. The final statements use only definitions that can be read
 off directly. \lean{numIndep}~$G$~$k$ is the number of sets satisfying Mathlib's \lean{IsIndepSet} with $k$ elements, \lean{Divisible}~$G$
 says that $i$ divides the number of vertices of degree $i-1$, and \lean{benchmark}~$G$ is the polynomial $\prod_i(1+iX)^{m_i}$ over the natural numbers.
@@ -595,23 +766,26 @@ Proposition~\ref{reduce} & \lean{Matches.reduction}\\
 Lemmas~\ref{weights} and~\ref{decode} & \lean{weighted\_circuits}, \lean{decode}\\
 Proposition~\ref{overlap} & \lean{overlap}\\
 Lemmas~\ref{mult} and~\ref{pad} & \lean{Cmp.lin\_mul}, \lean{pad\_large}\\
+Theorem~\ref{two} & \lean{two\_degrees}\\
+Lemma~\ref{twoweights} & \lean{TwoClass.Par.exists\_weights}\\
 \bottomrule
 \end{tabular}
 \end{center}
 The formal proof follows the text, except that it deduces $m<p$ from the comparison of means. It includes the strict form of \eqref{mean}, whose proof by Codex and Davis~\cite{CD} was already formal, and
 it uses only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. For Lemma~\ref{scalar} the interval
 $[0,3.2)$ is divided into 21 intervals, and the resulting rational inequalities are evaluated by the kernel. As an example with explicit polynomials,
-\lean{threePaths\_fixed\_size} states the result for $N$ disjoint paths with three vertices, where $3\mid N$ and $3N\ge5\cdot10^9$. The remarks and examples
+\lean{threePaths\_fixed\_size} states the result for $N$ disjoint paths with three vertices, where $3\mid N$. The remarks and examples
 in the text, and the comparison with the literature, are not formalized.
 
-\paragraph{Programs.} Two programs in exact arithmetic are independent of the Lean files. The program \lean{check\_scalars.py} verifies Lemma~\ref{scalar} on
+\paragraph{Programs.} Three programs in exact arithmetic are independent of the Lean files. The program \lean{check\_scalars.py} verifies Lemma~\ref{scalar} on
 the finer division stated there, with 88,323 comparisons. The smallest
 margin for $c<3.2$ is $69/126140$, for a vertex of closed degree five with two hits of closed degree nine, one of which pays. The program
 \lean{check\_exchange.py} constructs the marks and all exchanges for all independent sets of 260
 random graphs, and tests Lemmas~\ref{circuit}, \ref{weights} and~\ref{decode} and the
-multiplicities in Section~\ref{sec:disc}.
+multiplicities in Section~\ref{sec:disc}. The program \lean{check\_weights.py} constructs the weights of Lemma~\ref{twoweights} for 5796 choices of the
+parameters, and tests the lemma, the formulas in its proof and the bounds for the costs in Section~\ref{sec:two}.
 
-\paragraph{Limits.} The theorem leaves open the graphs below the order threshold. We know of no counterexample to \eqref{fv}
+\paragraph{Limits.} For graphs below the order threshold, the cases of three or more degrees and of two closed degrees with ratio above two remain open here. We know of no counterexample to \eqref{fv}
 for any divisible graph.
 
 Maximum degree nine needs more than Section~\ref{sec:disc}. Suppose that $s_x=10$ for all $x\in X$ and
@@ -624,7 +798,7 @@ and payments.
 
 \paragraph{Provenance.} AI systems developed the argument, the programs and the text under Sinity's
 direction. Section~\ref{sec:disc} was found first with random spanning forests in place of
-Lemma~\ref{circuit}. A separate AI reading checked the exchange rules of that version, and the present version was checked again line by line
+Lemma~\ref{circuit}. The proof of Theorem~\ref{two} was simplified in the course of its formalization. A separate AI reading checked the exchange rules of that version, and the present version was checked again line by line
 by the AI system that wrote it. There has been no independent human review of the text.
 
 \begin{thebibliography}{9}

@@ -226,7 +226,7 @@ end step
 /-- **Splitting off all complete components.** `H` is the rest and `L` lists the orders. -/
 theorem peel (n : ℕ) : ∀ (V : Type u) [Fintype V] (G : SimpleGraph V), Fintype.card V = n →
     ∃ (W : Type u) (_ : Fintype W) (H : SimpleGraph W) (L : Multiset ℕ), NoComplete H ∧
-      (∀ i ∈ L, 0 < i ∧ ∃ v, cd G v = i) ∧ (∀ w, ∃ v, cd G v = cd H w) ∧
+      (∀ i ∈ L, 0 < i ∧ ∃ v, cd G v = i) ∧ (∀ w, ∃ v, OnPath G v ∧ cd G v = cd H w) ∧
       Fintype.card V = Fintype.card W + L.sum ∧
       Fintype.card W = (univ.filter (OnPath G)).card ∧
       (∀ i, (univ.filter fun v => cd G v = i).card =
@@ -236,7 +236,7 @@ theorem peel (n : ℕ) : ∀ (V : Type u) [Fintype V] (G : SimpleGraph V), Finty
   | _ n ih =>
   intro V _ G hn
   by_cases hc : ∀ v, OnPath G v
-  · exact ⟨V, inferInstance, G, 0, hc, by simp, fun w => ⟨w, rfl⟩, by simp,
+  · exact ⟨V, inferInstance, G, 0, hc, by simp, fun w => ⟨w, hc w, rfl⟩, by simp,
       by rw [filter_true_of_mem fun v _ => hc v, card_univ], by simp, by simp⟩
   push Not at hc
   obtain ⟨v, hv⟩ := hc
@@ -253,8 +253,8 @@ theorem peel (n : ℕ) : ∀ (V : Type u) [Fintype V] (G : SimpleGraph V), Finty
     · obtain ⟨a, w, hw⟩ := h2 i hi
       exact ⟨a, w.1, by rw [← out_cd hv, hw]⟩
   · intro w
-    obtain ⟨a, ha⟩ := h3 w
-    exact ⟨a.1, by rw [← out_cd hv, ha]⟩
+    obtain ⟨a, ha', ha⟩ := h3 w
+    exact ⟨a.1, (out_onPath hv a).1 ha', by rw [← out_cd hv, ha]⟩
   · rw [Multiset.sum_cons]; omega
   · rw [h5, card_split hv (OnPath G), filter_false_of_mem fun a ha => not_onPath_of_mem hv ha,
       card_empty, add_zero]

@@ -57,7 +57,7 @@ theorem Init.lin_mul {A : ℝ[X]} (h : Init A) (h' : NN A) {s : ℝ} (hs : 0 ≤
       have := h' (k + 1); have := mul_nonneg hs (h' k); linarith
     rw [h1, h _ h1]; simp
 
-/-- **Lemma 11.** A linear factor preserves the comparison. -/
+/-- A linear factor preserves the comparison. -/
 theorem Cmp.lin_mul {A B : ℝ[X]} (h : Cmp A B) (hA : NN A) (hB : NN B) (hi : Init B) {s : ℝ}
     (hs : 0 ≤ s) : Cmp (lin s * A) (lin s * B) := by
   rintro (_ | k)
@@ -531,7 +531,7 @@ theorem form_eventually {s : ℝ} (hs : 0 < s) {a b : ℕ → ℝ} {p m : ℕ} (
 
 end limits
 
-/-- **Lemma 12.** The comparison holds after multiplication by a large power of `1 + s X`. -/
+/-- **Padding.** The comparison holds after multiplication by a large power of `1 + s X`. -/
 theorem pad_large {s : ℝ} (hs : 0 < s) {A B : ℝ[X]} {p m : ℕ} (hmp : m < p) (hp : 3 ≤ p)
     (hA : ∀ i, p < i → A.coeff i = 0) (hB : ∀ j, m < j → B.coeff j = 0)
     (h2 : ∀ i ≤ 2, A.coeff i = B.coeff i)

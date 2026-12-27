@@ -315,8 +315,9 @@ theorem err_le {D K : ℕ} (hD : ∀ v, cd G v ≤ D) (hK : 4 * K * D ≤ Fintyp
     rw [err]
     nlinarith [mul_le_mul_of_nonneg_left i d0]
 
-/-- **Small ranks.** The comparison holds for `4 (k - 1) D ≤ n`. -/
-theorem Matches.low_rank {D k : ℕ} (hD : ∀ v, cd G v ≤ D) (hk : 4 * (k - 1) * D ≤ Fintype.card V) :
+/-- The comparison holds at rank `k` if the accumulated error is at most the excess. -/
+theorem Matches.rank_of_err {D k : ℕ} (hD : ∀ v, cd G v ≤ D)
+    (he : 2 * D * err G D (k - 1) ≤ excs G k) :
     (indCount G k : ℝ) * bk s (k + 1) ≤ indCount G (k + 1) * bk s k := by
   by_cases hm : k ≤ Fintype.card ι
   swap
@@ -351,7 +352,7 @@ theorem Matches.low_rank {D k : ℕ} (hD : ∀ v, cd G v ≤ D) (hk : 4 * (k - 1
         split_ifs with h2
         · rw [Nat.cast_sub (by omega)]; simp
         · rw [show (FreeVolume.hits G I u).card - 1 = 0 by omega]; simp
-      have e := err_le hD (K := k) (by simpa using hk) k le_rfl
+      have e : 2 * D * err G D k ≤ excs G (k + 1) := he
       rw [c]
       have e' : -(2 * (D - g + g)) * err G D k = -(2 * D * err G D k) := by ring
       rw [e'] at b
@@ -361,6 +362,32 @@ theorem Matches.low_rank {D k : ℕ} (hD : ∀ v, cd G v ≤ D) (hk : 4 * (k - 1
   have := nonneg_of_mul_nonneg_right key k1
   rw [sub_nonneg, div_le_iff₀ pk] at this
   exact this
+
+/-- **Small ranks.** The comparison holds for `4 (k - 1) D ≤ n`. -/
+theorem Matches.low_rank {D k : ℕ} (hD : ∀ v, cd G v ≤ D) (hk : 4 * (k - 1) * D ≤ Fintype.card V) :
+    (indCount G k : ℝ) * bk s (k + 1) ≤ indCount G (k + 1) * bk s k := by
+  refine h.rank_of_err hD ?_
+  rcases k with _ | k
+  · simpa [err] using excs_nonneg 0
+  · exact err_le hD (K := k) (by simpa using hk) k le_rfl
+
+/-- The comparison holds for `k ≤ 2` without any condition on the order. -/
+theorem Matches.rank_two {k : ℕ} (hk : k ≤ 2) :
+    (indCount G k : ℝ) * bk s (k + 1) ≤ indCount G (k + 1) * bk s k := by
+  refine h.rank_of_err (D := Fintype.card V) (fun v => card_le_univ _) ?_
+  have e1 : excs G 1 = 0 := by
+    unfold excs FreeVolume.excess
+    rw [S_ind]
+    refine sum_eq_zero fun I hI => ?_
+    have hc := (mem_ind.1 hI).2
+    rw [FreeVolume.overlap]
+    refine sum_eq_zero fun u _ => ?_
+    have : (FreeVolume.hits G I u).card ≤ 1 := hc ▸ card_le_card (by
+      unfold FreeVolume.hits; exact inter_subset_left)
+    rw [show (FreeVolume.hits G I u).card - 1 = 0 by omega]; simp
+  have e0 : err G (Fintype.card V) (k - 1) = 0 := by
+    interval_cases k <;> simp [err, e1]
+  rw [e0, mul_zero]; exact excs_nonneg k
 
 end matched
 
