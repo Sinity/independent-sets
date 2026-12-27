@@ -19,3 +19,8 @@ name = "IndependentSets"
 name = "Statistics"
 srcDir = "statistics"
 globs = ["Statistics.+"]
+
+[[lean_lib]]
+name = "FixedSize"
+srcDir = "fixed-size"
+globs = ["FixedSize.+"]

@@ -32,7 +32,7 @@ one-vertex extensions as one of the union of complete graphs. We prove this at
 every $k$ for all sufficiently large graphs of maximum degree at most eight.
 The proof exchanges sets of vertices of unbounded size. The exchanges come
 from the circuits of a hypergraph, and a short counting argument bounds how
-often the same result can arise.
+often the same result can arise. The theorem has been verified in Lean.
 \end{abstract}
 
 \section{Introduction}
@@ -218,17 +218,22 @@ let $P$ be their number. Every vertex $v$ lies on such a path. Otherwise $N[v]$ 
 a complete graph, and since the component is not complete, a shortest path from $v$ to a vertex outside $N[v]$ gives one. Hence $n\le3P$.
 
 A vertex lies on at most $3D^2/2$ of the paths, so at most $3D^2W/2$ of them contain a vertex with
-at least two hits. Let $x,u,y$ be another path. The set $N[x]\cup N[y]$ contains
-$j\le2$ vertices of $I$. Remove them, remove $2-j$ further vertices of $I$ chosen
-uniformly, and add $x$ and $y$. The result $J$ is an independent $k$-set. In $J$ the center $u$
-has the hits $x$, $y$ and at most one more. Given $J$, there are at most $3W(J)/2$ paths with
-this property, because $\binom r2\le\frac32(r-1)$ for $r=2,3$.
-
-Fix $J$ and the path. The probabilities of all choices leading to them, summed over all possible $I$, are at most
+at least two hits. Let $x,u,y$ be another path. Consider ordered pairs of different vertices $r,r'\in I$ such that
+$I\setminus\{r,r'\}$ does not meet $N[x]\cup N[y]$, and give such a pair the weight $\alpha_x(r)\alpha_y(r')$, where
 \[
-  D^2+2D\cdot\frac n{k-1}+\binom n2\Big/\binom k2\ \le\ D^2+8D^2+16D^2=25D^2 .
+  \alpha_z(r)=1\ \text{ if }r\in N[z],\qquad \alpha_z(r)=\frac1{k-1}\ \text{ otherwise}.
 \]
-The three terms belong to $j=2,1,0$. Each end has at most one hit in $I$, and $n/(k-1)<4D$.
+The total weight of the pairs is at least one. Indeed, $x$ and $y$ have at most one hit each. If they have different hits,
+these form a pair of weight one. If there is only one vertex of $I$ in $N[x]\cup N[y]$, it can be combined with each of the
+$k-1$ others, and if there is none, all $k(k-1)$ pairs are allowed.
+
+Replace $r,r'$ by $x,y$. The result $J$ is an independent $k$-set in which the center $u$
+has the hits $x$, $y$ and at most one more. Given $J$, there are at most $3W(J)/2$ paths with
+this property, because $\binom r2\le\frac32(r-1)$ for $r=2,3$. Given $J$ and the path, the pair $(r,r')$ determines $I$, and the sum of the weights
+of all pairs is at most
+\[
+  \Bigl(\sum_r\alpha_x(r)\Bigr)\Bigl(\sum_{r'}\alpha_y(r')\Bigr)\ \le\ \Bigl(D+\frac n{k-1}\Bigr)^2\ \le\ 25D^2 .
+\]
 Therefore $P\le\frac32D^2\E W+\frac32\cdot25D^2\E W=39D^2\E W$.
 \end{proof}
 
@@ -573,13 +578,40 @@ components, which is less than $p$ because every component contains two nonadjac
 
 \section{Verification and limits}\label{sec:limits}
 
-The program \lean{check\_scalars.py} is part of the proof of Lemma~\ref{scalar}. It uses only the Python standard library and rational arithmetic, and makes 88,323 comparisons. The smallest
-margin for $c<3.2$ is $69/126140$, for a vertex of closed degree five with two hits of closed degree nine, one of which pays. The program
-\lean{check\_exchange.py} is not part of the proof. It constructs the marks and all exchanges for all independent sets of 260
-random graphs, and checks Lemmas~\ref{circuit}, \ref{weights} and~\ref{decode} and the
-multiplicities in Section~\ref{sec:disc} exactly.
+\paragraph{Lean.} Theorem~\ref{main} has been verified in Lean~4 with Mathlib. The source files accompany this paper
+at \url{https://github.com/Sinity/independent-sets/tree/main/fixed-size}. The final statements use only definitions that can be read
+off directly. \lean{numIndep}~$G$~$k$ is the number of sets satisfying Mathlib's \lean{IsIndepSet} with $k$ elements, \lean{Divisible}~$G$
+says that $i$ divides the number of vertices of degree $i-1$, and \lean{benchmark}~$G$ is the polynomial $\prod_i(1+iX)^{m_i}$ over the natural numbers.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Here & Declaration in the namespace \lean{FixedSize}\\
+\midrule
+Theorem~\ref{main}, large order & \lean{fixed\_size}\\
+Theorem~\ref{main}, second statement & \lean{fixed\_size\_of\_large\_noncomplete}\\
+Proposition~\ref{low} & \lean{fixed\_size\_of\_small\_rank}\\
+Lemmas~\ref{Wlarge} and~\ref{bench} & \lean{NoComplete.overlap\_large}, \lean{bench\_point}\\
+Proposition~\ref{reduce} & \lean{Matches.reduction}\\
+Lemmas~\ref{weights} and~\ref{decode} & \lean{weighted\_circuits}, \lean{decode}\\
+Proposition~\ref{overlap} & \lean{overlap}\\
+Lemmas~\ref{mult} and~\ref{pad} & \lean{Cmp.lin\_mul}, \lean{pad\_large}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The formal proof follows the text, except that it deduces $m<p$ from the comparison of means. It includes the strict form of \eqref{mean}, whose proof by Codex and Davis~\cite{CD} was already formal, and
+it uses only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. For Lemma~\ref{scalar} the interval
+$[0,3.2)$ is divided into 21 intervals, and the resulting rational inequalities are evaluated by the kernel. As an example with explicit polynomials,
+\lean{threePaths\_fixed\_size} states the result for $N$ disjoint paths with three vertices, where $3\mid N$ and $3N\ge5\cdot10^9$. The remarks and examples
+in the text, and the comparison with the literature, are not formalized.
 
-The theorem leaves open the graphs below the order threshold. We know of no counterexample to \eqref{fv}
+\paragraph{Programs.} Two programs in exact arithmetic are independent of the Lean files. The program \lean{check\_scalars.py} verifies Lemma~\ref{scalar} on
+the finer division stated there, with 88,323 comparisons. The smallest
+margin for $c<3.2$ is $69/126140$, for a vertex of closed degree five with two hits of closed degree nine, one of which pays. The program
+\lean{check\_exchange.py} constructs the marks and all exchanges for all independent sets of 260
+random graphs, and tests Lemmas~\ref{circuit}, \ref{weights} and~\ref{decode} and the
+multiplicities in Section~\ref{sec:disc}.
+
+\paragraph{Limits.} The theorem leaves open the graphs below the order threshold. We know of no counterexample to \eqref{fv}
 for any divisible graph.
 
 Maximum degree nine needs more than Section~\ref{sec:disc}. Suppose that $s_x=10$ for all $x\in X$ and
@@ -593,7 +625,7 @@ and payments.
 \paragraph{Provenance.} AI systems developed the argument, the programs and the text under Sinity's
 direction. Section~\ref{sec:disc} was found first with random spanning forests in place of
 Lemma~\ref{circuit}. A separate AI reading checked the exchange rules of that version, and the present version was checked again line by line
-by the AI system that wrote it. There has been no independent human review. The main theorem is not verified in a proof assistant.
+by the AI system that wrote it. There has been no independent human review of the text.
 
 \begin{thebibliography}{9}
 \bibitem{CD} OpenAI Codex and C.~Davis, \emph{Davies--Kang occupancy conjecture}, 2026,

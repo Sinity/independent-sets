@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact rational check of the scalar inequalities in Lemma 10. Standard library only.
 
-This is part of the written proof. The parameter c runs over [0,3.2) in 320
+This checks Lemma 10 of the paper, which is also verified in Lean. The parameter c runs over [0,3.2) in 320
 half-open intervals. A positive reciprocal is bounded at the right end of its
 interval and a subtracted reciprocal at the left end. Prices are constant on
 each interval.
