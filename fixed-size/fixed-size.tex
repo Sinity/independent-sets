@@ -1,0 +1,613 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Extending independent sets of a fixed size in graphs of maximum degree eight},pdfauthor={Sinity}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{example}{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\raggedbottom
+\begin{document}
+\title{Extending independent sets of a fixed size\\ in graphs of maximum degree eight}
+\author{Sinity}
+\date{27 December 2026}
+\maketitle
+
+\begin{abstract}
+Let $a_k$ be the number of independent sets of size $k$ in a finite graph $G$,
+and suppose that for every $d$ the number of vertices of degree $d$ is
+divisible by $d+1$. Let $b_k$ be the corresponding numbers for the disjoint
+union of complete graphs with the same degree sequence. Davies, Sandhu and Tan
+suggested that $a_{k+1}b_k\ge a_kb_{k+1}$ for every $k$. Equivalently, a
+uniformly random independent $k$-set of $G$ has on average at least as many
+one-vertex extensions as one of the union of complete graphs. We prove this at
+every $k$ for all sufficiently large graphs of maximum degree at most eight.
+The proof exchanges sets of vertices of unbounded size. The exchanges come
+from the circuits of a hypergraph, and a short counting argument bounds how
+often the same result can arise.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite simple graph $G$ let $a_k=a_k(G)$ be the number of independent
+sets with $k$ vertices, and let
+\[
+  A(t)=\sum_k a_kt^k .
+\]
+Write $N(v)$ for the set of neighbors of $v$, $N[v]=N(v)\cup\{v\}$, and
+$s_v=|N[v]|$ for the \emph{closed degree}. We say that $G$ is
+\emph{divisible} if for each $i$ the number of vertices with $s_v=i$ is $im_i$
+for an integer $m_i$. The graph $\bigcup_i m_iK_i$ then has the same degree
+sequence as $G$, and its independent sets are counted by
+\[
+  B(t)=\sum_k b_kt^k=\prod_i(1+it)^{m_i}.
+\]
+Its degree is $m=\sum_im_i=\sum_v1/s_v$. All coefficients outside the range of
+a polynomial are zero.
+
+\begin{theorem}\label{main}
+There is a number $n_0$ such that every divisible graph $G$ with at least
+$n_0$ vertices and maximum degree at most eight satisfies
+\begin{equation}\label{fv}
+  a_{k+1}b_k\ \ge\ a_kb_{k+1}\qquad\text{for every }k\ge0 .
+\end{equation}
+The same holds for every divisible graph of maximum degree at most eight in
+which the components that are not complete graphs have at least $5\cdot10^9$
+vertices in total.
+\end{theorem}
+
+There is no restriction on the number of different degrees or on how they are
+connected. The value of $n_0$ is not explicit, because of the graphs in which
+almost every vertex lies in a complete component (Section~\ref{sec:pad}).
+
+Call a vertex $v$ \emph{available} for an independent set $I$ if $v\notin I$ and
+$I\cup\{v\}$ is independent. Counting pairs $(I,v)$ with $|I|=k$ gives
+$(k+1)a_{k+1}=\sum_I|\{v:v\text{ available}\}|$. When $a_kb_k>0$,
+\eqref{fv} therefore compares the mean number of available vertices for a uniformly
+random independent $k$-set in the two graphs. This mean is often called the \emph{free volume}.
+
+\paragraph{Origin and earlier work.}
+Davies, Sandhu and Tan \cite[p.~6 and Definition~1.7(6)]{DST} call \eqref{fv}
+plausible and verify it for three disjoint copies of the path with three
+vertices. For regular graphs it follows from an argument of Cutler and
+Radcliffe \cite[Lemma~2.2]{CR}. An independent $k$-set in a graph with $n$
+vertices and constant closed degree $s$ has at least $n-ks$ available vertices, and equality holds in a
+union of complete graphs. That lower bound is no longer sufficient when degrees vary,
+since the random set may prefer vertices of small or large degree.
+
+Inequality \eqref{fv} for all $k$ implies weaker comparisons that are known for all graphs \cite[Figure~1.1]{DST}. The most relevant here is the comparison of means,
+\begin{equation}\label{mean}
+  \frac{tA'(t)}{A(t)}\ \ge\ \frac{tB'(t)}{B(t)}=\sum_v\frac{t}{1+s_vt}\qquad(t>0),
+\end{equation}
+conjectured by Davies and Kang \cite{DK} and proved, with equality exactly for
+unions of complete graphs, by OpenAI Codex and Davis \cite{CD}. The left side is the mean
+size of a random independent set with probability proportional to $t^{|I|}$.
+A companion paper \cite{V} proves the analogous bound for the variance. We use
+the strict form of \eqref{mean} for one step, the passage from large
+components to large graphs. Neither \eqref{mean} nor the variance bound
+implies \eqref{fv}.
+
+\paragraph{Idea of the proof.}
+Ranks $k\le1+n/36$ are covered by a direct argument (Section~\ref{sec:low}). For larger
+$k$ an identity in Section~\ref{sec:swap} reduces the problem to the sign of a
+sum over vertices with at least two neighbors in $I$. A vertex $z$ of degree two
+or three contributes a negative amount if exactly two of its neighbors are in $I$ and both have large
+degree. No exchange of a bounded number of vertices can make up for this in general.
+For instance, let $G$ be obtained from a $6$-regular
+graph of large girth by subdividing every edge once, and let $I$ be the set of
+original vertices. Then $I$ has no available vertex, and any other independent set of
+the same size differs from it in at least as many vertices as the girth. We
+therefore replace whole cycles of vertices of $I$ by the vertices $z$ between
+them. Section~\ref{sec:circ} contains two general lemmas about
+such exchanges, for hypergraphs instead of cycles. Section~\ref{sec:disc} combines them
+with exchanges of two vertices, and reduces the claim to finitely many
+inequalities between rational functions, which we check exactly.
+
+\section{Low ranks}\label{sec:low}
+
+\begin{proposition}\label{low}
+Let $G$ be divisible with $n$ vertices and closed degrees at most $D$. Then
+\eqref{fv} holds for $k\le1$ with equality, and for all $k\ge2$ with
+$4(k-1)D\le n$.
+\end{proposition}
+
+\begin{proof}
+We have $a_0=b_0=1$, $a_1=b_1=n$, and $a_2=b_2$ because the graphs have equally
+many edges. So let $k\ge2$ and $4(k-1)D\le n$. Let $b_{v,l}$ be the coefficient
+of $t^l$ in the polynomial $B(t)/(1+s_vt)$. Then
+\begin{equation}\label{brec}
+  lb_l=\sum_vb_{v,l-1},\qquad b_{v,l}=b_l-s_vb_{v,l-1}.
+\end{equation}
+We claim that $b_l\ge nb_{l-1}/(2l)$ for $1\le l\le k$. This is clear for $l=1$.
+If it holds for $l-1$, then $b_{v,l-1}\ge b_{l-1}-Db_{l-2}\ge
+b_{l-1}(1-2(l-1)D/n)\ge b_{l-1}/2$, and \eqref{brec} gives the claim for $l$.
+In particular $b_l>0$ for $l\le k$. Put $q_{v,l}=b_{v,l}/b_l\in[0,1]$ for $l\le k$.
+
+Let $a_{v,l}$ be the number of independent $l$-sets disjoint from $N[v]$. For an
+independent set $I$ and a vertex $u$ put $r_u=|I\cap N[u]|$. If $r_u\ge2$ then $u\notin I$. Let
+$e_v$ be the unit vectors indexed by the vertices and define
+\begin{equation}\label{H}
+  H_l=\sum_{|I|=l}\ \sum_{u:\,r_u\ge2}\Bigl(\sum_{j\in I\cap N(u)}e_j-e_u\Bigr),\qquad
+  W_l=\sum_{|I|=l}\ \sum_{u:\,r_u\ge2}(r_u-1),
+\end{equation}
+where $I$ ranges over independent sets. Then
+\begin{equation}\label{ins}
+  a_{v,l}+s_va_{v,l-1}-a_l=(H_l)_v .
+\end{equation}
+Indeed $s_va_{v,l-1}$ counts pairs of an independent $(l-1)$-set $K$ disjoint from $N[v]$ and
+a vertex $j\in N[v]$. Suppose first that $j$ is available for $K$. Then
+$K\cup\{j\}$ is an independent $l$-set meeting $N[v]$ in exactly one
+vertex, and every such set arises once. Together with $a_{v,l}$ these pairs count the independent
+$l$-sets with $r_v\le1$, which leaves $-|\{I:r_v\ge2\}|$. If $j$ is not available for $K$, then
+$j\ne v$, and we use $I=K\cup\{v\}$ instead. It is independent, contains the neighbor $v$ of $j$, and has
+$r_j\ge2$. Every pair $(I,j)$ with $v\in I\cap N(j)$ and $r_j\ge2$ arises once.
+These are the positive terms.
+
+Put $d_{v,l}=a_{v,l}-a_lq_{v,l}$ and $F_l=\sum_vd_{v,l}$. Marking the
+last vertex gives
+\[
+  F_l=(l+1)\Bigl(a_{l+1}-a_l\frac{b_{l+1}}{b_l}\Bigr),
+\]
+so we must show $F_k\ge0$. By \eqref{brec} and \eqref{ins}, for $1\le l\le k$,
+\[
+  d_{v,l}=-s_vd_{v,l-1}+c_{v,l}F_{l-1}+(H_l)_v,\qquad
+  c_{v,l}=\frac{s_vb_{v,l-1}}{lb_l}=\frac{1-q_{v,l}}l\ge0,\qquad \sum_v\frac{c_{v,l}}{s_v}=1 .
+\]
+Here we used $s_vq_{v,l-1}(a_lb_{l-1}/b_l-a_{l-1})=c_{v,l}F_{l-1}$. Also
+$d_{v,0}=0$ and $H_1=0$. Thus $d_l=M_ld_{l-1}+H_l$ for the matrix
+$M_l$ with $(M_ld)_v=c_{v,l}\sum_ud_u-s_vd_v$.
+
+For a vector $f$ let $S(f)$ be the length of the shortest interval that contains
+$0$ and all entries of $f$. The entries of $M_l^{\mathsf T}f$ are
+$\sum_v(c_{v,l}/s_v)s_vf_v-s_uf_u$, an average of the numbers $s_vf_v$ minus one of them. The numbers $s_vf_v$ lie in an interval of length at
+most $DS(f)$, so $S(M_l^{\mathsf T}f)\le DS(f)$. Moreover $f^{\mathsf T}H_l\ge-2S(f)W_l$. To see
+this let the shortest interval be $[-\alpha,\beta]$. A pair $(I,u)$ with $r_u=r\ge2$ contributes at
+least $-r\alpha-\beta\ge-2(r-1)(\alpha+\beta)$. Starting with the all-ones
+vector at level $k$, where the contribution of $H_k$ is exactly $W_k$, we obtain
+\[
+  F_k\ \ge\ W_k-2\sum_{l=2}^{k-1}D^{k-l}W_l .
+\]
+
+Finally we compare consecutive $W_l$. An independent $l$-set has at least $n-lD$ available
+vertices. Consider an independent $(l+1)$-set $J$ and a vertex $u$ with $r=|J\cap N[u]|\ge2$. Over
+all deletions of one vertex of $J$, the numbers
+$(r_u-1)_+$ add up to $(l+1-r)(r-1)+r(r-2)=l(r-1)-1$. Hence
+$(n-lD)W_l\le lW_{l+1}$. For $l\le k-1$ we have $n-lD\ge3(k-1)D\ge3lD$, so $DW_l\le W_{l+1}/3$. The subtracted sum
+is at most $2W_k\sum_{i\ge1}3^{-i}=W_k$. This proves $F_k\ge0$.
+\end{proof}
+
+\section{A swap identity and the high ranks}\label{sec:swap}
+
+In this section $G$ is a divisible graph with $n\ge1$ vertices and closed degrees at most
+$D$, and \emph{no component of $G$ is complete}. Let $k$ satisfy
+\begin{equation}\label{range}
+  1+\frac n{4D}<k<m .
+\end{equation}
+By the Caro--Wei bound $G$ has an independent set of size at least $\sum_v1/s_v=m$, so $a_k>0$. Let $I$ be a uniformly random independent $k$-set.
+Let $r_v=|I\cap N[v]|$ be the number of \emph{hits} at $v$, so that $v$ is
+available when $r_v=0$. Let $Q$ be the number of available vertices, and put
+\[
+  c=\frac Qk,\qquad W=\sum_v(r_v-1)_+,\qquad
+  H=\sum_{v:\,r_v\ge2}h_v,\qquad h_v=\sum_{x\in I\cap N(v)}\frac1{c+s_x}-\frac1{c+s_v}.
+\]
+All of these depend on $I$. By \eqref{range}, $c\le n/k<4D$. The number $c$ plays the role of the
+reciprocal of the activity.
+
+\begin{proposition}\label{reduce}
+If $\E H\ge\varepsilon\,\E W$ for some $\varepsilon\in(0,1]$ and $n\ge75D^4/\varepsilon$, then
+\eqref{fv} holds at $k$.
+\end{proposition}
+
+We need two lemmas. The first says that $W$ is large on average.
+
+\begin{lemma}\label{Wlarge}
+Under \eqref{range}, $n\le117D^2\,\E W$.
+\end{lemma}
+
+\begin{proof}
+Consider the induced paths $x,u,y$ with three vertices, where the ends $x,y$ are unordered, and
+let $P$ be their number. Every vertex $v$ lies on such a path. Otherwise $N[v]$ is
+a complete graph, and since the component is not complete, a shortest path from $v$ to a vertex outside $N[v]$ gives one. Hence $n\le3P$.
+
+A vertex lies on at most $3D^2/2$ of the paths, so at most $3D^2W/2$ of them contain a vertex with
+at least two hits. Let $x,u,y$ be another path. The set $N[x]\cup N[y]$ contains
+$j\le2$ vertices of $I$. Remove them, remove $2-j$ further vertices of $I$ chosen
+uniformly, and add $x$ and $y$. The result $J$ is an independent $k$-set. In $J$ the center $u$
+has the hits $x$, $y$ and at most one more. Given $J$, there are at most $3W(J)/2$ paths with
+this property, because $\binom r2\le\frac32(r-1)$ for $r=2,3$.
+
+Fix $J$ and the path. The probabilities of all choices leading to them, summed over all possible $I$, are at most
+\[
+  D^2+2D\cdot\frac n{k-1}+\binom n2\Big/\binom k2\ \le\ D^2+8D^2+16D^2=25D^2 .
+\]
+The three terms belong to $j=2,1,0$. Each end has at most one hit in $I$, and $n/(k-1)<4D$.
+Therefore $P\le\frac32D^2\E W+\frac32\cdot25D^2\E W=39D^2\E W$.
+\end{proof}
+
+\begin{lemma}\label{bench}
+Let $1\le k<m$, let $q=(k+1)b_{k+1}/b_k$ and $F(c)=\sum_v1/(c+s_v)$. Then $F(q/k)\ge k$.
+\end{lemma}
+
+\begin{proof}
+Index the $m$ complete components of the union by $i$ and let $s_i$ be their
+sizes, so that $F(c)=\sum_is_i/(c+s_i)$. Choose a random set $T$ of $k$ components with
+probability proportional to $\prod_{i\in T}s_i$. Let $p_i$ be the probability that
+$i\in T$, and $c=q/k$. Counting available vertices gives $q=\sum_is_i(1-p_i)$, and
+$\sum_ip_i=k$. Put $g_i=s_i(1-p_i)-cp_i$. Then $\sum_ig_i=q-ck=0$ and
+\[
+  F(c)-k=\sum_i\Bigl(\frac{s_i}{c+s_i}-p_i\Bigr)=\sum_i\frac{g_i}{c+s_i}.
+\]
+Let $e_l^{(i)}$ be the elementary symmetric polynomials of the sizes other than
+$s_i$. Then $1-p_i$ and $p_i$ are proportional to $e^{(i)}_k$ and
+$s_ie^{(i)}_{k-1}$, so $g_i\ge0$ exactly when $\rho_i:=e^{(i)}_k/e^{(i)}_{k-1}\ge c$. If $s_i\le s_j$ then $\rho_i\ge\rho_j$. Indeed,
+with $R_l$ the elementary symmetric polynomials of the sizes other than $s_i,s_j$,
+\[
+  \rho_i=\frac{R_k+s_jR_{k-1}}{R_{k-1}+s_jR_{k-2}}
+\]
+is a nondecreasing function of $s_j$ because $R_{k-1}^2\ge R_kR_{k-2}$ (Newton). Hence there
+is a number $\sigma$ with $g_i\ge0$ whenever $s_i<\sigma$ and $g_i\le0$ whenever $s_i>\sigma$, and
+\[
+  \sum_i\frac{g_i}{c+s_i}\ \ge\ \sum_i\frac{g_i}{c+\sigma}=0.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{reduce}]
+Let $f_v=1/(c+s_v)$. We group the following sum by the vertex $v$ that is
+covered by $N[x]$, $x\in I$:
+\begin{equation}\label{group}
+  \sum_{v\text{ available}}f_v+\sum_{x\in I}s_xf_x-\sum_vf_v
+  =H+\sum_{(x,y)\text{ private}}(f_x-f_y).
+\end{equation}
+Here a \emph{private pair} consists of $x\in I$ and $y\notin I$ with $I\cap N[y]=\{x\}$. Since
+$s_xf_x=1-cf_x$ and $c=Q/k$, the left side is
+\[
+  k-F(c)-\frac1k\sum_{(x,y)\text{ free}}(f_x-f_y),
+\]
+where a \emph{free pair} consists of $x\in I$ and an available vertex $y$. Hence
+\begin{equation}\label{three}
+  k-F(c)=H+\sum_{\text{private}}(f_x-f_y)+\frac1k\sum_{\text{free}}(f_x-f_y).
+\end{equation}
+
+The map $(I,x,y)\mapsto(I-x+y,\,y,\,x)$ is an involution on all triples in
+which $(x,y)$ is private for $I$, and also on those in which it is free. So the expectation
+of either sum is half the expectation of the sum of
+\[
+  \bigl(f_x-f_y\bigr)(I)-\bigl(f_x-f_y\bigr)(I'),\qquad I'=I-x+y .
+\]
+A swap changes $Q$ by at most $D$ and hence $c$ by at most $D/k$. No closed degree is
+$1$, since an isolated vertex is a complete component. So
+the derivative of $1/(c+s_x)-1/(c+s_y)$ in $c\ge0$ is at most $1/4$ in absolute
+value. There are at most $kD$ private and exactly $kQ\le4Dk^2$ free pairs. The two expectations in \eqref{three}, including
+the factor $1/k$, are therefore at least $-D^2/8$ and $-D^2/2$. By
+Lemma~\ref{Wlarge} and the hypotheses,
+\[
+  k-\E F(c)\ \ge\ \varepsilon\,\E W-\tfrac58D^2\ \ge\ \frac{\varepsilon n}{117D^2}-\frac{5D^2}8\ \ge\ 0 .
+\]
+The function $F$ is convex and strictly decreasing. By Jensen's inequality $F(\E Q/k)\le k$, and $k\le F(q/k)$ by
+Lemma~\ref{bench}. Hence $\E Q\ge q$, that is
+$(k+1)a_{k+1}/a_k\ge(k+1)b_{k+1}/b_k$.
+\end{proof}
+
+\section{Exchanges along circuits}\label{sec:circ}
+
+Let $L$ be a finite set whose elements we call \emph{labels}, and let $V(z)$ be a
+finite set with at least two elements for each $z\in L$. For $S\subseteq L$ put $V(S)=\bigcup_{z\in S}V(z)$. A
+\emph{circuit} is a nonempty set $C\subseteq L$ with $|V(C)|\le|C|$ that is minimal
+under inclusion. If every $V(z)$ has two elements, then
+the labels are the edges of a multigraph and the circuits are its cycles. In general the
+circuits are those of the hypergraphic matroid of Lorea \cite{L}.
+
+\begin{lemma}\label{circuit}
+Let $C$ be a circuit. Then $|V(C)|=|C|\ge2$, every element of $V(C)$ belongs to
+$V(z)$ for at least two $z\in C$, and if $\emptyset\ne P\subseteq C$ and $V(P)\cap
+V(C\setminus P)=\emptyset$, then $P=C$. The number of circuits is at least $|L|-|V(L)|$.
+\end{lemma}
+
+\begin{proof}
+One label has $|V(z)|\ge2$, so $|C|\ge2$. For $z\in C$ minimality
+gives $|V(C)|\ge|V(C\setminus z)|\ge|C|\ge|V(C)|$. So equality holds and $V(C\setminus z)=V(C)$ for each
+$z$, which is the second assertion. In the third, if $P\ne C$ then
+$|V(P)|+|V(C\setminus P)|=|P|+|C\setminus P|$, and one of the two nonempty proper subsets contradicts minimality.
+
+We prove the last assertion by induction on $|L|$. Let $|L|>|V(L)|$. Then $L$ contains a circuit $C$.
+Remove one of its labels $z$. By induction there are at least $|L|-1-|V(L)|$ circuits avoiding
+$z$, and $C$ is another one.
+\end{proof}
+
+\begin{lemma}\label{weights}
+Let some pairs of labels be in conflict, and let $0\le w_z\le2^{-d(z)}$, where $d(z)$ is the number of
+conflicts of $z$. Then
+\[
+  \sum_C\ \prod_{z\in C}w_z\ \ge\ \sum_{z\in L}w_z-|V(L)|,
+\]
+where $C$ ranges over the circuits that contain no conflict.
+\end{lemma}
+
+\begin{proof}
+For every conflict toss a fair coin that selects one of its two labels. Also give each
+label $z$ a private event of probability $2^{d(z)}w_z$, all independent. Let $R$ be the set of labels that are
+selected in all their conflicts and whose private event occurs. No two labels of $R$ are in
+conflict, and $z\in R$ has probability $w_z$. If $C$ contains no conflict, then its labels depend on disjoint sets of coins, and $C\subseteq R$ has
+probability $\prod_{z\in C}w_z$. Otherwise the probability is $0$. Take expectations in
+Lemma~\ref{circuit}, applied to $R$.
+\end{proof}
+
+Now let $G$ be a graph and fix $k$. For each independent $k$-set $I$ let $L(I)$ be some set of vertices
+$z\notin I$ with at least two neighbors in $I$, and put $V_I(z)=I\cap N(z)$. We say that two labels are in
+conflict if they are adjacent. For a circuit $C$ of $L(I)$ without conflicts let
+\[
+  J=(I\setminus V_I(C))\cup C .
+\]
+This is an independent $k$-set, because all neighbors in $I$ of the
+labels in $C$ were removed. For $x\in V_I(C)$ the neighbors of $x$ in $J$ are exactly the labels $z\in C$ with $x\in V_I(z)$, since $x$ has no
+neighbors in $I$. By Lemma~\ref{circuit} there are at least two of them.
+
+\begin{lemma}\label{decode}
+Let $0\le w_z\le1$ be numbers such that, for every vertex $z$ and every $x\in N(z)$, at most $1/w_z$ different sets
+containing $x$ occur as $V_I(z)$ with $z\in L(I)$. Fix an independent $k$-set $J$ and a vertex $x$. Then
+\[
+  \sum_{(I,C)}\ \prod_{z\in C}w_z\ \le\ 1,
+\]
+where $(I,C)$ ranges over all pairs that lead to $J$ and satisfy $x\in V_I(C)$.
+\end{lemma}
+
+\begin{proof}
+We reveal an unknown pair $(I,C)$ in steps. At each stage we know a set $P\subseteq C$ of processed labels and
+the sets $V_I(z)$ for $z\in P$. Let $U=\{x\}\cup\bigcup_{z\in P}V_I(z)$. All neighbors in
+$J$ of vertices of $U$ belong to $C$.
+
+Suppose that all of these neighbors are processed. Then $P\ne\emptyset$, since $x$ has neighbors in $J$. A label $z\in
+C\setminus P$ has no neighbor in $U$. So $V_I(P)$ and $V_I(C\setminus P)$ are disjoint, and
+$P=C$ by Lemma~\ref{circuit}. Now $I=(J\setminus C)\cup V_I(C)$ is known as well.
+
+Otherwise let $z$ be the first unprocessed neighbor in $J$ of a vertex of $U$, in a fixed order of the
+vertices, and let $y\in U$ be adjacent to $z$. Reveal $V_I(z)$. This set contains $y$, so there are at most $1/w_z$ possibilities.
+
+In this way the pairs $(I,C)$ become the leaves of a finite rooted tree. Each inner node processes
+one label $z$ and has at most $1/w_z$ children. By induction from the leaves, the sum of
+the products of $w_z$ over the labels not yet processed is at most $1$ at every node. The root gives the claim.
+\end{proof}
+
+If every label has exactly two neighbors in $I$, then $V_I(z)=\{x,y\}$, where $y$ is one of the $s_z-2$
+other neighbors of $z$. In this case $w_z\le1/(s_z-2)$ is sufficient.
+
+\section{The overlap inequality}\label{sec:disc}
+
+\begin{proposition}\label{overlap}
+Let $G$ be a graph with closed degrees at most $9$, let $k\ge600$, and suppose that every independent $k$-set
+has fewer than $36k$ available vertices. Then $\E H\ge10^{-4}\,\E W$ for a uniformly random
+independent $k$-set, with the notation of Section~\ref{sec:swap}.
+\end{proposition}
+
+The proof occupies this section. It distributes \emph{payments} between pairs $(I,x)$, where $I$ is an independent $k$-set and $x$ a vertex with at least
+two hits. A vertex with at least two hits is not in $I$, and has closed degree at least three. All hits at it have closed degree at least two.
+
+\paragraph{Marks.} Call a vertex \emph{high} if its closed degree is at least five. Fix $I$. A
+\emph{primary mark} is a vertex of closed degree three or four with exactly two hits, both high. Let
+$X=X(I)$ be the set of all hits of primary marks. An \emph{auxiliary mark} is a vertex of closed degree five
+with exactly two hits, both of closed degree at least eight and both in $X$. Let $M=M(I)$ be the set of all marks. For
+$z\in M$ and a hit $x$ of $z$ put
+\[
+  w_z=2^{3-s_z},\qquad
+  d(x,z)=\begin{cases}s_x-1&\text{if }s_z=3,\\ s_x-2&\text{if }s_z\in\{4,5\}.\end{cases}
+\]
+Let $b=b(c)$ be the nonincreasing step function
+\begin{center}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$c$ at least & $0$ & $0.15$ & $0.40$ & $0.69$ & $1.01$ & $1.56$ & $2.10$ & $3.10$\\
+$b(c)$ & $0.150$ & $0.135$ & $0.115$ & $0.095$ & $0.070$ & $0.050$ & $0.030$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+and put $b(c)=b(0)$ for $c<0$. In all payments below, $b$ is evaluated at $c=c(I)$ for the set $I$ that pays.
+
+\paragraph{Circuit payments.} Apply Section~\ref{sec:circ} with $L(I)=M(I)$, so that $V_I(M)=X$. A mark $z$ has $s_z-1$
+neighbors, two of which are in $I$, so it has at most $s_z-3$ conflicts. For each circuit $C$ without
+conflicts, leading to $J$, the set $I$ pays $b\prod_{z\in C}w_z$. The payment is split equally between the
+pairs $(J,x)$ with $x\in V_I(C)$. By Lemma~\ref{weights} the set $I$ pays in total at least
+\begin{equation}\label{pay1}
+  b\Bigl(\sum_{z\in M}w_z-|X|\Bigr).
+\end{equation}
+
+\paragraph{Incidence payments.} For each $x\in X$ choose a primary mark $u$ adjacent to $x$, of closed degree three if
+there is one, by a fixed rule. Let $y$ be the other hit of $u$. For every neighbor $v$ of $x$ that is not a mark and not adjacent to $u$, the set
+$I$ pays $b/d(x,u)$, as follows.
+\begin{itemize}
+\item If $v$ has at least two hits, the payment goes to $(I,v)$. We call it \emph{direct}.
+\item If $x$ is the only hit of $v$, the payment goes to $(J,x)$ with $J=(I\setminus\{x,y\})\cup\{u,v\}$. We
+call it \emph{switched}.
+\end{itemize}
+In the second case $J$ is an independent $k$-set. Indeed $u$ and $v$ are different and
+nonadjacent, and all their hits in $I$ were removed. The vertices $x,y$ are not adjacent, so
+$x$ has exactly the hits $u$ and $v$ in $J$.
+
+Let $t_x$ be the number of marks adjacent to $x$. At most $s_u-3$ neighbors of $x$ are adjacent to $u$, since $x$ and $y$ are themselves neighbors of $u$ and are not neighbors of $x$. So the number of
+payments for $x$ is at least $s_x-1-t_x-(s_u-3)\ge d(x,u)-t_x$. By the choice of $u$ we have
+$d(x,u)\ge d(x,z)$ for every mark $z$ adjacent to $x$. So the payments for $x$ add up to at least
+\begin{equation}\label{pay2}
+  b-\frac{b\,t_x}{d(x,u)}\ \ge\ b-b\sum_{z\in M\cap N(x)}\frac1{d(x,z)} .
+\end{equation}
+Summing \eqref{pay2} over $x\in X$ and adding \eqref{pay1}, we see that the set $I$ pays at least
+\begin{equation}\label{total}
+  \sum_{z\in M}\delta_z,\qquad \delta_z=b\Bigl(w_z-\sum_{x\in I\cap N(z)}\frac1{d(x,z)}\Bigr).
+\end{equation}
+
+\paragraph{Payments received.} Let $J$ be an independent $k$-set and $x$ a vertex with at least two hits in $J$. Write $c=c(J)$ and
+$b^-=b(c-0.1)$.
+\begin{enumerate}
+\item[(a)] \emph{Marks receive nothing.} Direct payments go to vertices that are not marks. In the other two kinds, $x$ is high,
+so it is not a primary mark, and it has a hit of closed degree at most five, so it is not an auxiliary mark.
+\item[(b)] \emph{Direct payments.} Each high hit $y$ of $x$ sends at most one, of at most $b(c)/(s_y-2)$. If $x$ has
+closed degree five and exactly two hits, both of closed degree at least eight, and $x$ is not a mark,
+then at most one of the hits is in $X(J)$, and only this one can pay.
+\item[(c)] \emph{Switched payments.} These require that $x$ is high and has exactly two hits, one of which is the chosen
+mark $u$ with $s_u\in\{3,4\}$. Given $J$, $x$ and $u$, the vertex $v$ is the other hit, and $y$ is one of the $s_u-2$ other
+neighbors of $u$. These determine $I$. A vertex that becomes available in an exchange belongs to the closed neighborhood of a removed vertex, and one that ceases to be available to that of an inserted vertex.
+So $Q$ changes by at most $18$, and $c$ by at most $18/k\le0.1$. A hit $u$ of closed degree three
+accounts for at most $b^-/(s_x-1)$, and one of closed degree four for at most $2b^-/(s_x-2)$.
+\item[(d)] \emph{Circuit payments.} These require that $x$ is high and has exactly two hits, since every mark in the circuit has two
+hits and hence the circuit is a cycle. Both hits are marks of $I$. So they have closed degrees between three and five, and if one of them has closed
+degree five, then $s_x\ge8$. The hypothesis of Lemma~\ref{decode} holds, since $2^{3-s}\le1/(s-2)$ for $s=3,4,5$. A circuit with $\ell$ labels changes
+$Q$ by at most $9\ell$. If $9\ell\le k/10$, each vertex receives at most $b^-/2$ times the product of the weights, and otherwise at most $0.15/\ell<13.5/k$ times this
+product. By Lemma~\ref{decode}, $x$ receives at most $\max(b^-/2,\,13.5/k)$.
+\end{enumerate}
+
+In (d) we used that a vertex of a cycle lies on exactly two of its edges. In terms of Lemma~\ref{circuit}, $\sum_{x\in V(C)}|\{z\in
+C:x\in V(z)\}|=2|C|=2|V(C)|$ and every summand is at least two.
+
+\paragraph{Conclusion.} The sum of all payments made equals the sum of all payments received. Therefore
+$\sum_IH(I)$ is at least the sum over all pairs $(I,x)$, where $x$ has $r\ge2$ hits, of
+\begin{align*}
+  &h_x+\delta_x&&\text{if $x$ is a mark},\\
+  &h_x-(\text{the bounds in (b), (c), (d)})&&\text{otherwise}.
+\end{align*}
+It suffices that each of these numbers is at least $10^{-4}(r-1)$.
+
+\begin{lemma}\label{scalar}
+This is true for all $c\in[0,36)$, all closed degrees $s_x\in\{3,\dots,9\}$ and all
+closed degrees of the hits in $\{2,\dots,9\}$.
+\end{lemma}
+
+\begin{proof}
+Let first $c\ge3.2$. Then $b(c)=b^-=0$. Two hits contribute at least
+\[
+  \frac2{c+9}-\frac1{c+3}=\frac{c-3}{(c+9)(c+3)}\ \ge\ \frac{0.2}{45\cdot39}>10^{-4}
+\]
+to $h_x$, and each further hit at least $1/45$. If a circuit payment is possible, then $s_x\ge5$ and both hits have closed degree at most
+five, so that $h_x\ge1/(c+5)>1/41$, while the payment is at most $13.5/600$. The difference is more than $10^{-3}$.
+
+For $c<3.2$ we bound the cost in (d) by $\max(b^-/2,\,0.0225)$. We distinguish the intervals
+$[j/100,(j+1)/100)$ with $0\le j<320$. On each of them $b(c)$ and $b(c-0.1)$ are
+constant. In $h_x$ we replace the positive reciprocals by their values at the right end of the interval and the subtracted one by its
+value at the left end. This leaves finitely many inequalities between rational numbers. The
+program \lean{check\_scalars.py} verifies all of them in exact arithmetic. For three
+or more hits only direct payments are possible, and the program multiplies the smallest net
+contribution of one hit by their number.
+\end{proof}
+
+This proves Proposition~\ref{overlap}.
+
+\section{Complete components}\label{sec:pad}
+
+\begin{lemma}\label{mult}
+Let $A,B$ be polynomials with nonnegative coefficients such that $b_0,\dots,b_m>0$ are all the nonzero coefficients of $B$ and
+\eqref{fv} holds. Then \eqref{fv} also holds for $(1+st)A,(1+st)B$ with $s\ge0$.
+\end{lemma}
+
+\begin{proof}
+The new difference at $k$ is the old one at $k$, plus $s^2$ times the old one at $k-1$, plus
+$s(a_{k+1}b_{k-1}-a_{k-1}b_{k+1})$. The last term is nonnegative. This is clear if $b_{k+1}=0$ or $k=0$, and otherwise
+$a_{k+1}/b_{k+1}\ge a_k/b_k\ge a_{k-1}/b_{k-1}$.
+\end{proof}
+
+\begin{lemma}\label{pad}
+Let $A,B$ be polynomials of degrees $p>m\ge1$ whose coefficients up to the respective degree are
+positive. Suppose that $a_i=b_i$ for $i\le2$, that $a_3>b_3$, and that $A'B-AB'>0$ on $(0,\infty)$. Let $s>0$. Then for
+all sufficiently large $r$ the polynomials $(1+st)^rA$ and $(1+st)^rB$ satisfy \eqref{fv}.
+\end{lemma}
+
+\begin{proof}
+Expanding the products, and using
+$\binom ru\binom r{v-1}-\binom r{u-1}\binom rv=\frac{v-u}{r+1}\binom{r+1}u\binom{r+1}v$, we find that the difference
+of the two sides of \eqref{fv} for the new polynomials at $k$ is
+\begin{equation}\label{padsum}
+  \frac{s^{2k+1}}{r+1}\sum_{i>j}(i-j)(a_ib_j-a_jb_i)T_iT_j,\qquad T_i=s^{-i}\binom{r+1}{k+1-i}.
+\end{equation}
+Suppose that it is negative for some $k=k_r$ for infinitely many $r$. Then $2\le k\le r+m-1$, because
+\eqref{fv} is an equality for $k\le1$, and $b_{k+1}$ of the new polynomial is zero for $k\ge r+m$. Pass to a
+subsequence with $k/r\to\zeta\in[0,1]$. When the terms are not zero,
+\[
+  \frac{T_{i+1}}{T_i}=\frac{k+1-i}{s(r+1-k+i)} .
+\]
+
+If $0<\zeta<1$, this tends to $\tau=\zeta/(s(1-\zeta))$. The sum in \eqref{padsum} divided by
+$T_0^2$ tends to $\sum_{i>j}(i-j)(a_ib_j-a_jb_i)\tau^{i+j}=\tau(A'B-AB')(\tau)>0$.
+
+If $\zeta=0$, the ratios tend to $0$. The term $(i,j)=(3,0)$ is positive, and $T_3>0$ as $k\ge2$. All
+other nonzero terms have $i\ge3$, because the first three coefficients agree. So they are of smaller order than $T_3T_0$.
+
+If $\zeta=1$, the ratios tend to infinity. The term $(i,j)=(p,m)$ equals $(p-m)a_pb_mT_pT_m$, which is positive. Every other nonzero term
+has $i\le p$ and $j\le m$, not both with equality, and is of smaller order.
+
+In each case the sum is eventually positive, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $G$ be divisible with maximum degree at most eight, and let $G_1$ be the union
+of its components that are not complete. Removing a component $K_i$ removes $i$ vertices of closed
+degree $i$ and divides both polynomials by $1+it$. So $G_1$ is divisible, and by Lemma~\ref{mult} it suffices to
+prove \eqref{fv} for $G_1$ if we want it for $G$. If $G_1$ is empty then $A=B$.
+
+Suppose that $G_1$ has $n\ge5\cdot10^9$ vertices. We use $D=9$. For $k\le1+n/36$ use Proposition~\ref{low}. For $k\ge m$
+we have $b_{k+1}=0$. In the remaining range \eqref{range} holds and
+$k>n/36>600$. Also $c<36$ for every independent $k$-set. By Proposition~\ref{overlap} we may use Proposition~\ref{reduce} with
+$\varepsilon=10^{-4}$, because $75\cdot9^4\cdot10^4<5\cdot10^9$. This proves the second statement of the theorem.
+
+If the first statement were false, there would be counterexamples $G$ of unbounded order in which $G_1$ has
+fewer than $5\cdot10^9$ vertices. After passing to a subsequence $G_1$ is a fixed nonempty
+graph, and the number $r$ of components $K_s$ tends to infinity for some fixed $s\le9$. By
+Lemma~\ref{mult} it suffices to show that the polynomials $A,B$ of $G_1$ satisfy the hypotheses of Lemma~\ref{pad}.
+
+The first three coefficients agree. We have $a_3>b_3$ by the identity
+\begin{equation}\label{triples}
+  3a_3=\sum_{\{x,y\}}(n-s_x-s_y+|N(x)\cap N(y)|),
+\end{equation}
+where $\{x,y\}$ ranges over the independent pairs. The sum of $n-s_x-s_y$ depends only on
+the degree sequence, and the last term is positive for the ends of an induced path with three vertices.
+The inequality $A'B-AB'>0$ is the strict form of \eqref{mean} \cite{CD}.
+
+It remains to see that the independence number $p$ of $G_1$ exceeds $m$. Order the vertices uniformly at
+random and take all vertices that come first in their closed neighborhoods. They form an independent set of expected size $\sum_v1/s_v=m$. Its size
+is never more than $p$. For an order by increasing distance from a fixed vertex in each component, it equals the number of
+components, which is less than $p$ because every component contains two nonadjacent vertices. So $m<p$.
+\end{proof}
+
+\section{Verification and limits}\label{sec:limits}
+
+The program \lean{check\_scalars.py} is part of the proof of Lemma~\ref{scalar}. It uses only the Python standard library and rational arithmetic, and makes 88,323 comparisons. The smallest
+margin for $c<3.2$ is $69/126140$, for a vertex of closed degree five with two hits of closed degree nine, one of which pays. The program
+\lean{check\_exchange.py} is not part of the proof. It constructs the marks and all exchanges for all independent sets of 260
+random graphs, and checks Lemmas~\ref{circuit}, \ref{weights} and~\ref{decode} and the
+multiplicities in Section~\ref{sec:disc} exactly.
+
+The theorem leaves open the graphs below the order threshold. We know of no counterexample to \eqref{fv}
+for any divisible graph.
+
+Maximum degree nine needs more than Section~\ref{sec:disc}. Suppose that $s_x=10$ for all $x\in X$ and
+$c=0$. A mark of closed degree three contributes $2/10-1/3=-2/15$. A vertex of closed degree four with
+three hits contributes $3/10-1/4=1/20$. If every vertex of $X$ is adjacent to two vertices of the first
+kind and seven of the second, then the sum of the contributions is $-2/15+7/60=-1/60$ per vertex of $X$. The marks form disjoint
+cycles, which may be long, so their circuits are too few to compensate for this. Lemmas~\ref{circuit} to~\ref{decode} also produce
+circuits that contain labels with three hits. We have not carried out the corresponding choice of weights
+and payments.
+
+\paragraph{Provenance.} AI systems developed the argument, the programs and the text under Sinity's
+direction. Section~\ref{sec:disc} was found first with random spanning forests in place of
+Lemma~\ref{circuit}. A separate AI reading checked the exchange rules of that version, and the present version was checked again line by line
+by the AI system that wrote it. There has been no independent human review. The main theorem is not verified in a proof assistant.
+
+\begin{thebibliography}{9}
+\bibitem{CD} OpenAI Codex and C.~Davis, \emph{Davies--Kang occupancy conjecture}, 2026,
+  \url{https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/}.
+\bibitem{CR} J.~Cutler and A.~J. Radcliffe, \emph{The maximum number of complete subgraphs in a graph
+  with given maximum degree}, J. Combin. Theory Ser. B \textbf{104} (2014), 60--71,
+  \href{https://arxiv.org/abs/1306.1803v1}{arXiv:1306.1803v1}.
+\bibitem{DK} E.~Davies and R.~J. Kang, \emph{The hard-core model in graph theory},
+  \href{https://arxiv.org/abs/2501.03379v3}{arXiv:2501.03379v3}, 2026.
+\bibitem{DST} E.~Davies, J.~S. Sandhu and B.~Tan, \emph{On expectations and variances in the hard-core
+  model on bounded degree graphs}, \href{https://arxiv.org/abs/2505.13396v2}{arXiv:2505.13396v2}, 2025.
+\bibitem{L} M.~Lorea, \emph{Hypergraphes et matro\"ides}, Cahiers du Centre d'\'Etudes de Recherche Op\'erationnelle
+  \textbf{17}, no.~2 (1975).
+\bibitem{V} Sinity, \emph{A degree-sequence lower bound for hard-core variance}, 2026,
+  \url{https://github.com/Sinity/independent-sets/blob/main/variance.pdf}.
+\end{thebibliography}
+\end{document}

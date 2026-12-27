@@ -4,6 +4,8 @@
 
 [Paper (PDF)](variance.pdf) · [LaTeX](variance.tex) · [Main theorem in Lean](IndependentSets/Variance.lean) · [Examples](check_examples.py)
 
+A second preprint, on independent sets of a fixed size, is in [fixed-size](fixed-size/README.md).
+
 How much must the size of a random independent set fluctuate? Give each vertex $v$ a nonnegative activity $x_v$. An independent set has probability proportional to the product of the activities of its vertices. The empty set has weight one. Write $s_v$ for the sum of the activities in the **closed** neighborhood of $v$.
 
 $$
