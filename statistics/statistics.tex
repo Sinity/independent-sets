@@ -1,0 +1,529 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Variance bounds for statistics of a random independent set},pdfauthor={Sinity}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{example}{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\raggedbottom
+\begin{document}
+\title{Variance bounds for statistics of a random independent set}
+\author{Sinity}
+\date{27 December 2026}
+\maketitle
+
+\begin{abstract}
+Let $I$ be a random independent set of a finite graph, with probability proportional to
+$\prod_{v\in I}x_v$. A companion paper proves
+$\Var|I|\ge B=\sum_v x_v/(1+x(N[v]))^2$. Here we replace the size by other functions of $I$.
+If every vertex $v$ has a fixed direction in which its insertion always moves a real or
+vector-valued function $f$ by at least one, then $\Var f(I)\ge B$ on every graph.
+We determine all cases of equality. Examples are the number of vertices covered by $I$ and its neighbors, and
+sums of vertex scores of either sign and size at least one. As a consequence, on every graph some nonnegative
+diagonal matrix of trace $B$ lies below the covariance matrix of the indicators $\one_{v\in I}$.
+When insertions may have different sizes the graph matters. The natural weighted bound holds for all
+functions exactly on disjoint unions of complete graphs, and for all sums of vertex scores
+exactly on claw-free graphs. Lean verifies all of this except the bound on claw-free graphs, for which we
+give a written proof.
+\end{abstract}
+
+\section{Results}
+
+Let $G$ be a finite simple graph with activities $x_v\ge0$, and let $I$ be the random independent set with
+\[
+  \Pr(I=S)=\frac1Z\prod_{v\in S}x_v ,\qquad Z=\sum_{S\text{ independent}}\ \prod_{v\in S}x_v .
+\]
+Write $N[v]$ for the closed neighborhood of $v$, and put
+\[
+  H_v=1+\sum_{u\in N[v]}x_u ,\qquad B=B(G,x)=\sum_v\frac{x_v}{H_v^2}.
+\]
+A \emph{statistic} is a function $f$ from the independent sets to $\R^d$, and
+$\Var f=\E|f(I)-\E f(I)|^2$.
+
+\begin{theorem}\label{main}
+Let $e_v\in\R^d$ satisfy $|e_v|\le1$, and suppose that
+\begin{equation}\label{unit}
+  \ip{e_v}{f(S\cup\{v\})-f(S)}\ge1
+\end{equation}
+whenever $v\notin S$ and $S\cup\{v\}$ is independent with positive probability. Then
+\[
+  \Var f(I)\ \ge\ \sum_v\frac{x_v}{H_v^2}.
+\]
+Equality holds if and only if, on the set $P=\{v:x_v>0\}$, every component of $G[P]$ is complete, the $e_v$ are
+unit vectors that agree on each component, and $f(S)=f(\varnothing)+\sum_{v\in S}e_v$ for
+every independent $S\subseteq P$.
+\end{theorem}
+
+For $f=|I|$ and $e_v=1$ this is the main theorem of \cite{V}. For a real statistic the condition says that each
+vertex has a sign, and that inserting it moves $f$ by at least one in that direction. No linearity is
+needed. Here are two cases.
+
+\begin{corollary}\label{examples}
+\begin{enumerate}
+\item If $|w_v|\ge1$ for all $v$ with $x_v>0$, then $\Var\bigl(\sum_{v\in I}w_v\bigr)\ge B$, for any
+choice of signs. Equality holds exactly if $G[P]$ is a disjoint union of complete graphs on each of which
+$w$ is constantly $1$ or constantly $-1$.
+\item Let $c(I)$ be the number of vertices of $G$ that are in $I$ or have a neighbor in $I$. Then
+$\Var c(I)\ge B$, with equality exactly if every vertex of positive activity is isolated in $G$. The number of
+uncovered vertices has the same variance.
+\end{enumerate}
+\end{corollary}
+
+In (2), inserting $v$ covers $v$ itself and uncovers nothing. In particular, adding to $|I|$ any function that never
+decreases under insertions, such as $c(I)$, cannot bring its variance below $B$.
+
+\begin{example}
+On the path with three vertices and $x=1$ there are five independent sets and $B=41/144$. The variances of the size, of the
+score $(1,-1,1)$ and of $c(I)$ are $2/5$, $26/25$ and $6/5$. With activities $1,0,1$ the size has variance
+$1/2=B$, but $c(I)$ has variance $19/16$, because the middle vertex can still be covered.
+
+The direction must not depend on $S$. On two isolated vertices with $x=1$, let $f=0,1,1,0$ on
+$\varnothing,\{1\},\{2\},\{1,2\}$. Every insertion changes $f$ by one, but $\Var f=1/4<1/2=B$.
+\end{example}
+
+Vector-valued statistics lead to a statement about the covariance matrix $\Sigma$ of the
+indicators $\one_{v\in I}$. We write $A\succeq A'$ if $A-A'$ is positive semidefinite.
+
+\begin{theorem}\label{matrix}
+For every graph and all activities there are $\delta_v\ge0$ with $\sum_v\delta_v=B$ and
+$\Sigma\succeq\diag(\delta)$. In other words,
+$\Var\bigl(\sum_{v\in I}w_v\bigr)\ge\sum_v\delta_vw_v^2$ for all real $w$.
+\end{theorem}
+
+One would like to take $\delta_v=x_v/H_v^2$. The next theorem says when this is possible, and it also
+answers the corresponding question for general statistics.
+
+\begin{theorem}\label{unequal}
+Consider the inequality
+\begin{equation}\label{weighted}
+  \Var f(I)\ \ge\ \sum_v\frac{x_vg_v^2}{H_v^2}.
+\end{equation}
+\begin{enumerate}
+\item It holds for all $x\ge0$, all $g\ge0$ and all real $f$ with $f(S\cup\{v\})-f(S)\ge g_v$ at
+every insertion if and only if $G$ is a disjoint union of complete graphs.
+\item It holds for all $x\ge0$ and all sums $f(I)=\sum_{v\in I}w_v$ with real $w$ and $g=|w|$ if and only if $G$ has no
+induced claw $K_{1,3}$.
+\end{enumerate}
+In (2), if $G$ is claw-free and $x>0$, equality holds exactly for the scores $w$ that are constant on each
+complete component of $G$ and zero on all other components.
+\end{theorem}
+
+Line graphs are claw-free, so part (2) applies to random matchings. If $M$ is a random matching with
+probability proportional to $\prod_{e\in M}x_e$, then for all real $w$
+\[
+  \Var\Bigl(\sum_{e\in M}w_e\Bigr)\ \ge\ \sum_{e=uv}\frac{x_ew_e^2}{\bigl(1+\sum_{e'\ni u}x_{e'}+\sum_{e'\ni v}x_{e'}-x_e\bigr)^2}.
+\]
+
+There is also a bound for unequal insertions that holds on every graph.
+
+\begin{proposition}\label{rho}
+Let $|e_v|\le1$, $g_v\ge0$ and $\ip{e_v}{f(S\cup\{v\})-f(S)}\ge g_v$ at every insertion. Then
+\[
+  \Var f(I)\ \ge\ \sum_{v:\,x_v>0}g_v^2\,\frac{\Pr(v\in I)^2}{x_v\,\Pr(|I\cap N[v]|\le1)} .
+\]
+\end{proposition}
+
+\begin{proposition}\label{local}
+Let $W$ be a set of vertices and suppose that \eqref{unit} holds for all $v\in W$, with no condition on the other
+vertices. Then $\Var f(I)\ge\sum x_v/H_v^2$, where the sum is over the $v$ with $N[v]\subseteq W$.
+\end{proposition}
+
+Section~\ref{sec:tools} contains the tools, Section~\ref{sec:main} the proof of
+Theorem~\ref{main}, and Sections~\ref{sec:cons} and~\ref{sec:claw} the other results.
+Section~\ref{sec:open} describes an open question between Theorems~\ref{main} and~\ref{unequal}.
+
+\section{Tools}\label{sec:tools}
+
+Let $A_v$ be the event $I\cap N[v]=\varnothing$ and $a_v=\Pr(A_v)$. Inserting $v$ is a bijection from the independent sets
+that avoid $N[v]$ to those that contain $v$. Hence $\Pr(v\in I)=x_va_v$ and $\partial Z/\partial x_v=Za_v$.
+
+\subsection{A test function}
+
+\begin{lemma}\label{test}
+Let $x>0$, let $f,e,g$ be as in Proposition~\ref{rho}, let $t_v\ge0$, and put
+\[
+  Y_v=\one_{v\in I}-x_v\one_{A_v},\qquad T=\sum_vt_vg_vY_ve_v,\qquad \rho_v=\Pr(|I\cap N[v]|\le1).
+\]
+Then $\Var f$ is at least
+\[
+  \E|f-\E f-T|^2+\sum_vg_v^2x_v(2t_va_v-t_v^2\rho_v)+\sum_{uv\in E(G)}x_ux_v\Pr(A_u\cap A_v)(t_ug_u-t_vg_v)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+We have $\E Y_v=0$. Pairing each set that contains $v$ with the same set without $v$ gives
+\begin{equation}\label{fy}
+  \ip{e_v}{\E[fY_v]}=x_v\E\bigl[\one_{A_v}\ip{e_v}{f(I\cup\{v\})-f(I)}\bigr]\ge x_va_vg_v .
+\end{equation}
+Let $C_{uv}=\E[Y_uY_v]$. Then $C_{vv}=x_v(1+x_v)a_v$. For an edge $uv$ we get $C_{uv}=x_ux_v\Pr(A_u\cap A_v)$, and for
+distinct nonadjacent $u,v$ we get $C_{uv}=0$, because $Y_u$ has mean zero conditionally on $I\setminus\{u\}$. Inserting $u$ into the sets that avoid $N[u]\cup N[v]$ shows that
+$\sum_uC_{uv}=x_v\rho_v$. Since $C_{uv}\ge0$ and $\ip{e_u}{e_v}\le1$,
+\begin{equation}\label{tt}
+  \E|T|^2\le\sum_{u,v}t_ug_ut_vg_vC_{uv}=\sum_vt_v^2g_v^2x_v\rho_v-\sum_{uv\in E(G)}C_{uv}(t_ug_u-t_vg_v)^2 .
+\end{equation}
+Insert \eqref{fy} and \eqref{tt} into $\Var f=\E|f-\E f-T|^2+2\,\E\ip fT-\E|T|^2$.
+\end{proof}
+
+With $t_v=a_v/\rho_v$ the middle sum is $\sum_vg_v^2x_va_v^2/\rho_v$, which proves Proposition~\ref{rho}
+(vertices of activity zero can be deleted). For sums of scores and $g=1$ the method and the matrix $C$ are due to OpenAI
+Codex and Davis \cite{CD}.
+
+\subsection{Two perturbations}
+
+Fix $f$ and numbers $g_v\ge0$, and put $F(G,x)=\Var f-\sum_vx_vg_v^2/H_v^2$. In this subsection $f$ is an arbitrary
+statistic. For a vector $h$ on the vertices put $u_v=\sum_{y\in N[v]}h_y$.
+
+\begin{lemma}\label{clique}
+Let $h$ vanish outside a clique $Q$ and satisfy $\sum_vh_v=\sum_vh_va_v=0$. Then $u_v=0$ for $v\in Q$, and $s\mapsto F(G,x+sh)$ is
+concave as long as the activities are nonnegative. It is strictly concave if $x_vg_vu_v\ne0$ for some $v$.
+\end{lemma}
+
+\begin{proof}
+An independent set contains at most one vertex of $Q$, so its weight is affine in $s$. The slope of $Z$ is
+$\sum_vh_vZa_v=0$. Thus $\E f$ and $\E|f|^2$ are affine and $\Var f$ is concave. For $v\in Q$ we have $u_v=\sum_yh_y=0$, so
+these terms of the sum have constant denominators and are affine. For $v\notin Q$ the term is $x_vg_v^2(H_v+su_v)^{-2}$,
+which is convex, and strictly convex if $x_vg_vu_v\neq0$.
+\end{proof}
+
+\begin{lemma}\label{edge}
+Let $x>0$, let $ij$ and $jk$ be edges, let $i,k$ be distinct and not adjacent, and suppose that $a_j$ lies strictly
+between $a_i$ and $a_k$. Let $h_i,h_k>0$ satisfy $h_i+h_k=1$ and $h_ia_i+h_ka_k=a_j$, let $h_j=-1$, and let $h$ vanish elsewhere.
+Let $G^+$ be $G$ with the edge $ik$ added. For all small $s>0$ there is $\tau>0$ with
+\[
+  \tfrac12\bigl(F(G,x+sh)+F(G,x-sh)\bigr)-F(G,x)\ \le\ \tau\bigl(F(G,x)-F(G^+,x)\bigr).
+\]
+The inequality is strict if $g_i$ and $g_k$ are not both zero.
+\end{lemma}
+
+\begin{proof}
+Put $\alpha=h_ih_k/(x_ix_k)$ and $z=\Pr(i,k\in I)$, so $0<z<1$. Let $V,V^+$ be the variances of $f$ on $G$ and $G^+$ at $x$, and
+$\varphi(S)=|f(S)-\E f|^2$ with the mean taken on $G$ at $x$. A set that contains at most one of $i,j,k$ has a weight that is
+affine in $s$. The other independent sets contain $i$ and $k$ but not $j$, and their weights at $x\pm sh$ average to $1+\alpha s^2$ times the weight at $x$.
+As $\sum_vh_va_v=0$, the partition function at both points is $Z(1+\alpha zs^2)$. The variance is at most the mean square distance to any fixed
+point. So the average of the two variances is at most
+\[
+  \frac{V+\alpha s^2\,\E[\varphi(I)\one_{i,k\in I}]}{1+\alpha zs^2} .
+\]
+The law on $G^+$ is the law on $G$ conditioned on not containing both $i$ and $k$, so $V=\E\varphi(I)\ge\E[\varphi(I)\one_{i,k\in I}]+(1-z)V^+$.
+Hence the average exceeds $V$ by at most
+\[
+  \frac{\alpha s^2\bigl(V-(1-z)V^+-zV\bigr)}{1+\alpha zs^2}=\tau(V-V^+),\qquad \tau=\frac{\alpha(1-z)s^2}{1+\alpha zs^2}\in(0,\alpha s^2).
+\]
+Now let $\psi(H)=H^{-2}$, and let $B,B^+$ denote $\sum_vx_vg_v^2/H_v^2$ on $G$ and $G^+$. We have $u_j=0$, $u_i=-h_k$ and $u_k=-h_i$. By convexity, averaging over $x\pm sh$ does
+not decrease the terms with $v\ne i,k$. The tangent of $\psi$ at $H_i$ bounds the average of $(x_i\pm sh_i)\psi(H_i\mp sh_k)$ from below by $x_i\psi(H_i)-s^2h_ih_k\psi'(H_i)$, strictly, and
+similarly for $k$. So the average of the two sums exceeds $B$ by at least
+\[
+  s^2h_ih_k\bigl(-g_i^2\psi'(H_i)-g_k^2\psi'(H_k)\bigr)\ \ge\ \alpha s^2(B-B^+)\ \ge\ \tau(B-B^+)\ \ge\ 0 ,
+\]
+where the first inequality is the tangent bound for $\psi$ applied to
+\[
+  B-B^+=x_ig_i^2\bigl(\psi(H_i)-\psi(H_i+x_k)\bigr)+x_kg_k^2\bigl(\psi(H_k)-\psi(H_k+x_i)\bigr).
+\]
+Subtracting proves the claim. If $g_i$ or $g_k$ is not zero, then the lower bound for the sums was strict.
+\end{proof}
+
+\subsection{The ordered comparison}
+
+\begin{proposition}[OpenAI Codex and Davis {\cite{CD}}]\label{squares}
+Let $x>0$ and suppose that every vertex that is not isolated has a larger $a_v$ than all its neighbors, or a smaller $a_v$ than all its neighbors.
+Then $\sum_vx_va_v^2\ge\sum_vx_v/H_v^2$.
+\end{proposition}
+
+They prove this and use it for the mean of $|I|$. A proof is in \cite[Appendix A]{V}.
+
+\section{Proof of Theorem~\ref{main}}\label{sec:main}
+
+Vertices of activity zero change neither side, so let $x>0$.
+
+\subsection{Unions of complete graphs}\label{cliques}
+
+Let every component of $G$ be complete. Then $a_v=1/H_v$ and $\rho_v=1$, and $a$ is constant on components. Lemma~\ref{test} with $g=1$ and
+$t=a$ gives
+\[
+  \Var f\ \ge\ \E|f-\E f-T|^2+B .
+\]
+This proves the inequality. If equality holds, then $f=\E f+T$ on every independent set. Equality in \eqref{tt} gives
+$\ip{e_u}{e_v}=1$ for $u=v$ and for every edge $uv$. So the $e_v$ are unit vectors that agree on components. If $v$ is inserted
+into an independent set $S$, then $Y_v$ rises by $1+x_v$ and $Y_u$ rises by $x_u$ for each neighbor $u$ of $v$. The other $Y_u$ do not change. So
+\[
+  f(S\cup\{v\})-f(S)=a_v\Bigl(e_v+\sum_{u\in N[v]}x_ue_u\Bigr)=a_vH_ve_v=e_v ,
+\]
+and $f$ has the stated form. Conversely, let $f(S)=f(\varnothing)+\sum_{v\in S}e_v$ with $e_v=e_K$ on each component $K$. The components are independent, and
+$K$ contributes $|e_K|^2p(1-p)$ to $\Var f$, where $p=X/(1+X)$ and $X=\sum_{v\in K}x_v$. This is $X/(1+X)^2$, the contribution of $K$ to $B$.
+
+\subsection{Other graphs}
+
+Suppose that $F=\Var f-B\le0$ for some $(G,x)$ with $x>0$ such that $G$ is not a disjoint union of complete graphs. If the theorem fails, then there is such a pair, by
+Section~\ref{cliques}. Keep the vertex set $V$ and $f$ fixed. Consider all pairs $(G',y)$ where $G'$ is a graph on $V$ containing $G$ and
+$y\ge0$ has total at most $\sum_vx_v$. Condition \eqref{unit} still holds for them, because $G'$ has fewer independent sets. There are finitely many graphs, and $F$ is continuous since $Z\ge1$. So $F$ has a minimum $c\le0$ on this set.
+Some minimizer has a positive part, the graph induced on the vertices of positive activity, that is not a union of complete graphs. This holds for all minimizers if $c<0$, and
+for the given pair if $c=0$. Among these choose one whose positive part has the fewest vertices, and from now on let $(G,x)$ denote its positive part.
+
+\smallskip
+(a) \emph{Adjacent vertices $i,j$ have $N[i]\ne N[j]$.} Otherwise $a_i=a_j$, and Lemma~\ref{clique} applies to $h=\one_i-\one_j$. Since $c$ is the minimum, $F$ equals $c$ on the
+whole segment on which $x+sh\ge0$. At an endpoint one of the two vertices has activity zero. Deleting one of two such twins from a graph that is not a union of complete
+graphs leaves a graph of the same kind. This contradicts the choice of $(G,x)$.
+
+(b) \emph{Adjacent vertices have $a_i\ne a_j$.} Otherwise take the same $h$. By (a) some vertex $v$ is in exactly one of $N[i],N[j]$, so
+$u_v\ne0$ and $F$ is strictly concave. This contradicts minimality.
+
+(c) \emph{There are no edges $ij,jk$ with $a_i<a_j<a_k$.} Otherwise define $h$ as in Lemma~\ref{edge}. If $ik$ is an edge, apply Lemma~\ref{clique}
+to $Q=\{i,j,k\}$. By (a) some $v\notin Q$ is adjacent to exactly one of $i,j$. It sees a nonempty proper subset of $Q$, and the sum of $h$ over such a subset
+is not zero. Again $F$ is strictly concave. If $ik$ is not an edge, the left side in Lemma~\ref{edge} is at least $0$ by minimality, and the right side is at most $0$ because
+$(G^+,x)$ is one of the pairs considered. The inequality is strict, a contradiction.
+
+\smallskip
+By (b) and (c), $(G,x)$ satisfies the hypothesis of Proposition~\ref{squares}. Lemma~\ref{test} with $g=1$ and $t=a$, together with $\rho_v\le1$, gives
+\[
+  \Var f\ \ge\ \sum_vx_va_v^2+\sum_{uv\in E(G)}x_ux_v\Pr(A_u\cap A_v)(a_u-a_v)^2\ >\ \sum_vx_va_v^2\ \ge\ B .
+\]
+The strict inequality holds since $G$ has an edge, $a_u\ne a_v$ on it, and $\Pr(A_u\cap A_v)\ge\Pr(I=\varnothing)>0$. This contradicts $c\le0$ and proves
+Theorem~\ref{main}. \qed
+
+\smallskip
+For Corollary~\ref{examples}(1) take $e_v$ to be the sign of $w_v$. In (2), let $e_v=1$. If equality holds and $x_v>0$, then
+$c(\{v\})=1$, so $v$ is isolated in $G$. Conversely, if all vertices of positive activity are isolated in $G$, then $c(I)=|I|$ almost surely.
+
+\section{Consequences and counterexamples}\label{sec:cons}
+
+\begin{proof}[Proof of Theorem~\ref{matrix}]
+Let $B>0$ and let $K$ be the compact convex set of all $\delta\ge0$ with $\sum_v\delta_v=B$. For each $w$ the condition
+$\sum_v\delta_vw_v^2\le\Var(\sum_{v\in I}w_v)$ defines a closed subset of $K$. By compactness it is enough to satisfy finitely many
+of these conditions, say for $w^1,\dots,w^n$ with variances $V_1,\dots,V_n$. If this is impossible, then the compact convex set of points
+$\bigl(\sum_v\delta_v(w^i_v)^2\bigr)_{i\le n}$ with $\delta\in K$ does not meet the closed convex set $\prod_i(-\infty,V_i]$. By separation there are $\lambda_i\ge0$ with
+\[
+  \sum_i\lambda_iV_i<\min_{\delta\in K}\sum_v\delta_v|W_v|^2=B\min_v|W_v|^2 ,\qquad W_v=\bigl(\sqrt{\lambda_i}\,w^i_v\bigr)_{i\le n}.
+\]
+Hence $m=\min_v|W_v|>0$. The vector-valued statistic $f(I)=\sum_{v\in I}W_v/m$ satisfies \eqref{unit} with $e_v=W_v/|W_v|$. So
+$\sum_i\lambda_iV_i=m^2\Var f\ge m^2B$ by Theorem~\ref{main}, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{local}]
+Condition on $J=I\setminus W$. The rest of $I$ is a random independent set, with the same activities, of the graph induced on the vertices of $W$ without neighbors in $J$. By
+Theorem~\ref{main} the conditional variance of $f$ is at least the sum $B$ of this smaller graph. All $v$ with $N[v]\subseteq W$ are vertices of
+this graph, and their values $H_v$ are not larger than in $G$. Average over $J$ and use $\Var f\ge\E[\Var(f\mid J)]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{unequal}(1)]
+On a union of complete graphs, Lemma~\ref{test} with $t=a$ gives \eqref{weighted}. Any other graph has an induced path
+$i$--$j$--$k$. Give $i,j,k$ the activities $10,100,10$ and all other vertices activity zero. Let $g_j=1$ and $g_v=0$ for $v\ne j$. Let $f(S)=1$ if $j\in S$. If $j\notin S$, let
+$f(S)=100/101$ if $S$ meets $\{i,k\}$, and $f(S)=0$ otherwise. All insertions are as required. Here $Z=100+11^2=221$, the mean of $f$ is $100/101$, and
+\[
+  \Var f=\frac{100}{101\cdot221}\approx0.00448,\qquad \frac{x_j}{H_j^2}=\frac{100}{121^2}\approx0.00683 . \qedhere
+\]
+\end{proof}
+
+For the necessity in Theorem~\ref{unequal}(2), let $c$ be the center of an induced claw. Give $c$ activity $1$, the three leaves activity $8$, and all other vertices
+activity zero. Let $w_c=1$ and $w_v=0$ for $v\ne c$. Then $\Pr(c\in I)=1/(1+9^3)=1/730$, so
+\[
+  \Var f=\frac{729}{730^2}<\frac1{26^2}=\frac{x_c}{H_c^2}.
+\]
+
+\section{Claw-free graphs}\label{sec:claw}
+
+It remains to prove the inequality in Theorem~\ref{unequal}(2), with its cases of equality, when $G$ is claw-free. Let $f(I)=\sum_{v\in I}w_v$ and $g_v=|w_v|$, and let $F$ be the difference of the
+two sides of \eqref{weighted}. Induced subgraphs of $G$ are claw-free, so we may delete vertices of activity zero. Both sides add over components. For a
+complete graph with total activity $X$,
+\[
+  F=\frac1{(1+X)^2}\sum_{u<v}x_ux_v(w_u-w_v)^2 .
+\]
+So Theorem~\ref{unequal}(2) follows from this statement.
+
+\begin{proposition}\label{strict}
+If $G$ is connected, claw-free and not complete, $x>0$ and $w\ne0$, then $F>0$.
+\end{proposition}
+
+\subsection{Paths and even cycles}
+
+\begin{lemma}\label{cycles}
+Proposition~\ref{strict} holds for paths with at least three vertices and for even cycles.
+\end{lemma}
+
+\begin{proof}
+Let $\partial_i=x_i\,\partial/\partial x_i$. Then $\Pr(i\in I)=\partial_i\log Z$ and $\Sigma=(\partial_i\partial_j\log Z)$.
+
+\emph{Formulas for the covariance.} For an even cycle with vertices $1,\dots,n$ in cyclic order, $Z$ is the trace of the product of the matrices
+$M_i=\bigl(\begin{smallmatrix}1&x_i\\1&0\end{smallmatrix}\bigr)$. The rows and columns are indexed by the states of $i-1$ and $i$. The product has positive entries and determinant $\prod_i(-x_i)=\prod_ix_i>0$.
+So it has eigenvalues $\lambda$ and $r\lambda$ with $\lambda>0$, $0<r<1$ and $r=\lambda^{-2}\prod_ix_i$. For a path let $\lambda=Z$ and $r=0$. In both cases $Z=(1+r)\lambda$. Put $p_i=\partial_i\log\lambda$ and
+$S_{ij}=\partial_jp_i$. On the cycle $\partial_i\log r=1-2p_i$, and therefore
+\begin{equation}\label{cov}
+  \Pr(i\in I)=\frac{p_i+r(1-p_i)}{1+r},\qquad
+  \Sigma=\frac{1-r}{1+r}\,S+\frac r{(1+r)^2}\,(\one-2p)(\one-2p)^{\!\top} .
+\end{equation}
+
+\emph{A local law.} On a cycle, take at most three consecutive vertices. Multiply their matrices by the positive left eigenvector for $\lambda$ of the
+cyclic product that starts there, and by the corresponding right eigenvector at the other end. This defines a probability law on the states of these vertices. The laws for different choices
+are consistent, since the matrices carry eigenvectors to eigenvectors. By the formula for the derivative of a simple eigenvalue, $p_i$ is the probability that $i$ is occupied. On a path, use the
+true law.
+
+Let $i$ have neighbors $j$ and $k$, and put $s=x_i$, $a=x_j$, $d=x_k$. Under the local law, the states of $j,i,k$ are distributed as a random independent
+set of a path with activities $b,s,c$, where $0<b\le a$ and $0<c\le d$. The factor for an occupied $j$ is at most $a$ because the vertex before $j$ must then be vacant, and similarly for $k$.
+If $i$ is an end of a path, set $a=b=0$ or $d=c=0$. Put
+\[
+  T=(1+b)(1+c),\quad L=1+b+c,\quad D=T+s,\quad J=\frac{bc}T,\quad H=1+a+s+d .
+\]
+Then $p_i=s/D$, $p_j=b(1+c)/D$ and $p_k=c(1+b)/D$. For an edge $uv$ let $\epsilon_{uv}=1-p_u-p_v$. Then $\epsilon_{ij}=(1+c)/D$ and
+$\epsilon_{ik}=(1+b)/D$, so $x_i=p_i(1-p_i)/(\epsilon_{ij}\epsilon_{ik})$. At an end of a path a missing neighbor has $p=0$. Differentiating the
+logarithm of this identity gives $PS=\mathrm{Id}$ for the symmetric matrix
+\[
+  P_{ii}=\frac1{p_i}-\frac1{1-p_i}+\frac1{\epsilon_{ij}}+\frac1{\epsilon_{ik}},\qquad P_{ij}=\frac1{\epsilon_{ij}}\ \ (ij\in E),
+\]
+with all other entries zero. If all activities are multiplied by a small factor, then $P$ is diagonally dominant and so positive definite. It stays invertible when the factor grows to $1$, so $P$ is positive definite.
+
+\emph{Row sums.} We have
+\[
+  (Px)_i=D\Bigl[1+\frac{s+a}{1+c}+\frac{s+d}{1+b}-\frac sT\Bigr]\ \le\ \frac{HDL}T-\frac{Dbc}T .
+\]
+Both sides agree if $a=b$ and $d=c$. The right side grows at least as fast in $a$ and $d$, since $L/T\ge1/(1+c)$ and $L/T\ge1/(1+b)$. Moreover
+\begin{equation}\label{HDL}
+  H-\frac{DL}T=(a-b)+(d-c)+sJ\ \ge\ 0 .
+\end{equation}
+Hence $(Px)_i\le H^2$, and the inequality is strict if $i$ has two neighbors.
+
+\emph{The effect of the cycle.} Put $K=(1+r)/(1-r)$. For the even cycle we claim that
+\begin{equation}\label{K}
+  K\,(Px)_i<H^2 .
+\end{equation}
+Let $Q=\Pr(j,k\in I)$. Given that $j,k\notin I$, the odds of $i\in I$ are $s$. So $Q=\Pr(j\in I)+\Pr(k\in I)-1+\Pr(i\in I)(1+s)/s$, and
+\eqref{cov} gives
+\[
+  (1+r)D\,Q=bc+\frac rs(1+b+s)(1+c+s) .
+\]
+Removing $j$ shows that $Q\le a(\Pr(k\in I)-Q)$. With \eqref{cov} this becomes
+\[
+  (a-b)sc\ \ge\ r(1+b+s)\bigl(1+c+s+a(1+c)\bigr)=r\bigl(D(1+a+s)+(a-b)sc\bigr) .
+\]
+Put $t=\dfrac{rD}{(1-r)s}>0$. Then $(a-b)c\ge t(1+a+s)$, that is, $(a-b)(c-t)\ge t(1+b+s)$. So $t<c$. Exchanging $j$ and $k$ gives $t<b$ and $(d-c)(b-t)\ge t(1+c+s)$. By
+\eqref{HDL} and the Cauchy--Schwarz inequality,
+\[
+  H-\frac{DL}T>ts\Bigl[\frac1{c-t}+\frac1{b-t}+\frac Jt\Bigr]\ge ts\Bigl(1+\sqrt{J/2}\Bigr)^2\Bigl(\frac1b+\frac1c\Bigr)>\frac{2tsL}T=\frac{2r}{1-r}\cdot\frac{DL}T .
+\]
+The last strict inequality says that $2JL/(b+c)<(1+\sqrt{J/2})^2$. To see this put $y=\sqrt J<1$. The inequality between the arithmetic and geometric means gives $y\le(b+c)/(2+b+c)$, so
+$L/(b+c)\le(1+y)/(2y)$ and $2JL/(b+c)\le y+y^2<(1+y/\sqrt2)^2$. Thus $H>K\,DL/T$. Since $(Px)_i\le HDL/T$, this proves \eqref{K}.
+
+\emph{Conclusion.} Let $\Delta=\diag(x_i/H_i^2)$, and for a path let $K=1$. For $v_i=x_iz_i$,
+\[
+  v^{\!\top}(\Delta^{-1}-KP)v=\sum_ix_i\bigl(H_i^2-K(Px)_i\bigr)z_i^2+K\sum_{ij\in E}x_ix_jP_{ij}(z_i-z_j)^2 .
+\]
+This is positive for $z\ne0$, because the graph is connected and at least one row is strict. So $\Delta^{-1}\succ KP$, and $K^{-1}S=(KP)^{-1}\succ\Delta$. By \eqref{cov},
+$\Sigma\succeq K^{-1}S\succ\Delta$. This is the claim.
+\end{proof}
+
+\subsection{Induction}
+
+We prove Proposition~\ref{strict} by induction on the number of vertices. For smaller claw-free graphs we then know that $F\ge0$ for all $x\ge0$ and $w$, and that equality holds only if, on the graph induced by the positive activities,
+$w$ is constant on each complete component and zero on every other component. We call this the equality rule. For a given number of vertices we first treat the graphs that contain a triangle.
+
+\medskip\noindent\textbf{Graphs with a triangle.} Let $R$ be the vertex set of a triangle in $G$. Two linear conditions on three numbers have a nonzero solution, so there is $h\ne0$ that vanishes outside $R$ with
+$\sum_vh_v=\sum_vh_va_v=0$. Follow $x+sh$ in both directions to the first points where an activity vanishes. At these two endpoints $F\ge0$ by
+induction, and $F$ is concave in between by Lemma~\ref{clique}. So $F\ge0$ at $x$. Suppose that $F=0$ at $x$. Then $F=0$ at both endpoints, where the equality rule applies, and $u_v=0$ for every
+$v\notin R$ with $w_v\ne0$. Each vertex of $R$ is present at one endpoint at least. All vertices outside $R$ are present at both. The vertices of $R$ that vanish at the same endpoint have values $h_v$
+of the same strict sign.
+
+\emph{Case 1: some $v\notin R$ with $w_v\ne0$ has a neighbor in $R$.} The sum of $h$ over $N(v)\cap R$ is $u_v=0$, so these neighbors do not all vanish at the same endpoint. At each endpoint, therefore, $v$ is in one component
+with all present vertices of $R$, and by the equality rule this component is complete. Since each vertex of $R$ is present at some endpoint, $v$ is adjacent to all of $R$. Let $y\ne v$ be another vertex outside $R$. As $G$ is connected, there is a path outside $R$ from $y$ to a vertex with a neighbor $q\in R$. At an endpoint where $q$ is
+present, $y$ is in the complete component of $v$. So $v$ is adjacent to all other vertices of $G$. Hence at each endpoint all present vertices form one component, which is complete. Every pair of
+vertices outside $R$, and every pair with one vertex outside $R$, is present at some endpoint. So $G$ is complete, a contradiction.
+
+\emph{Case 2: there is no such $v$.} Then $w=0$ outside $R$. Otherwise let $w_v\ne0$ with $v\notin R$. Some path outside $R$ leads from $v$ to a vertex with a neighbor $q\in R$. At an endpoint where $q$ is present, $v$ and $q$ are in one
+complete component. So $v$ is adjacent to $q$, which is Case 1. Call a vertex of $R$ \emph{attached} if it has a neighbor outside $R$. At an endpoint where an attached vertex is present,
+its component contains a vertex with $w=0$, so by the equality rule $w=0$ on the component. In particular $w$ vanishes at all attached vertices. Let $w_q\ne0$. Then $q\in R$ is not attached, and at an endpoint where $q$ is present no attached vertex is present. So all
+attached vertices have values $h_v$ of the same strict sign. There is at least one, because $G$ is connected and not complete. For every vertex $v\in R$ that is not attached, $a_v=\Pr(I\cap R=\varnothing)=:a$. For an attached vertex, $a_v<a$. So $\sum_vh_v(a_v-a)\ne0$, which contradicts the choice of $h$.
+
+\medskip\noindent\textbf{Graphs without a triangle.} In a claw-free graph without triangles all degrees are at most two. By Lemma~\ref{cycles} only odd cycles with at least five vertices remain. Fix $w\ne0$ and suppose that $F\le0$ for some $x>0$. Consider the minimum of $F$ over all $y\ge0$
+with $\sum_vy_v=\sum_vx_v$. If it is $0$, it is attained at $x$. If it is negative, it is attained at a point with positive activities by induction. So we may assume that $x$ is a minimizer, with $x>0$ and $F\le0$.
+
+Suppose that $a_i=a_j$ for an edge $ij$. By Lemma~\ref{clique}, $F$ is concave along $h=\one_i-\one_j$ until $i$ or $j$ vanishes. At both endpoints $F\ge0$. The remaining graph is a path with at least four vertices, and for one of the endpoints $w$ is not zero on it. There $F>0$ by Lemma~\ref{cycles}. So $F>0$ at $x$, a contradiction.
+
+Hence $a_i\ne a_j$ on every edge. Around an odd cycle, increases and decreases cannot alternate. So there are consecutive vertices $i,j,k$ such that $a_j$ lies strictly
+between $a_i$ and $a_k$. Apply Lemma~\ref{edge}. The left side is at least $0$, because $x$ is a minimizer and $\sum_vh_v=0$. The graph $G^+$ is connected and not complete, and it contains the triangle $ijk$. It is claw-free, because $i$ and $k$ are the only vertices of degree three and each has two
+adjacent neighbors. So $F(G^+,x)>0$ by the first part of the induction step, and the right side is negative. This contradiction proves Proposition~\ref{strict} and Theorem~\ref{unequal}. \qed
+
+\section{An open question}\label{sec:open}
+
+By Theorem~\ref{main}, scores with $|w_v|=1$ satisfy \eqref{weighted} on every graph. By Theorem~\ref{unequal} arbitrary scores do not. Let $R^*$ be the supremum of all $R\geq1$ such that
+\eqref{weighted} holds for all graphs, all activities and all scores with $\max_vw_v^2\le R\min_vw_v^2$.
+
+\begin{proposition}\label{ratio}
+$1\le R^*\le2$.
+\end{proposition}
+
+\begin{proof}
+Take vertices $p_l,c_l$ for $1\le l\le m$ and two more vertices $q,q'$. Join each $c_l$ to $p_l$, $q$ and $q'$. Give $p_l$, $c_l$ and $q,q'$ the
+activities $Y$, $\sigma Y$ and $\beta Y$. Let the score be $\sqrt R$ at each $c_l$ and $1$ elsewhere. As $Y\to\infty$, the set of all $p_l$ and $q,q'$ has probability tending to one. The sets that lack one of these vertices have relative weights
+$1/Y$ or $1/(\beta Y)$, and all others $O(Y^{-2})$. Therefore
+\[
+  Y\Var f\to m+\frac2\beta,\qquad
+  Y\sum_v\frac{x_vw_v^2}{H_v^2}\to m\Bigl[\frac1{(1+\sigma)^2}+\frac{R\sigma}{(1+\sigma+2\beta)^2}\Bigr]+\frac{2\beta}{(\beta+m\sigma)^2}.
+\]
+Let $m\to\infty$ and then $\beta\to0$. The quotient tends to $(1+\sigma)^2/(1+R\sigma)$. For $R>2$ and $\sigma=(R-2)/R$ this is
+$4(R-1)/R^2<1$.
+\end{proof}
+
+We do not know $R^*$. It equals $2$ if every graph with positive activities satisfies
+\[
+  \sum_vx_v\frac{a_v^2}{\rho_v}\ \ge\ \sum_v\frac{x_v}{H_v^2}\bigl(1+\Pr(\text{at least two neighbors of $v$ are in }I)\bigr),\qquad\rho_v=\Pr(|I\cap N[v]|\le1).
+\]
+Indeed, $a_v/\rho_v\ge1/H_v$, so if $\min_vw_v^2=1$ and $\max_vw_v^2\le2$, then Proposition~\ref{rho} and this inequality imply \eqref{weighted}. We have found no counterexample in numerical experiments, but we have no
+proof.
+
+\section{Formal verification}\label{sec:lean}
+
+The Lean~4 files are at \url{https://github.com/Sinity/independent-sets}, in the directory
+\lean{statistics}. They use the definitions of the companion development, in which the model is a finite sum over
+independent sets. All declarations are in the namespace \lean{HardCore}.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.61\textwidth}@{}}
+\toprule
+Statement & Lean declarations\\
+\midrule
+Theorem~\ref{main} & \lean{variance\_statistic\_lower\_bound}, \lean{variance\_statistic\_eq\_iff}\\
+Corollary~\ref{examples}(1) & \lean{variance\_score\_unit\_lower\_bound}, \lean{variance\_score\_unit\_eq\_iff}\\
+Corollary~\ref{examples}(2) & \lean{variance\_covered\_lower\_bound}, \lean{variance\_covered\_eq\_iff}\\
+Theorem~\ref{matrix} & \lean{covariance\_diagonal\_lower\_bound}\\
+Theorem~\ref{unequal}(1) & \lean{variance\_unequal\_iff}, \lean{variance\_unequal\_of\_cliques}\\
+Theorem~\ref{unequal}(2), ``only if'' & \lean{claw\_counterexample}\\
+Proposition~\ref{rho} & \lean{variance\_insertion\_lower\_bound}\\
+Proposition~\ref{local} & \lean{variance\_local\_lower\_bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These declarations depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The development uses Lean 4.37.1 and Mathlib
+revision \lean{58f6e1abecd1}. \textbf{Not verified in Lean} are the ``if'' part of Theorem~\ref{unequal}(2) with its cases of equality (Section~\ref{sec:claw}), its consequence for matchings,
+Proposition~\ref{ratio} and the numerical values in the examples. The script \lean{check\_statistics.py} checks the examples in exact rational arithmetic. It also tests the
+statements, including the one for claw-free graphs, on small graphs. These tests are not used in any proof.
+
+\section*{Use of AI and provenance}
+
+AI systems developed the arguments, wrote the formal proofs and prepared this paper under the direction of Sinity. The matrix $C$, the test-function method and
+Proposition~\ref{squares} are due to OpenAI Codex and Cinna Davis \cite{CD}, and parts of the Lean files are adapted from their sources \cite{CDL} under the MIT license, reproduced in \lean{LICENSE.upstream}. An earlier version of the proof for claw-free graphs was checked in two separate AI reviews.
+The manuscript has not had independent human review. We make no claim of priority. The text is available under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\begin{thebibliography}{9}
+\bibitem{CD} OpenAI Codex and C.~Davis, \emph{Davies--Kang occupancy conjecture}, 2026,
+  \url{https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/}.
+\bibitem{CDL} OpenAI Codex and C.~Davis, \emph{Solved conjectures}, Lean sources, 2026,
+  \url{https://github.com/1337isnot1337/solved-conjectures}, revision
+  \href{https://github.com/1337isnot1337/solved-conjectures/tree/7321bdbfad2d8114b73205d94ea99c337c31c0aa/lean/Conjectures/DaviesKangOccupancy}{\texttt{7321bdb}}.
+\bibitem{V} Sinity, \emph{A degree-sequence lower bound for hard-core variance}, 2026,
+  \url{https://github.com/Sinity/independent-sets}.
+\end{thebibliography}
+\end{document}

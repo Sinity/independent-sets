@@ -14,3 +14,8 @@ globs = ["Conjectures.DaviesKangOccupancy.+"]
 
 [[lean_lib]]
 name = "IndependentSets"
+
+[[lean_lib]]
+name = "Statistics"
+srcDir = "statistics"
+globs = ["Statistics.+"]
