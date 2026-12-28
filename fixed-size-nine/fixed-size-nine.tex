@@ -27,10 +27,12 @@ as many extensions by one vertex on average in the original graph.
 We prove this for maximum degree at most nine whenever at least
 $750\,000\,000$ vertices lie in noncomplete components, and also for all
 sufficiently large orders with no restriction on the size of that part.
-The latter threshold is not explicit. The new argument prices pair
+The latter threshold is not explicit in the written proof. The new argument prices pair
 cycles and triple circuits separately and uses both directions of a cycle
 to control the cost of correlated choices. The proof is written, with an
-exact rational certificate for the local inequalities.
+exact rational certificate for the local inequalities. A proof in Lean gives
+better numbers. It is enough that $2136$ vertices lie in noncomplete components,
+or that the graph has at least $54\,189$ vertices.
 \end{abstract}
 \section{Introduction}
 
@@ -62,8 +64,10 @@ vertices in total.
 \end{theorem}
 
 There is no restriction on the number of different degrees or on how they are
-connected. The value of $n_0$ is not explicit, because of the graphs in which
+connected. The written proof gives no explicit $n_0$, because of the graphs in which
 almost every vertex lies in a complete component (Section~\ref{sec:pad}).
+Lean proves the theorem with $n_0=54\,189$ and with $2136$ in place of
+$750\,000\,000$ (Section~\ref{sec:lean}).
 
 Call a vertex $v$ \emph{available} for an independent set $I$ if $v\notin I$ and
 $I\cup\{v\}$ is independent. Counting pairs $(I,v)$ with $|I|=k$ gives
@@ -640,7 +644,7 @@ components, which is less than $p$ because every component contains two nonadjac
 \end{proof}
 
 
-\section{Verification and limits}
+\section{Verification and limits}\label{sec:lean}
 \begin{center}
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -649,21 +653,39 @@ Claim in this paper & Evidence here\\
 Rank reductions and padding & Written proofs adapted from \cite{FS}\\
 Circuit bounds, switches and scaling & Written proofs only\\
 Price and thinning inequalities & Exact Python enumeration\\
-Theorem~\ref{main} & Written proof using the certificate\\
+Theorem~\ref{main} & Written proof using the certificate, stronger in Lean\\
 \bottomrule
 \end{tabular}
 \end{center}
 Run \texttt{python3 -IB check.py} with standard Python 3.10 or later.
 The $22\,810$ checks include 35 thinning cases. The program does not
 verify the graph arguments or the passage to unbounded order.
-The Lean proofs in \cite{FS} do not certify the degree-nine extension.
-The strict mean theorem \cite{CD} is used only for the existential
+
+\paragraph{Lean.}
+The directory \href{https://github.com/Sinity/independent-sets/tree/main/fixed-size-nine/lean}{\texttt{fixed-size-nine/lean}}
+contains a proof in Lean~4.37.1 with Mathlib. For every divisible graph of
+maximum degree at most nine it shows \eqref{fv}\nopagebreak
+\begin{itemize}
+\item for every $k$, if $G$ has at least $54\,189$ vertices,\\ \lean{fixed\_size\_nine}
+\item for every $k$, if at least $2136$ vertices lie in noncomplete components,\\
+  \lean{fixed\_size\_nine\_of\_noncomplete}
+\item for every $k\ge100$ and every order, if no component is complete,\\
+  \lean{fixed\_size\_nine\_of\_rank}
+\end{itemize}
+The first two statements contain Theorem~\ref{main}. The Lean proof also counts
+circuits in both directions and prices pairs and triples separately. For low ranks
+and complete components it uses other arguments. It does not check the
+written proof above step by step, nor \texttt{check.py}. It uses no axioms beyond
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+In the written proof the strict mean theorem \cite{CD} is used only for the existential
 threshold. We leave open the comparison at every order through degree
 nine and the general problem for larger degrees.
 
 AI systems developed the mathematics, code and text under Sinity's
-direction. A separate AI reviewer checked the argument. There has been
-no independent human review. Text licensed CC BY 4.0, code Apache 2.0.
+direction. A separate AI reviewer checked the argument. Another AI session
+compiled the Lean files again and compared their statements with the
+definitions used here. There has been no independent human review. Text licensed CC BY 4.0, code Apache 2.0.
 
 \begin{thebibliography}{9}
 \bibitem{FS} Sinity, \emph{Extending independent sets of a fixed size in

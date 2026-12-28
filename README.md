@@ -4,7 +4,7 @@
 
 [Paper (PDF)](variance.pdf) · [LaTeX](variance.tex) · [Main theorem in Lean](IndependentSets/Variance.lean) · [Examples](check_examples.py)
 
-A second preprint, on independent sets of a fixed size, is in [fixed-size](fixed-size/README.md).
+A second preprint, on independent sets of a fixed size, is in [fixed-size](fixed-size/README.md). Its extension to maximum degree nine is in [fixed-size-nine](fixed-size-nine/README.md). Lean proves both main theorems.
 
 A third, which extends the variance bound from the size to other statistics, is in [statistics](statistics/README.md).
 

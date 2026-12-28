@@ -24,3 +24,8 @@ globs = ["Statistics.+"]
 name = "FixedSize"
 srcDir = "fixed-size"
 globs = ["FixedSize.+"]
+
+[[lean_lib]]
+name = "FixedNine"
+srcDir = "fixed-size-nine/lean"
+globs = ["FixedNine.+"]
