@@ -1,0 +1,689 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Extending independent sets of a fixed size in graphs of maximum degree nine},pdfauthor={Sinity}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{example}{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\lean}[1]{{\small\texttt{#1}}}
+\raggedbottom
+\begin{document}
+\title{Extending independent sets of a fixed size\\ in graphs of maximum degree nine}
+\author{Sinity}
+\date{Research preprint \enspace$\cdot$\enspace 28 December 2026}
+\maketitle
+\begin{abstract}
+Compare a graph with a union of cliques having the same degree sequence.
+At each size supported by both graphs, a uniform independent set has at least
+as many extensions by one vertex on average in the original graph.
+We prove this for maximum degree at most nine whenever at least
+$750\,000\,000$ vertices lie in noncomplete components, and also for all
+sufficiently large orders with no restriction on the size of that part.
+The latter threshold is not explicit. The new argument prices pair
+cycles and triple circuits separately and uses both directions of a cycle
+to control the cost of correlated choices. The proof is written, with an
+exact rational certificate for the local inequalities.
+\end{abstract}
+\section{Introduction}
+
+For a finite simple graph $G$ let $a_k=a_k(G)$ be the number of independent
+sets with $k$ vertices, and let
+\[
+  A(t)=\sum_k a_kt^k .
+\]
+Write $N(v)$ for the set of neighbors of $v$, $N[v]=N(v)\cup\{v\}$, and
+$s_v=|N[v]|$ for the \emph{closed degree}. We say that $G$ is
+\emph{divisible} if for each $i$ the number of vertices with $s_v=i$ is $im_i$
+for an integer $m_i$. The graph $\bigcup_i m_iK_i$ then has the same degree
+sequence as $G$, and its independent sets are counted by
+\[
+  B(t)=\sum_k b_kt^k=\prod_i(1+it)^{m_i}.
+\]
+Its degree is $m=\sum_im_i=\sum_v1/s_v$. All coefficients outside the range of
+a polynomial are zero.
+
+\begin{theorem}\label{main}
+There is a number $n_0$ such that every divisible graph $G$ with at least
+$n_0$ vertices and maximum degree at most nine satisfies
+\begin{equation}\label{fv}
+  a_{k+1}b_k\ \ge\ a_kb_{k+1}\qquad\text{for every }k\ge0 .
+\end{equation}
+The same holds for every divisible graph of maximum degree at most nine in
+which the components that are not complete graphs have at least $750\,000\,000$
+vertices in total.
+\end{theorem}
+
+There is no restriction on the number of different degrees or on how they are
+connected. The value of $n_0$ is not explicit, because of the graphs in which
+almost every vertex lies in a complete component (Section~\ref{sec:pad}).
+
+Call a vertex $v$ \emph{available} for an independent set $I$ if $v\notin I$ and
+$I\cup\{v\}$ is independent. Counting pairs $(I,v)$ with $|I|=k$ gives
+$(k+1)a_{k+1}=\sum_I|\{v:v\text{ available}\}|$. When $a_kb_k>0$,
+\eqref{fv} therefore compares the mean number of available vertices for a uniformly
+random independent $k$-set in the two graphs. This mean is often called the \emph{free volume}.
+
+\paragraph{Origin and earlier work.}
+Davies, Sandhu and Tan \cite[p.~6 and Definition~1.7(6)]{DST} call \eqref{fv}
+plausible and verify it for three disjoint copies of the path with three
+vertices. For regular graphs it follows from an argument of Cutler and
+Radcliffe \cite[Lemma~2.2]{CR}. An independent $k$-set in a graph with $n$
+vertices and constant closed degree $s$ has at least $n-ks$ available vertices, and equality holds in a
+union of complete graphs. That lower bound is no longer sufficient when degrees vary,
+since the random set may prefer vertices of small or large degree.
+
+Inequality \eqref{fv} for all $k$ implies weaker comparisons that are known for all graphs \cite[Figure~1.1]{DST}. The most relevant here is the comparison of means,
+\begin{equation}\label{mean}
+  \frac{tA'(t)}{A(t)}\ \ge\ \frac{tB'(t)}{B(t)}=\sum_v\frac{t}{1+s_vt}\qquad(t>0),
+\end{equation}
+conjectured by Davies and Kang \cite{DK} and proved, with equality exactly for
+unions of complete graphs, by OpenAI Codex and Davis \cite{CD}. The left side is the mean
+size of a random independent set with probability proportional to $t^{|I|}$.
+A companion paper \cite{V} proves the analogous bound for the variance. We use
+the strict form of \eqref{mean} for one step, the passage from large
+components to large graphs. Neither \eqref{mean} nor the variance bound
+implies \eqref{fv}.
+
+Davies, Sandhu, Seo and Tan \cite{DSST} study mean bounds at restricted
+activities. Our earlier paper \cite{FS} proves the fixed-size comparison
+through maximum degree eight, with an explicit condition of five billion
+vertices in noncomplete components. We reproduce its rank reductions and
+padding argument here. The change is the overlap estimate in
+Section~\ref{nine}. We use the circuit idea of the hypergraphic matroid
+\cite{L}, proving the count directly. A search on 28 December 2026 for
+degree-sequence, free-volume and fixed-size comparisons was not exhaustive.
+We make no claim of priority.
+
+\paragraph{Why cycles?}
+Subdivide each edge of a regular graph of degree six once and select all
+original vertices. To replace any positive number of them by the same
+number of subdivision vertices, the corresponding edges must span at
+most as many endpoints as edges. They contain a cycle, whose length can
+be arbitrarily large. In our proof the difficulty is to bound the number
+of ways to undo such a replacement. A random traversal in each direction
+gives two bounds. Taking their geometric mean allows us to choose some
+neighboring labels together more often.
+\section{Low ranks}\label{sec:low}
+
+\begin{proposition}\label{low}
+Let $G$ be divisible with $n$ vertices and closed degrees at most $D$. Then
+\eqref{fv} holds for $k\le1$ with equality, and for all $k\ge2$ with
+$4(k-1)D\le n$.
+\end{proposition}
+
+\begin{proof}
+We have $a_0=b_0=1$, $a_1=b_1=n$, and $a_2=b_2$ because the graphs have equally
+many edges. So let $k\ge2$ and $4(k-1)D\le n$. Let $b_{v,l}$ be the coefficient
+of $t^l$ in the polynomial $B(t)/(1+s_vt)$. Then
+\begin{equation}\label{brec}
+  lb_l=\sum_vb_{v,l-1},\qquad b_{v,l}=b_l-s_vb_{v,l-1}.
+\end{equation}
+We claim that $b_l\ge nb_{l-1}/(2l)$ for $1\le l\le k$. This is clear for $l=1$.
+If it holds for $l-1$, then $b_{v,l-1}\ge b_{l-1}-Db_{l-2}\ge
+b_{l-1}(1-2(l-1)D/n)\ge b_{l-1}/2$, and \eqref{brec} gives the claim for $l$.
+In particular $b_l>0$ for $l\le k$. Put $q_{v,l}=b_{v,l}/b_l\in[0,1]$ for $l\le k$.
+
+Let $a_{v,l}$ be the number of independent $l$-sets disjoint from $N[v]$. For an
+independent set $I$ and a vertex $u$ put $r_u=|I\cap N[u]|$. If $r_u\ge2$ then $u\notin I$. Let
+$e_v$ be the unit vectors indexed by the vertices and define
+\begin{equation}\label{H}
+  H_l=\sum_{|I|=l}\ \sum_{u:\,r_u\ge2}\Bigl(\sum_{j\in I\cap N(u)}e_j-e_u\Bigr),\qquad
+  W_l=\sum_{|I|=l}\ \sum_{u:\,r_u\ge2}(r_u-1),
+\end{equation}
+where $I$ ranges over independent sets. Then
+\begin{equation}\label{ins}
+  a_{v,l}+s_va_{v,l-1}-a_l=(H_l)_v .
+\end{equation}
+Indeed $s_va_{v,l-1}$ counts pairs of an independent $(l-1)$-set $K$ disjoint from $N[v]$ and
+a vertex $j\in N[v]$. Suppose first that $j$ is available for $K$. Then
+$K\cup\{j\}$ is an independent $l$-set meeting $N[v]$ in exactly one
+vertex, and every such set arises once. Together with $a_{v,l}$ these pairs count the independent
+$l$-sets with $r_v\le1$, which leaves $-|\{I:r_v\ge2\}|$. If $j$ is not available for $K$, then
+$j\ne v$, and we use $I=K\cup\{v\}$ instead. It is independent, contains the neighbor $v$ of $j$, and has
+$r_j\ge2$. Every pair $(I,j)$ with $v\in I\cap N(j)$ and $r_j\ge2$ arises once.
+These are the positive terms.
+
+Put $d_{v,l}=a_{v,l}-a_lq_{v,l}$ and $F_l=\sum_vd_{v,l}$. Marking the
+last vertex gives
+\[
+  F_l=(l+1)\Bigl(a_{l+1}-a_l\frac{b_{l+1}}{b_l}\Bigr),
+\]
+so we must show $F_k\ge0$. By \eqref{brec} and \eqref{ins}, for $1\le l\le k$,
+\[
+  d_{v,l}=-s_vd_{v,l-1}+c_{v,l}F_{l-1}+(H_l)_v,\qquad
+  c_{v,l}=\frac{s_vb_{v,l-1}}{lb_l}=\frac{1-q_{v,l}}l\ge0,\qquad \sum_v\frac{c_{v,l}}{s_v}=1 .
+\]
+Here we used $s_vq_{v,l-1}(a_lb_{l-1}/b_l-a_{l-1})=c_{v,l}F_{l-1}$. Also
+$d_{v,0}=0$ and $H_1=0$. Thus $d_l=M_ld_{l-1}+H_l$ for the matrix
+$M_l$ with $(M_ld)_v=c_{v,l}\sum_ud_u-s_vd_v$.
+
+For a vector $f$ let $S(f)$ be the length of the shortest interval that contains
+$0$ and all entries of $f$. The entries of $M_l^{\mathsf T}f$ are
+$\sum_v(c_{v,l}/s_v)s_vf_v-s_uf_u$, an average of the numbers $s_vf_v$ minus one of them. The numbers $s_vf_v$ lie in an interval of length at
+most $DS(f)$, so $S(M_l^{\mathsf T}f)\le DS(f)$. Moreover $f^{\mathsf T}H_l\ge-2S(f)W_l$. To see
+this let the shortest interval be $[-\alpha,\beta]$. A pair $(I,u)$ with $r_u=r\ge2$ contributes at
+least $-r\alpha-\beta\ge-2(r-1)(\alpha+\beta)$. Starting with the all-ones
+vector at level $k$, where the contribution of $H_k$ is exactly $W_k$, we obtain
+\[
+  F_k\ \ge\ W_k-2\sum_{l=2}^{k-1}D^{k-l}W_l .
+\]
+
+Finally we compare consecutive $W_l$. An independent $l$-set has at least $n-lD$ available
+vertices. Consider an independent $(l+1)$-set $J$ and a vertex $u$ with $r=|J\cap N[u]|\ge2$. Over
+all deletions of one vertex of $J$, the numbers
+$(r_u-1)_+$ add up to $(l+1-r)(r-1)+r(r-2)=l(r-1)-1$. Hence
+$(n-lD)W_l\le lW_{l+1}$. For $l\le k-1$ we have $n-lD\ge3(k-1)D\ge3lD$, so $DW_l\le W_{l+1}/3$. The subtracted sum
+is at most $2W_k\sum_{i\ge1}3^{-i}=W_k$. This proves $F_k\ge0$.
+\end{proof}
+
+\section{A swap identity and the high ranks}\label{sec:swap}
+
+In this section $G$ is a divisible graph with $n\ge1$ vertices and closed degrees at most
+$D$, and \emph{no component of $G$ is complete}. Let $k$ satisfy
+\begin{equation}\label{range}
+  1+\frac n{4D}<k<m .
+\end{equation}
+By the Caro--Wei bound $G$ has an independent set of size at least $\sum_v1/s_v=m$, so $a_k>0$. Let $I$ be a uniformly random independent $k$-set.
+Let $r_v=|I\cap N[v]|$ be the number of \emph{hits} at $v$, so that $v$ is
+available when $r_v=0$. Let $Q$ be the number of available vertices, and put
+\[
+  c=\frac Qk,\qquad W=\sum_v(r_v-1)_+,\qquad
+  H=\sum_{v:\,r_v\ge2}h_v,\qquad h_v=\sum_{x\in I\cap N(v)}\frac1{c+s_x}-\frac1{c+s_v}.
+\]
+All of these depend on $I$. By \eqref{range}, $c\le n/k<4D$. The number $c$ plays the role of the
+reciprocal of the activity.
+
+\begin{proposition}\label{reduce}
+If $\E H\ge\varepsilon\,\E W$ for some $\varepsilon\in(0,1]$ and $n\ge75D^4/\varepsilon$, then
+\eqref{fv} holds at $k$.
+\end{proposition}
+
+We need two lemmas. The first says that $W$ is large on average.
+
+\begin{lemma}\label{Wlarge}
+Under \eqref{range}, $n\le117D^2\,\E W$.
+\end{lemma}
+
+\begin{proof}
+Consider the induced paths $x,u,y$ with three vertices, where the ends $x,y$ are unordered, and
+let $P$ be their number. Every vertex $v$ lies on such a path. Otherwise $N[v]$ is
+a complete graph, and since the component is not complete, a shortest path from $v$ to a vertex outside $N[v]$ gives one. Hence $n\le3P$.
+
+A vertex lies on at most $3D^2/2$ of the paths, so at most $3D^2W/2$ of them contain a vertex with
+at least two hits. Let $x,u,y$ be another path. Consider ordered pairs of different vertices $r,r'\in I$ such that
+$I\setminus\{r,r'\}$ does not meet $N[x]\cup N[y]$, and give such a pair the weight $\alpha_x(r)\alpha_y(r')$, where
+\[
+  \alpha_z(r)=1\ \text{ if }r\in N[z],\qquad \alpha_z(r)=\frac1{k-1}\ \text{ otherwise}.
+\]
+The total weight of the pairs is at least one. Indeed, $x$ and $y$ have at most one hit each. If they have different hits,
+these form a pair of weight one. If there is only one vertex of $I$ in $N[x]\cup N[y]$, it can be combined with each of the
+$k-1$ others, and if there is none, all $k(k-1)$ pairs are allowed.
+
+Replace $r,r'$ by $x,y$. The result $J$ is an independent $k$-set in which the center $u$
+has the hits $x$, $y$ and at most one more. Given $J$, there are at most $3W(J)/2$ paths with
+this property, because $\binom r2\le\frac32(r-1)$ for $r=2,3$. Given $J$ and the path, the pair $(r,r')$ determines $I$, and the sum of the weights
+of all pairs is at most
+\[
+  \Bigl(\sum_r\alpha_x(r)\Bigr)\Bigl(\sum_{r'}\alpha_y(r')\Bigr)\ \le\ \Bigl(D+\frac n{k-1}\Bigr)^2\ \le\ 25D^2 .
+\]
+Therefore $P\le\frac32D^2\E W+\frac32\cdot25D^2\E W=39D^2\E W$.
+\end{proof}
+
+\begin{lemma}\label{bench}
+Let $1\le k<m$, let $q=(k+1)b_{k+1}/b_k$ and $F(c)=\sum_v1/(c+s_v)$. Then $F(q/k)\ge k$.
+\end{lemma}
+
+\begin{proof}
+Index the $m$ complete components of the union by $i$ and let $s_i$ be their
+sizes, so that $F(c)=\sum_is_i/(c+s_i)$. Choose a random set $T$ of $k$ components with
+probability proportional to $\prod_{i\in T}s_i$. Let $p_i$ be the probability that
+$i\in T$, and $c=q/k$. Counting available vertices gives $q=\sum_is_i(1-p_i)$, and
+$\sum_ip_i=k$. Put $g_i=s_i(1-p_i)-cp_i$. Then $\sum_ig_i=q-ck=0$ and
+\[
+  F(c)-k=\sum_i\Bigl(\frac{s_i}{c+s_i}-p_i\Bigr)=\sum_i\frac{g_i}{c+s_i}.
+\]
+Let $e_l^{(i)}$ be the elementary symmetric polynomials of the sizes other than
+$s_i$. Then $1-p_i$ and $p_i$ are proportional to $e^{(i)}_k$ and
+$s_ie^{(i)}_{k-1}$, so $g_i\ge0$ exactly when $\rho_i:=e^{(i)}_k/e^{(i)}_{k-1}\ge c$. If $s_i\le s_j$ then $\rho_i\ge\rho_j$. Indeed,
+with $R_l$ the elementary symmetric polynomials of the sizes other than $s_i,s_j$,
+\[
+  \rho_i=\frac{R_k+s_jR_{k-1}}{R_{k-1}+s_jR_{k-2}}
+\]
+is a nondecreasing function of $s_j$ because $R_{k-1}^2\ge R_kR_{k-2}$ (Newton). Hence there
+is a number $\sigma$ with $g_i\ge0$ whenever $s_i<\sigma$ and $g_i\le0$ whenever $s_i>\sigma$, and
+\[
+  \sum_i\frac{g_i}{c+s_i}\ \ge\ \sum_i\frac{g_i}{c+\sigma}=0.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{reduce}]
+Let $f_v=1/(c+s_v)$. We group the following sum by the vertex $v$ that is
+covered by $N[x]$, $x\in I$:
+\begin{equation}\label{group}
+  \sum_{v\text{ available}}f_v+\sum_{x\in I}s_xf_x-\sum_vf_v
+  =H+\sum_{(x,y)\text{ private}}(f_x-f_y).
+\end{equation}
+Here a \emph{private pair} consists of $x\in I$ and $y\notin I$ with $I\cap N[y]=\{x\}$. Since
+$s_xf_x=1-cf_x$ and $c=Q/k$, the left side is
+\[
+  k-F(c)-\frac1k\sum_{(x,y)\text{ free}}(f_x-f_y),
+\]
+where a \emph{free pair} consists of $x\in I$ and an available vertex $y$. Hence
+\begin{equation}\label{three}
+  k-F(c)=H+\sum_{\text{private}}(f_x-f_y)+\frac1k\sum_{\text{free}}(f_x-f_y).
+\end{equation}
+
+The map $(I,x,y)\mapsto(I-x+y,\,y,\,x)$ is an involution on all triples in
+which $(x,y)$ is private for $I$, and also on those in which it is free. So the expectation
+of either sum is half the expectation of the sum of
+\[
+  \bigl(f_x-f_y\bigr)(I)-\bigl(f_x-f_y\bigr)(I'),\qquad I'=I-x+y .
+\]
+A swap changes $Q$ by at most $D$ and hence $c$ by at most $D/k$. No closed degree is
+$1$, since an isolated vertex is a complete component. So
+the derivative of $1/(c+s_x)-1/(c+s_y)$ in $c\ge0$ is at most $1/4$ in absolute
+value. There are at most $kD$ private and exactly $kQ\le4Dk^2$ free pairs. The two expectations in \eqref{three}, including
+the factor $1/k$, are therefore at least $-D^2/8$ and $-D^2/2$. By
+Lemma~\ref{Wlarge} and the hypotheses,
+\[
+  k-\E F(c)\ \ge\ \varepsilon\,\E W-\tfrac58D^2\ \ge\ \frac{\varepsilon n}{117D^2}-\frac{5D^2}8\ \ge\ 0 .
+\]
+The function $F$ is convex and strictly decreasing. By Jensen's inequality $F(\E Q/k)\le k$, and $k\le F(q/k)$ by
+Lemma~\ref{bench}. Hence $\E Q\ge q$, that is
+$(k+1)a_{k+1}/a_k\ge(k+1)b_{k+1}/b_k$.
+\end{proof}
+
+\section{The degree-nine overlap estimate}\label{nine}
+
+\begin{proposition}\label{overlap}
+Let $G$ have closed degrees at most ten. Suppose the family of all
+independent $k$-sets is nonempty, $k\ge100\,000$, and $Q(I)\le40k$
+for every member. Then $\sum_I H(I)\ge10^{-3}\sum_I W(I)$.
+\end{proposition}
+
+We prove the proposition in this section. No divisibility is needed.
+A payment from $I$ to $(J,x)$ is added at $I$ and subtracted at $J$,
+where $x$ has multiple hits in $J$. Thus payments cancel globally.
+We first set rates at $c=0$ and later scale each payment at its source.
+All degrees in the rules are closed degrees.
+
+\subsection{Prices and labels}
+For $x\in I$ let $p_x$ count the vertices private to $x$, those outside
+$I$ with sole hit $x$. For $i=s_x$ put
+\[
+ q_x=Q_{i,p_x},\qquad t_x=T_{i,p_x},\qquad
+ A_x=\frac{q_x+t_x}{i-1-p_x}.
+\]
+Take $A_x=0$ for zero denominator. In that case both prices vanish.
+There are exactly $i-1-p_x$ multiply hit neighbors, so charging $A_x$
+at each such incidence accounts for $q_x+t_x$ exactly.
+Write $B_i,D_i$ for the row maxima of $Q,T$ respectively.
+The price table $Q$ is separate from the count $Q(I)$.
+All entries below are in units of $10^{-5}$, starting at index
+$p=0$ for $Q,T$ and $j=3$ for $R_{i,j}$. Missing entries are zero.
+Put $\eta=0.012$.
+\begin{center}\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+$i$ & $10^5 Q_{i,p}$ in increasing order of $p$\\\midrule
+4&1875\\5&8333, 4688\\6&11979, 7206, 1838, 1225\\
+7&14357, 11769, 9156, 6477, 3538\\
+8&16190, 12923, 9546, 5926, 3624\\
+9&18992, 13579, 9393, 4946, 1116\\
+10&21429, 14274, 9711, 4958, 2077\\\midrule
+$i$&$10^5 T_{i,p}$\\\midrule
+8&893, 728, 452\\9&2532, 2078, 1688, 1038, 160\\
+10&3750, 3128, 2730, 2135, 1710, 1270, 1429, 1905\\\midrule
+$i$&$10^5 R_{i,j}$\\\midrule
+4&1250\\5&3125\\6&4179, 613\\7&2549, 966\\
+8&3102, 1354, 162\\9&3797, 2253, 740\\10&4158, 2955, 1238, 134\\\bottomrule
+\end{tabular}
+\end{center}
+
+Write $V(z)=N(z)\cap I$ for $z\notin I$. A \emph{pair label} $z$
+has two hits, $j=s_z\in\{3,4,5,6\}$ and both hit degrees at least
+$d_j$, where $(d_3,d_4,d_5,d_6)=(4,6,7,7)$.
+A \emph{triple label} has degree four and three hits of degrees at least
+six. Labels conflict if adjacent. Triple labels have no conflicts.
+
+\subsection{Two kinds of circuits}
+Within either family a circuit is a minimal nonempty set $C$ of labels
+with $|V(C)|\le |C|$, writing $V(C)=\bigcup_{z\in C}V(z)$.
+A singleton cannot qualify. Deleting any one label leaves at least
+$|C|$ endpoints, so equality holds and each endpoint occurs at least
+twice. The incidence graph is connected, since otherwise each component
+has more endpoints than labels. Pair circuits are cycles, including
+two parallel edges, since every endpoint occurs exactly twice.
+A conflict-free circuit gives an independent $k$-set
+$J=(I\setminus V(C))\cup C$. The hits of each removed endpoint in $J$
+are precisely its incident circuit labels.
+
+Any set $L$ of labels contains at least $|L|-|V(L)|$ circuits.
+When this is positive, delete a label of a circuit and induct, counting
+that circuit once more than those surviving. Suppose a random conflict-free
+$L$ includes each label with probability at least $w_z$ and contains
+each conflict-free circuit with probability at most $g_C$.
+For nonnegative prices $b_x$ on $I$ write $b(C),b(z)$ for the minimum
+price on $V(C),V(z)$ respectively. Then
+\begin{equation}\label{weighted}
+ \sum_{C\ {\rm conflict\mbox{-}free}} b(C)g_C
+ \ge \sum_z w_z b(z)-\sum_{x\in I} b_x .
+\end{equation}
+Indeed, restrict $L$ to labels whose endpoints all cost at least $a$.
+Bound the number of covered endpoints by the number in $I$ costing
+at least $a$. Take expectations and integrate over $a>0$.
+
+\paragraph{Triple circuits.}
+Use all triple labels with $b=t$, $w_z=g_C=1$. Pay $t(C)$, giving
+each removed $x$ the fraction $(r_x(J)-2)/|C|$, since the multiplicities
+sum to $3|C|$. From $J,x$ all incident labels are forced, and each
+such label has its entire neighborhood removed. Iterating recovers the
+connected circuit and the input. Thus a recipient of degree $i$ with
+$r$ hits receives at most $(r-2)D_i$, positive only when $i\ge6$,
+$r\ge3$ and every hit has degree four.
+
+\paragraph{Pair circuits.}
+Use $b=q$. For a label $z$ of degree $j$ with hits $x,y$ let $u,v$
+count its neighbors private to $x,y$ respectively. Its number $k_z$ of
+conflicts satisfies $u+v+k_z\le j-3$. Set
+\[
+ w_z=\min\left\{2^{-(j-3-u-v)},
+ \frac{\lfloor1000/\sqrt{(j-2-u)(j-2-v)}\rfloor}{1000}\right\}.
+\]
+Override this by $27/100$ for $(j,u,v)=(5,0,0)$ and by one for the
+special four-labels below.
+
+Given the output $J$, enter label $z$ from a removed endpoint $x$.
+Choose uniformly among neighbors $y\ne x$ of $z$ nonadjacent to $x$
+with $s_y\ge d_j$ and exactly two hits in $J$, both of degrees
+in $\{3,4,5,6\}$. Fail on an empty list. The true next endpoint
+qualifies. Its probability $P(z,x)$ is at least $1/(j-2-u)$, since
+the $u$ private neighbors are adjacent to $x$. Define
+\[
+ g_C=\prod_{z\in C}\sqrt{P(z,x_z)P(z,y_z)},\qquad V(z)=\{x_z,y_z\}.
+\]
+Fix $J$ and a removed $x$. Start at its smaller hit in a fixed order.
+After sampling an endpoint continue at its other hit. Sample from the
+whole eligible list before rejecting bad steps. Stop on first return to
+$x$, rejecting other repetitions of endpoints, repeated labels and
+invalid traces. Each preimage gives a distinct completed trace, since
+the trace recovers $C,V(C)$ and hence $I$. This includes parallel cycles.
+The forward probability products therefore sum to at most one.
+Starting at the larger hit bounds the opposite products in the same way.
+Cauchy--Schwarz gives
+\begin{equation}\label{decode}
+ \sum_{(I,C)\to(J,x)}g_C\le1 .
+\end{equation}
+Pay $q(C)g_C$ equally among the removed endpoints. Thus the receipt is at
+most $B_{s_x}/2$, possible only at two hits of degrees $i,l$ in
+$\{3,4,5,6\}$ with $s_x\ge\max(d_i,d_l)$.
+
+\subsection{Choosing conflict-free labels}
+Call a five-label with two conflicts full. The conflict graph has maximum
+degree three. Greedily color full labels with ten colors so that distances
+one and two have different colors, since at most $3+6$ vertices are that
+near. Take a uniform color as centers. Their two-spoke stars are vertex
+disjoint. Give each conflict an independent fair choice of winner, except
+that each star uses one independent fair bit to choose either the center
+on both edges or both spokes. Keep labels winning every incident choice.
+
+Conditional on the color, each noncenter wins with probability $2^{-k_z}$.
+For nonfull labels thin independently to $w_z\le2^{-k_z}$. Special labels
+have no conflict. Keep full winners without thinning. Their conditional
+marginals are $1/2$ at centers and $1/4$ elsewhere, averaging to
+$11/40\ge27/100$.
+
+Fix the color and a conflict-free circuit. Its joint probability is the
+product of conditional marginals times two per center with both spokes
+in the circuit. Only those bits are shared, with compatible demands.
+Charge each such spoke $\sqrt2$ at most once. At a full label the two
+other neighbors are labels of degrees at most six, ineligible under
+$d_5=7$. Both inverse probabilities are one, covering even a charged
+spoke. At an ordinary uncharged label the defining weight fits the
+geometric mean, including $27/100\le1/3$. At a charged nonfull label
+$j\ge4$, the center has degree five, below $d_j$, and is not private.
+Each denominator bound drops by one. The local check gives
+\[
+ 2w_z^2(j-3-u)(j-3-v)\le1\qquad(k_z\ge1,\ z\text{ nonfull}).
+\]
+Special labels have both probabilities one as proved below.
+Thus the joint upper bound $g_C$ holds for every color. Averaging now
+gives both hypotheses of \eqref{weighted}. In particular the total
+cycle payment is at least $\sum_{z\ {\rm pair}}w_z q(z)-\sum_{x\in I}q_x$.
+
+\subsection{Private neighbors and a forced inverse}
+For each pair label $z$ as above and each vertex private to $x$ and
+nonadjacent to $z$, replace $x,y$ by $z$ and that vertex, paying
+$R_{s_x,j}$ at $x$. Also reverse the roles of the hits. Both new
+vertices are free of surviving hits. The total paid is
+\begin{equation}\label{private}
+ (p_x-u)R_{s_x,j}+(p_y-v)R_{s_y,j}.
+\end{equation}
+The removed $x$ has exactly two hits. Guessing which is $z$ leaves
+at most $j-2$ choices of $y$, each determining the input. Count both
+roles even when the hit degrees agree.
+
+For a triple label $z$ with hits $x,y,u$, call $u$ a leaf if $p_u=8$.
+Then $s_u=10$ and $z$ is its only multiply hit neighbor. Pay $\eta$
+per leaf, breaking ties by the fixed order.
+\begin{enumerate}
+\item If two private neighbors of $u$ are nonadjacent, replace
+$x,y,u$ by $z$ and such a pair. This works since $z$ has no further
+neighbors. Pay at $u$, which now has precisely these three hits.
+Each guess for $z$ among them forces its entire neighborhood and the
+input. The receipt is at most $3\eta$.
+\item Otherwise $u$ and the eight private neighbors form a clique.
+Replace $u$ by one of them, $v$, and pay at $z$. Now $z$ has two hits
+$x,y$. Its unused neighbor $u$ has unique hit $v$, so the output and
+$z$ recover the input and the receipt is at most $\eta$. The eight
+other clique vertices are private to $v$ since none has another
+surviving hit. Thus $s_v\ge9$ and $v$ has at most one multiply hit neighbor.
+\end{enumerate}
+
+Call a pair label $z$ special if $s_z=4$ and its unused neighbor $u$
+has a unique hit $v$ distinct from both hits of $z$, with $s_v\ge9$
+and at most one multiply hit neighbor of $v$. This covers the second
+output. There is no conflict or private exclusion at $z$. In any pair
+cycle through $z$, $v$ survives since removal requires incidence with
+two labels. Hence $u$ retains a hit of degree at least nine and cannot
+be chosen in either inverse traversal. This proves the claimed weight
+one using only the current configuration.
+
+\subsection{Exact local account}
+Apply \eqref{weighted} in both families and distribute the negative
+prices by $A_x$. At a vertex $z$ of degree $s$ with $r\ge2$ hits start
+with $\sum_{x\in V(z)}(1/s_x-A_x)-1/s$. Add the outgoing lower bounds
+and deduct the receipt bounds as follows.
+\begin{itemize}
+\item For $r=2$ with hit degrees $i,l$, deduct
+$(i-2)R_{s,i}+(l-2)R_{s,l}$ and, when the inverse cycle conditions
+above hold, $B_s/2$. For a pair label add \eqref{private} and
+$w_z q(z)$. If special also deduct $\eta$.
+\item For a triple label add $t(z)$ and $\eta$ per leaf.
+\item For $s\ge5$, $r\ge3$, deduct $(r-2)D_s$ if all hits have
+degree four. Also deduct $3\eta$ for $(s,r)=(10,3)$ with at least
+one degree-four hit.
+\end{itemize}
+No other terms are needed. The result is at least $0.0011(r-1)$.
+Here are reproducible details of the finite proof in \texttt{check.py}.
+A hit type $(i,p)$ has $2\le i\le10$ and $0\le p\le i-2$ since $z$
+is not private. Enumerate unordered type pairs for each $3\le s\le10$
+and, for labels, all $0\le u\le p_x$, $0\le v\le p_y$, $u+v\le s-3$.
+Check the special case separately at $s=4,u=v=0$. Enumerate unordered
+type triples for triple labels. For other triples at $s=4$ minimize
+each hit contribution at fixed degree. For $s\ge5,r\ge3$ use the
+global minimum per hit, restricting to degree four for all hits in
+the triple receipt case and for one in the leaf receipt case. The latter
+test even deducts $D_{10}$ regardless of the other degrees.
+The minimum per excess hit occurs at a special pair of types $(7,5),(10,0)$:
+\[
+ \frac17+\frac1{10}-\frac14-\frac{25179}{900000}
+ +5\frac{966}{100000}-\eta=\frac{2479}{2100000}.
+\]
+The thinning tests enumerate nonnegative $u,v,k_z$ with sum at most
+$j-3$ for each allowed $j$. The floor in the weight is computed by
+integer square root after integer division. All tests use exact arithmetic.
+
+\subsection{Scaling at the source}
+Multiply each payment at its source by $\beta(c)=1/L(c)$, where
+$L(c)=(1+c/3)(1+c/10)$. For $3\le s\le10$,
+\[
+ \frac{L(c)}{s+c}-\frac1s
+ =\frac c{30}+\frac{c(s-3)(10-s)}{30s(s+c)}
+ \in[c/30,c/20],
+\]
+since $2(s-3)(10-s)\le s^2$. For the scalar bound replace any
+degree-two hit by degree three with $p=0$. This decreases its reciprocal,
+keeps $A_x=0$, leaves it ineligible as a source endpoint and can only
+increase the deductions. The multiply hit vertex itself has $s\ge3$.
+Thus with receipts temporarily scaled at the recipient, the normalized
+increment is at least $rc/30-c/20\ge(r-1)c/60$.
+The resulting lower bound is
+\[
+ (r-1)\frac{0.0011+c/60}{L(c)}\ge0.0011(r-1),
+\]
+since $0.0011(13+c)/30\le1/60$ through $c=40$.
+
+Exchanging $h$ vertices changes $Q$ by at most $10h$, since gains and
+losses each lie in the union of the corresponding closed neighborhoods.
+As $|\beta'|\le13/30<1/2$, the multiplier changes by at most $5h/k$.
+At a recipient, multiply the error by $k$. The cycle share $1/h$
+cancels the length, giving at most $5(0.22)$ by \eqref{decode}.
+The unique triple inverse costs at most $5(0.04)(r-2)$.
+At most eight private switches cost $8\cdot10\cdot0.05=4$.
+Three leaf switches of size three and one of size one cost at most
+$50\eta$. Even together these bounds sum to less than $10(r-1)$.
+Thus $k\ge100\,000$ leaves $0.001(r-1)$ per vertex. Summing cancels
+the actual payments and proves Proposition~\ref{overlap}.
+
+\section{Complete components}\label{sec:pad}
+
+\begin{lemma}\label{mult}
+Let $A,B$ be polynomials with nonnegative coefficients such that $b_0,\dots,b_m>0$ are all the nonzero coefficients of $B$ and
+\eqref{fv} holds. Then \eqref{fv} also holds for $(1+st)A,(1+st)B$ with $s\ge0$.
+\end{lemma}
+
+\begin{proof}
+The new difference at $k$ is the old one at $k$, plus $s^2$ times the old one at $k-1$, plus
+$s(a_{k+1}b_{k-1}-a_{k-1}b_{k+1})$. The last term is nonnegative. This is clear if $b_{k+1}=0$ or $k=0$, and otherwise
+$a_{k+1}/b_{k+1}\ge a_k/b_k\ge a_{k-1}/b_{k-1}$.
+\end{proof}
+
+\begin{lemma}\label{pad}
+Let $A,B$ be polynomials of degrees $p>m\ge1$ whose coefficients up to the respective degree are
+positive. Suppose that $a_i=b_i$ for $i\le2$, that $a_3>b_3$, and that $A'B-AB'>0$ on $(0,\infty)$. Let $s>0$. Then for
+all sufficiently large $r$ the polynomials $(1+st)^rA$ and $(1+st)^rB$ satisfy \eqref{fv}.
+\end{lemma}
+
+\begin{proof}
+Expanding the products, and using
+$\binom ru\binom r{v-1}-\binom r{u-1}\binom rv=\frac{v-u}{r+1}\binom{r+1}u\binom{r+1}v$, we find that the difference
+of the two sides of \eqref{fv} for the new polynomials at $k$ is
+\begin{equation}\label{padsum}
+  \frac{s^{2k+1}}{r+1}\sum_{i>j}(i-j)(a_ib_j-a_jb_i)T_iT_j,\qquad T_i=s^{-i}\binom{r+1}{k+1-i}.
+\end{equation}
+Suppose that it is negative for some $k=k_r$ for infinitely many $r$. Then $2\le k\le r+m-1$, because
+\eqref{fv} is an equality for $k\le1$, and $b_{k+1}$ of the new polynomial is zero for $k\ge r+m$. Pass to a
+subsequence with $k/r\to\zeta\in[0,1]$. When the terms are not zero,
+\[
+  \frac{T_{i+1}}{T_i}=\frac{k+1-i}{s(r+1-k+i)} .
+\]
+
+If $0<\zeta<1$, this tends to $\tau=\zeta/(s(1-\zeta))$. The sum in \eqref{padsum} divided by
+$T_0^2$ tends to $\sum_{i>j}(i-j)(a_ib_j-a_jb_i)\tau^{i+j}=\tau(A'B-AB')(\tau)>0$.
+
+If $\zeta=0$, the ratios tend to $0$. The term $(i,j)=(3,0)$ is positive, and $T_3>0$ as $k\ge2$. All
+other nonzero terms have $i\ge3$, because the first three coefficients agree. So they are of smaller order than $T_3T_0$.
+
+If $\zeta=1$, the ratios tend to infinity. The term $(i,j)=(p,m)$ equals $(p-m)a_pb_mT_pT_m$, which is positive. Every other nonzero term
+has $i\le p$ and $j\le m$, not both with equality, and is of smaller order.
+
+In each case the sum is eventually positive, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $G$ be divisible with maximum degree at most nine, and let $G_1$ be the union
+of its components that are not complete. Removing a component $K_i$ removes $i$ vertices of closed
+degree $i$ and divides both polynomials by $1+it$. So $G_1$ is divisible, and by Lemma~\ref{mult} it suffices to
+prove \eqref{fv} for $G_1$ if we want it for $G$. If $G_1$ is empty then $A=B$.
+
+Suppose that $G_1$ has $n\ge750\,000\,000$ vertices. We use $D=10$. For $k\le1+n/40$ use Proposition~\ref{low}. For $k\ge m$
+we have $b_{k+1}=0$. In the remaining range \eqref{range} holds and
+$k>n/40>100000$. Also $c<40$ for every independent $k$-set. By Proposition~\ref{overlap} we may use Proposition~\ref{reduce} with
+$\varepsilon=10^{-3}$, because $75\cdot10^4\cdot10^3= 750\,000\,000$. This proves the second statement of the theorem.
+
+If the first statement were false, there would be counterexamples $G$ of unbounded order in which $G_1$ has
+fewer than $750\,000\,000$ vertices. After passing to a subsequence $G_1$ is a fixed nonempty
+graph, and the number $r$ of components $K_s$ tends to infinity for some fixed $s\le10$. By
+Lemma~\ref{mult} it suffices to show that the polynomials $A,B$ of $G_1$ satisfy the hypotheses of Lemma~\ref{pad}.
+
+The first three coefficients agree. We have $a_3>b_3$ by the identity
+\begin{equation}\label{triples}
+  3a_3=\sum_{\{x,y\}}(n-s_x-s_y+|N(x)\cap N(y)|),
+\end{equation}
+where $\{x,y\}$ ranges over the independent pairs. The sum of $n-s_x-s_y$ depends only on
+the degree sequence, and the last term is positive for the ends of an induced path with three vertices.
+The inequality $A'B-AB'>0$ is the strict form of \eqref{mean} \cite{CD}.
+
+It remains to see that the independence number $p$ of $G_1$ exceeds $m$. Order the vertices uniformly at
+random and take all vertices that come first in their closed neighborhoods. They form an independent set of expected size $\sum_v1/s_v=m$. Its size
+is never more than $p$. For an order by increasing distance from a fixed vertex in each component, it equals the number of
+components, which is less than $p$ because every component contains two nonadjacent vertices. So $m<p$.
+\end{proof}
+
+
+\section{Verification and limits}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Claim in this paper & Evidence here\\
+\midrule
+Rank reductions and padding & Written proofs adapted from \cite{FS}\\
+Circuit bounds, switches and scaling & Written proofs only\\
+Price and thinning inequalities & Exact Python enumeration\\
+Theorem~\ref{main} & Written proof using the certificate\\
+\bottomrule
+\end{tabular}
+\end{center}
+Run \texttt{python3 -IB check.py} with standard Python 3.10 or later.
+The $22\,810$ checks include 35 thinning cases. The program does not
+verify the graph arguments or the passage to unbounded order.
+The Lean proofs in \cite{FS} do not certify the degree-nine extension.
+The strict mean theorem \cite{CD} is used only for the existential
+threshold. We leave open the comparison at every order through degree
+nine and the general problem for larger degrees.
+
+AI systems developed the mathematics, code and text under Sinity's
+direction. A separate AI reviewer checked the argument. There has been
+no independent human review. Text licensed CC BY 4.0, code Apache 2.0.
+
+\begin{thebibliography}{9}
+\bibitem{FS} Sinity, \emph{Extending independent sets of a fixed size in
+graphs of maximum degree eight}, 27 December 2026,
+\href{https://github.com/Sinity/independent-sets/tree/e94ef9ebac9a4580a9472e56f60f73dfdac75499/fixed-size}{third edition, paper and Lean sources}.
+\bibitem{DSST} E.~Davies, J.~S. Sandhu, J.~Seo and B.~Tan, \emph{Degree-sequence
+bounds for independent sets via multivariate local occupancy}, 2026,
+\href{https://arxiv.org/abs/2605.05149}{arXiv:2605.05149}.
+\bibitem{CD} OpenAI Codex and C.~Davis, \emph{Davies--Kang occupancy conjecture}, 2026,
+  \url{https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/}.
+\bibitem{CR} J.~Cutler and A.~J. Radcliffe, \emph{The maximum number of complete subgraphs in a graph
+  with given maximum degree}, J. Combin. Theory Ser. B \textbf{104} (2014), 60--71,
+  \href{https://arxiv.org/abs/1306.1803v1}{arXiv:1306.1803v1}.
+\bibitem{DK} E.~Davies and R.~J. Kang, \emph{The hard-core model in graph theory},
+  \href{https://arxiv.org/abs/2501.03379v3}{arXiv:2501.03379v3}, 2026.
+\bibitem{DST} E.~Davies, J.~S. Sandhu and B.~Tan, \emph{On expectations and variances in the hard-core
+  model on bounded degree graphs}, \href{https://arxiv.org/abs/2505.13396v2}{arXiv:2505.13396v2}, 2025.
+\bibitem{L} M.~Lorea, \emph{Hypergraphes et matro\"ides}, Cahiers du Centre d'\'Etudes de Recherche Op\'erationnelle
+  \textbf{17}, no.~2 (1975).
+\bibitem{V} Sinity, \emph{A degree-sequence lower bound for hard-core variance}, 2026,
+  \url{https://github.com/Sinity/independent-sets/blob/main/variance.pdf}.
+\end{thebibliography}
+\end{document}
