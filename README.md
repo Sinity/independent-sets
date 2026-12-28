@@ -3,11 +3,12 @@
 | Paper | Folder |
 | --- | --- |
 | *Fluctuations of random independent sets and matchings* ([PDF](fluctuations/fluctuations.pdf)) | [fluctuations](fluctuations/README.md) |
-| *Extending independent sets of a fixed size* ([PDF](fixed-size/fixed-size.pdf)) and its extension to maximum degree nine ([PDF](fixed-size-nine/fixed-size-nine.pdf)) | [fixed-size](fixed-size/README.md), [fixed-size-nine](fixed-size-nine/README.md) |
-| *Maximal independent sets and vertex covers in twin-free graphs* ([PDF](twin-free/twin-free.pdf)) | [twin-free](twin-free/README.md) |
-| *Maximal independent sets in twin-free graphs with small cliques* ([PDF](twin-free-cliques/twin-free-cliques.pdf)) | [twin-free-cliques](twin-free-cliques/README.md) |
+| *Extending independent sets of a fixed size through maximum degree nine* ([PDF](fixed-size-through-nine/fixed-size-through-nine.pdf)) | [fixed-size-through-nine](fixed-size-through-nine/README.md) |
+| *Maximal independent sets in twin-free graphs* ([PDF](twin-free-graphs/twin-free-graphs.pdf)) | [twin-free-graphs](twin-free-graphs/README.md) |
 
 *Fluctuations of random independent sets and matchings* replaces three earlier papers: the one below, [*Variance bounds for statistics of a random independent set*](statistics/README.md) and [*Score deficits of near-perfect matchings*](#score-deficits-of-near-perfect-matchings). Their files stay in place, and their Lean proofs are part of the new paper.
+
+The other two papers also join earlier ones: the papers on maximum degree [eight](fixed-size/README.md) and [nine](fixed-size-nine/README.md), and those on [vertex covers](twin-free/README.md) and [small cliques](twin-free-cliques/README.md) in twin-free graphs. The earlier folders stay in place and contain the Lean proofs.
 
 # A degree-sequence lower bound for hard-core variance
 
@@ -15,7 +16,7 @@
 
 [Paper (PDF)](variance.pdf) · [LaTeX](variance.tex) · [Main theorem in Lean](IndependentSets/Variance.lean) · [Examples](check_examples.py)
 
-Lean proves both main theorems on independent sets of a [fixed size](fixed-size/README.md). The paper on [twin-free graphs](twin-free/README.md) addresses two questions of Cambie and Wagner, and [Lean](twin-free/lean/Twin.lean) verifies the growth rate in Question 24.
+The paper on independent sets of a [fixed size](fixed-size-through-nine/README.md) compares graphs with unions of complete graphs in another way. The paper on [twin-free graphs](twin-free-graphs/README.md) addresses two questions of Cambie and Wagner, and [Lean](twin-free/lean/Twin.lean) verifies the growth rate in Question 24.
 
 How much must the size of a random independent set fluctuate? Give each vertex $v$ a nonnegative activity $x_v$. An independent set has probability proportional to the product of the activities of its vertices. The empty set has weight one. Write $s_v$ for the sum of the activities in the **closed** neighborhood of $v$.
 
@@ -73,6 +74,8 @@ The nine files under [Conjectures](Conjectures/DaviesKangOccupancy) come from [t
 AI systems developed the mathematical argument, formal proofs and text under Sinity's direction. This is a public preprint without independent human review. The original code is released under [Apache 2.0](LICENSE) and Sinity's original text under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Small cliques and distinct open neighbourhoods
+
+This note is now Theorems 1.1 to 1.3 of [*Maximal independent sets in twin-free graphs*](twin-free-graphs/README.md).
 
 [Preprint](twin-free-cliques/twin-free-cliques.pdf) · [LaTeX](twin-free-cliques/twin-free-cliques.tex) · [What Lean proves](twin-free-cliques/README.md) · [Finite checks](twin-free-cliques/check.py)
 

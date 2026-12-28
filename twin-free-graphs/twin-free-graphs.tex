@@ -1,0 +1,597 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% merged-paper.sty: sinity-paper with numbered sections, amsthm statements and a standard bibliography. 2026-12-28.
+% inline.py in this directory makes one self-contained .tex file.
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+
+\let\openbox\relax\usepackage{amsthm}
+\usepackage{enumitem}
+\setlist{topsep=2pt,itemsep=1.5pt,parsep=1pt,leftmargin=2em}
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+\let\@version\@empty\let\@flinks\@empty
+% --- sections
+\setcounter{secnumdepth}{2}
+\renewcommand{\@seccntformat}[1]{\textcolor{jade}{\csname the#1\endcsname}\hspace{.7em}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-18pt plus -4pt minus -2pt}{4pt}%
+  {\color{ink}\fontsize{17}{21}\selectfont\bfseries}}
+\renewcommand{\paragraph}[1]{\lead{#1}\ignorespaces}
+\numberwithin{equation}{section}
+% --- statements
+\newtheoremstyle{sinityplain}{9pt plus 2pt}{6pt plus 1pt}{\itshape}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\newtheoremstyle{sinityremark}{7pt plus 1pt}{5pt plus 1pt}{}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\theoremstyle{sinityplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{sinityremark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{remark}{Remark}
+\renewcommand{\qedsymbol}{\textcolor{jade}{$\blacksquare$}}
+% --- abstract, status tags
+\renewenvironment{abstract}{\par\small\lead{Abstract.}}{\par\normalsize\vspace{4pt}}
+\newcommand{\status}[1]{\textcolor{clay}{\sffamily\small#1}}
+% --- Lean names may break after an underscore
+\newcommand{\lean@break}[1]{\ifx#1\relax\else#1\ifnum`#1=95 \discretionary{}{}{}\fi\ifnum`#1=46 \discretionary{}{}{}\fi\expandafter\lean@break\fi}
+\renewcommand{\lean}[1]{\leavevmode{\ttfamily\small\expandafter\lean@break\detokenize{#1}\relax}}
+% --- standard citations and bibliography
+\DeclareRobustCommand\cite{\@ifnextchar[{\@tempswatrue\@citex}{\@tempswafalse\@citex[]}}
+\renewenvironment{thebibliography}[1]{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak\small
+  \list{\@biblabel{\@arabic\c@enumiv}}{\settowidth\labelwidth{\@biblabel{#1}}\leftmargin\labelwidth\advance\leftmargin\labelsep
+  \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy\sfcode`\.\@m}{\endlist}
+\makeatother
+\field{INDEPENDENT SETS}\shorttitle{Maximal independent sets in twin-free graphs}\paperdate{28 December 2026}
+\hypersetup{pdftitle={Maximal independent sets in twin-free graphs},pdfsubject={How few maximal independent sets can a graph without twins have?},pdfkeywords={maximal independent sets, twin-free graphs, triangle-free graphs, clique number, vertex cover, Ramsey numbers}}
+\newcommand{\mis}{\operatorname{mis}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Dcal}{\mathcal D}
+\newcommand{\Ical}{\mathcal I}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\begin{document}
+\papertitle[27]{Maximal independent sets\\in twin-free graphs}{AI systems developed the proofs, programs and text under Sinity's direction.}
+\begin{abstract}
+How few maximal independent sets can a graph of order $n$ have if no two vertices have the same neighbours? Cambie and Wagner showed that in general the answer is logarithmic in~$n$, and asked what happens in natural classes. For triangle-free graphs without isolated vertices we prove the sharp bound $\ceil{n/2}+1$, with equality at even order only for bipartite graphs. This is their Conjecture~15. If only four-cliques or only five-cliques are forbidden, the logarithm of the minimum has order $(\log n)^{1/2}\log\log n$ and $(\log n)^{1/3}(\log\log n)^{4/3}$, and for every larger clique the problem is equivalent to counting all independent sets in graphs of order $\log n$ without the next smaller clique. We also determine the order of the minimum for $r$-colourable graphs, for disjointness graphs of boxes and for Cartesian products, and the exact extremal order for incomparability graphs. In the other direction, a twin-free graph with $k$ maximal independent sets can need a vertex cover of order $2^{k/2}$, but never more. This answers their Question~24 up to a constant factor.
+\end{abstract}
+
+\section{Results}
+Graphs are finite and simple. \emph{Twins} are distinct vertices with the same open neighbourhood. Write $\mis(G)$ for the number of inclusion-maximal independent sets of~$G$, $i(G)$ for the number of all independent sets, including the empty one, and $\alpha(G)$ for the largest size of an independent set. Throughout,
+\[
+ n=|V(G)|,\qquad k=\mis(G).
+\]
+Twins always occur in the same maximal independent sets. So one can add twins without changing $k$, and a lower bound for $k$ in terms of $n$ makes sense only for \emph{twin-free} graphs. For these $n<2^k$, and Cambie and Wagner \cite{CW} showed that the minimum of $k$ is indeed logarithmic in~$n$. It is linear for bipartite graphs. Their Question~23 asks for the minimum in other classes, in particular for bounded clique number.
+
+\begin{theorem}[Conjecture~15 of \cite{CW}]\label{t:triangle}
+Let $G$ be a triangle-free twin-free graph of order $n$ without isolated vertices. Then $\mis(G)\ge\ceil{n/2}+1$. If $n$ is even and equality holds, then $G$ is bipartite.
+\end{theorem}
+The bound is attained for every $n\ge4$, already by bipartite graphs \cite[Theorem~3]{CW}. With an isolated vertex, of which there is at most one, the bound becomes $\floor{n/2}+1$. Theorem~\ref{t:triangle} and this corollary are proved in Lean.
+
+If triangles are allowed, the scale changes. For fixed $r\ge3$ put
+\[
+ b_r(t)=t^{1/(r-1)}(\log t)^{2-2/(r-1)} .
+\]
+\begin{theorem}[Small cliques]\label{t:clique}
+Fix $r\ge3$. As $n\to\infty$, every twin-free $K_{r+1}$-free graph $G$ of order $n$ satisfies
+\[
+ \log\mis(G)=\Omega_r\bigl(b_r(\log n)\bigr).
+\]
+This is sharp for $r=3$ and $r=4$: the smallest value of $\log\mis(G)$ has order
+\[
+ \sqrt{\log n}\,\log\log n\ \text{ without }K_4,\qquad (\log n)^{1/3}(\log\log n)^{4/3}\ \text{ without }K_5 .
+\]
+For any $r$ it is sharp if the Ramsey numbers satisfy $R(r,t)=\Omega_r\bigl(t^{r-1}/(\log t)^{r-2}\bigr)$. The examples can be chosen connected and with clique number exactly~$r$.
+\end{theorem}
+For larger cliques the necessary Ramsey bounds are not known. Without them the following holds. Let $a_r(n)$ be the minimum of $\mis$ over the twin-free $K_{r+1}$-free graphs of order $n$, and let $j_r(m)$ be the minimum of $i$ over all $K_r$-free graphs of order $m$, with or without twins.
+
+\begin{theorem}[Maximal sets against all sets]\label{t:compare}
+For every fixed $r\ge3$, as $n\to\infty$,
+\[
+ \log a_r(n)=\Theta_r\bigl(\log j_r(\ceil{\log_2n})\bigr).
+\]
+\end{theorem}
+
+\begin{theorem}[Other classes]\label{t:classes}
+Let $G$ be twin-free.
+\begin{enumerate}
+\item Fix $r\ge2$. The minimum of $\mis(G)$ over $r$-colourable graphs of order $n$ is $\Theta_r(n^{1/(r-1)})$.
+\item Fix $b\ge1$. The minimum over disjointness graphs of $n$ axis-parallel boxes in $\mathbb R^b$ is $\Theta_b(n^{1/(2b)})$.
+\item If $G$ is the incomparability graph of a poset and $k=\mis(G)\ge2$, then $n\le3k-3$. Equality is possible for every $k\ge2$.
+\item The minimum over Cartesian products of two connected graphs of order $m$ each is $\exp(\Theta(m))$.
+\end{enumerate}
+\end{theorem}
+In (c), $k$ is the number of maximal chains of the poset. The posets with equality are described in Section~\ref{s:posets}.
+
+Question~24 of \cite{CW} asks how large the minimum size $\tau(G)$ of a vertex cover can be in terms of~$k$. Clearly $\tau(G)<n<2^k$. Two smaller bounds were called plausible, $\tau(G)=O(k^2)$, and $\tau(G)-k\le\floor{n/2}-3$ for given order~$n$.
+
+\begin{theorem}[Vertex covers]\label{t:cover}
+For every $k\ge4$ the maximum of $\tau(G)$ over the twin-free graphs with $\mis(G)=k$ lies between $2^{\floor{k/2}-1}$ and $2306\cdot2^{k/2}$. Neither of the two suggested bounds holds.
+\end{theorem}
+Theorem~\ref{t:cover} is proved in Lean as well.
+
+\paragraph{The method.} Fix a set $Y$ of vertices. The intersection of a maximal independent set with $Y$ is its \emph{trace} on~$Y$. There are at most $k$ traces on each~$Y$, and every proof below bounds the number of vertices by showing that few traces determine a vertex. In a colour class or in a family of boxes a bounded number of traces suffices, which gives Theorem~\ref{t:classes}(a),(b). For triangle-free graphs the traces are counted by their rank (Lemma~\ref{l:rank}), and we follow the count while the neighbours of one vertex are inserted one by one. For larger cliques the rank argument gives a basis of $\alpha(G)$ monomials, each a set of vertices with few independent subsets. The number of such sets is bounded by revealing a random one vertex by vertex.
+
+\paragraph{Earlier work.} The upper bound in Theorem~\ref{t:clique} for $r=3$ was made possible by Cooper, Dutta and Mubayi \cite{CDM}, who constructed triangle-free graphs of order $m$ with $\log i=O(\sqrt m\log m)$. The lower bound uses the count of independent sets of Davies, Jenssen, Perkins and Roberts \cite{DJPR} for $r=3$ and the recent degree bound of Davies, Dhawan, Methuku, Nguyen and Seo \cite{DDMNS} for $r\ge4$. Sharpness uses Kim's theorem \cite{Kim} for $r=3$, and the recent preprints of Shangguan \cite{Sh} and Chen \cite{Ch} on $R(4,t)$ for $r=4$. For bipartite graphs Cambie and Wagner have results sharper than Theorem~\ref{t:classes}(a) \cite[Theorem~3, Corollary~16]{CW}. The present text merges and replaces two earlier papers \cite{TF,TFC}.
+
+\section{Supports, traces and subsets}\label{s:tools}
+Let $M_1,\dots,M_k$ be the maximal independent sets of $G$. As in \cite[Proposition~7]{CW}, the \emph{support} of a vertex is $S(x)=\{i:x\in M_i\}\subseteq[k]$.
+
+\begin{lemma}\label{l:support}
+\begin{enumerate}
+\item Two distinct vertices are adjacent if and only if their supports are disjoint. In a twin-free graph distinct vertices have distinct nonempty supports.
+\item Let $Y$ be independent and $x$ any vertex. Then $Y\setminus N(x)$ is the trace on $Y$ of a maximal independent set that contains~$x$. In particular $N(x)\cap Y$ is determined by one index in~$[k]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Every independent set extends to a maximal one. For $\{x,y\}$ this gives the first claim of (a), and then the supports determine all neighbourhoods. For (b) extend $\{x\}\cup(Y\setminus N(x))$. The vertices of $Y\cap N(x)$ cannot be added.
+\end{proof}
+
+\begin{lemma}[Rank of traces]\label{l:rank}
+Let $A$ be an independent set in a graph $F$ whose members have distinct neighbourhoods, and let each of these neighbourhoods be independent. Then at least $|A|$ distinct nonempty traces on $A$ occur among the maximal independent sets of $F$. If moreover no member of $A$ is isolated, then at least $|A|+1$ distinct traces occur, where the empty trace counts if it is present.
+\end{lemma}
+\begin{proof}
+For an independent set $T$ outside $A$ let $r(T)\in\{0,1\}^A$ be the row with $r(T)_a=\ind[T\cap N(a)=\varnothing]$. Its support is a trace: add all these vertices $a$ to $T$ and extend. The other members of $A$ have neighbours in~$T$. For independent $U$ outside $A$, inclusion--exclusion gives
+\begin{equation}\label{e:mobius}
+ f(U):=\bigl(\ind[U\subseteq N(a)]\bigr)_{a\in A}=\sum_{T\subseteq U}(-1)^{|T|}r(T).
+\end{equation}
+The rows $f(N(a))$, $a\in A$, in the order of increasing $|N(a)|$, form a triangular matrix with ones on the diagonal. So the rows $r(T)$ have rank $|A|$ over~$\mathbb Q$, and at least $|A|$ of them are distinct and nonzero. If no $N(a)$ is empty, append a column for the empty neighbourhood and add the row $U=\varnothing$. The rank becomes $|A|+1$. The new entry of every $r(T)$ is~$1$, so the number of distinct rows does not change.
+\end{proof}
+
+\begin{lemma}[Adding subsets]\label{l:subsets}
+Let $H$ be a graph and let $\Fcal$ be a family of subsets of $V(H)$ that contains all singletons. Add to $H$ an independent set of new vertices, one for each $S\in\Fcal$, adjacent exactly to the members of~$S$. The resulting graph $H\langle\Fcal\rangle$ is twin-free and
+\[
+ \mis(H\langle\Fcal\rangle)=i(H).
+\]
+Its clique number is at most $\omega(H)+1$. If $V(H)\in\Fcal$ and $\varnothing\notin\Fcal$, it is connected and its clique number is $\omega(H)+1$.
+\end{lemma}
+\begin{proof}
+New vertices have distinct neighbourhoods. The singletons distinguish the old vertices. An old vertex has a new neighbour and a new vertex has none, so there are no twins. Let $I$ be independent in~$H$. A maximal independent set with trace $I$ on $V(H)$ must contain every new vertex $S$ with $S\cap I=\varnothing$, and no other. This set is maximal, because each old $x\notin I$ is adjacent to its singleton $\{x\}$, which belongs to it. So there is exactly one such set for each~$I$. A clique contains at most one new vertex. The rest is clear.
+\end{proof}
+For the clique $H=K_{m-1}$ and all subsets this is the construction of \cite[Theorem~2]{CW}, with the empty subset added. We denote it by $F_m$. It has
+\begin{equation}\label{e:F}
+ \mis(F_m)=m,\qquad |V(F_m)|=2^{m-1}+m-1,\qquad \alpha(F_m)=2^{m-1}\quad(m\ge2),
+\end{equation}
+since a maximal independent set is either the whole new side or consists of one old vertex and $2^{m-2}$ new ones.
+
+\section{Triangle-free graphs}
+We prove Theorem~\ref{t:triangle}.
+
+\paragraph{One insertion.} Add a new vertex $b$ with neighbourhood $D$ to a graph $P$ so that the result is triangle-free. Put $R=P-D$. The number of maximal independent sets grows by exactly
+\begin{equation}\label{e:gain}
+ \#\{M:M\text{ is maximal independent in }R\text{, but not in }P\}.
+\end{equation}
+Indeed the old maximal sets that meet $D$ stay maximal. Those that miss $D$ are the sets that are maximal in both $P$ and~$R$. The new sets with $b$ correspond to all maximal independent sets of~$R$.
+
+Suppose that $r$ twin classes of $P$ are split by $D$, that is, they have a member $x$ in $D$ and a member $y$ outside. Choose such a pair in each class. The chosen vertices $y$ are independent, because their twins $x$ lie in the independent set~$D$. Their neighbourhoods are distinct, and they survive intact in $R$, since no $x$ has a neighbour in~$D$. A maximal independent set of $R$ that contains a chosen $y$ can be enlarged in $P$ by its twin~$x$. So Lemma~\ref{l:rank} for the $r$ vertices $y$ in $R$ shows that the gain (\ref{e:gain}) is at least~$r$. This also holds for any subcollection of the split classes.
+
+\paragraph{Two counts.} We use induction on $n$ and start with the empty graph, which has one maximal independent set. Let $v$ be a vertex of minimum degree $d\ge1$, and
+\[
+ B=N(v),\qquad C=V(G)\setminus(B\cup\{v\}).
+\]
+The graph $G[C]$ has no isolated vertex. Such a vertex would have its neighbourhood in $B$, hence equal to $B$ by the choice of~$v$, and it would be a twin of~$v$.
+
+Keep one vertex of each twin class of $G[C]$ to get $H$, and put $h=|V(H)|$ and $\delta=|C|-h$. Between two twin classes there are all edges or none. So $H$ is triangle-free, twin-free and has no isolated vertices. The maximal independent sets of $G[C]$ are unions of classes. Therefore $\mis(H)$ is the number of maximal independent sets of $G$ that contain~$v$.
+
+The other $q=\mis(G)-\mis(H)$ maximal sets meet $B$, and $q\ge d$ by Lemma~\ref{l:rank} for~$B$. For a second bound start with $G[C]$ and the isolated vertex $v$, and insert the vertices of $B$ one at a time in any order. The total gain is~$q$. Count the classes of vertices of $C$ with equal neighbourhoods in the current graph. Their number is $h$ at the beginning and $|C|$ at the end. An insertion splits a class into at most two, so the numbers of split classes add up to~$\delta$. At each step the gain is at least the number of split classes. At the first step it is larger by at least one: here $v\in D$ was isolated in $P$, so every maximal independent set of $R$ counts in (\ref{e:gain}), and the second part of Lemma~\ref{l:rank} applies to the chosen vertices~$y$, which have neighbours in~$C$. This works for $r=0$ as well. Hence $q\ge\delta+1$, and by induction
+\begin{equation}\label{e:induction}
+ 2(\mis(G)-1)=2(\mis(H)-1)+2q\ \ge\ h+d+\delta+1=n .
+\end{equation}
+
+\paragraph{Equality at even order.} Suppose that equality holds in (\ref{e:induction}). Then $h$ is even, $H$ attains equality, and $q=d=\delta+1$. For every order of insertion, each step after the first gains exactly the number of its split classes. There are at least $d$ nonempty traces on $B$ and just $d$ maximal sets that have them. In particular $B$ is contained in only one maximal independent set. So the vertices of $C$ without neighbours in $B$ are independent, as otherwise $B$ could be extended by either end of an edge.
+
+If $C$ is empty, $G$ is a star with centre~$v$. Otherwise $H$ is bipartite by induction. Let $L,W$ be its colour classes. We claim that each of them has a vertex adjacent to the entire other class. For $x\in L$ there is a maximal independent set of $H$ with the trace $W\setminus N(x)$ on $W$, by Lemma~\ref{l:support}(b). These traces are distinct and none is $W$. The set $W$ itself is maximal. So $\mis(H)\ge|L|+1$, and in the same way $\mis(H)\ge|W|+1$. As $\mis(H)=h/2+1$, we get $|L|=|W|=h/2$, and the listed sets are all maximal independent sets of~$H$. The set $L$ is one of them, so its trace $\varnothing$ on $W$ is $W\setminus N(x)$ for some $x\in L$. The other class is treated in the same way.
+
+Lift the classes to $X,Y$ in~$C$. The two universal vertices are adjacent, so some $b\in B$ is adjacent to one of them. Let $X$ be the side of this one. Since there are no triangles, all neighbours of $b$ in $C$ lie in~$X$.
+
+Suppose that some $b'\in B$ has a neighbour in $Y$. Insert $b'$ first and $b$ second, and consider the second step. The twin $x\in D$ of a chosen vertex $y$ lies in $X$, and both have a common neighbour in $C$, so $y\in X$. The whole set $Y$ is a maximal independent set of $R$: the vertex $v$ is deleted, every remaining vertex of $X$ has a neighbour in $Y$, and so does~$b'$. But in $P$ the vertex $v$ can be added to~$Y$. So $Y$ counts in (\ref{e:gain}). It contains none of the chosen vertices, and the gain is larger than the number of split classes. This is a contradiction. Hence no vertex of $B$ has a neighbour in $Y$, and $G$ is bipartite with the classes $B\cup Y$ and $X\cup\{v\}$.\qed
+
+\paragraph{Examples with equality.} For $n\ge4$ delete a matching of size $\ceil{n/2}-1$ from the balanced complete bipartite graph of order~$n$. The maximal independent sets are the two sides and the deleted pairs \cite[Theorem~3]{CW}. At even order the universal vertices found above show that all graphs with equality are connected, so \cite[Proposition~17]{CW} describes them by matrices. At odd order equality does not force bipartiteness. Take the cycle $0,1,2,3,4$ and attach a leaf $5$ to $4$ and a leaf $6$ to~$2$. The maximal independent sets are
+\[
+ \{1,3,5,6\},\quad\{0,3,5,6\},\quad\{1,4,6\},\quad\{0,2,5\},\quad\{2,4\},
+\]
+as one sees by fixing the intersection with $\{2,4\}$.
+
+\section{Small cliques}
+In this section $r\ge3$ is fixed, constants may depend on $r$, and
+\[
+ M_r(L)=\frac{L^{r-1}}{(\log L)^{2r-4}}\qquad(r\ge2),\qquad\text{so }M_2(L)=L .
+\]
+If $t=O(M_r(L))$ then $b_r(t)=O(L)$, for large $L$.
+
+\subsection{A basis of monomials}
+Let $G$ be twin-free and $K_{r+1}$-free, let $k=\mis(G)$, fix a largest independent set $A$, and put $U=V(G)\setminus A$. We use the rows $f(S)=(\ind[S\subseteq N(a)])_{a\in A}$ for all subsets $S\subseteq U$, independent or not. By the triangular matrix in the proof of Lemma~\ref{l:rank} they have rank~$|A|$. List them by increasing $|S|$, and lexicographically by the indicator vectors of $S$ for equal sizes. Keep a row if it increases the rank, and let $\Dcal$ be the family of the sets $S$ that are kept.
+
+\begin{lemma}\label{l:basis}
+We have $|\Dcal|=|A|$. The family $\Dcal$ is closed under taking subsets, every $S\in\Dcal$ induces a $K_r$-free graph, and the family $\Ical$ of independent members of $\Dcal$ satisfies
+\begin{equation}\label{e:basis}
+ |\Ical|\le k,\qquad i(G[S])\le k\quad(S\in\Dcal).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $T\subseteq S$, and suppose that $T$ is not kept. Then $f(T)$ is a combination of earlier rows $f(T')$. Multiply this relation coordinatewise by $f(S\setminus T)$. The left side becomes $f(S)$ and each term on the right becomes a multiple of $f(T'\cup(S\setminus T))$. This set comes before $S$: it is smaller, unless $|T'|=|T|$ and $T'$ is disjoint from $S\setminus T$, and then the lexicographic comparison is that of $T'$ and~$T$. So $S$ is not kept.
+
+A kept row is nonzero, so $S$ lies in a neighbourhood $N(a)$, and $G[S]$ has no $K_r$. For independent $S$ the identity (\ref{e:mobius}) holds, since it only needs the independence of $A$ and of $T\subseteq S$. So the rows $f(S)$, $S\in\Ical$, lie in the span of trace rows, of which at most $k$ are distinct. They are linearly independent, so $|\Ical|\le k$. The independent subsets of $S\in\Dcal$ all belong to $\Ical$, which gives the second bound.
+\end{proof}
+
+\subsection{Weights on independent sets}
+\begin{lemma}\label{l:degree}
+There is $c_r>0$ such that every $K_r$-free graph $F$ of order $m\ge1$ and maximum degree at most $D$, where $D$ is large enough, satisfies
+\[
+ \log i(F)\ \ge\ c_r\,m\,\frac{(\log D)^2}D .
+\]
+\end{lemma}
+\begin{proof}
+For $r=3$ this is \cite[Theorem~2]{DJPR} if the maximum degree $d$ of $F$ is large, since $(\log d)^2/d$ decreases for $d\ge8$. If $d$ is bounded, a greedy independent set has size at least $m/(d+1)$ and $i(F)\ge2^{m/(d+1)}$.
+
+Let $r\ge4$. If $m\le\sqrt D$, then $i(F)\ge2$ suffices. Otherwise take a uniformly random set of $s=\ceil{m/\sqrt D}$ vertices. Its expected average degree is at most $D(s-1)/(m-1)\le2\sqrt D$. By Markov's inequality, in at least half of the samples at least half of the sampled vertices have degree at most $8\sqrt D$ in the sample. By \cite[Corollary~1.6]{DDMNS} the independence number of a $K_r$-free graph is at least a constant times $\sum_x\log(d_x+2)/(d_x+1)$, and the summand decreases with~$d_x$. So each such sample contains an independent set of size $a=\ceil{c'_rm\log D/D}$. A given $a$-set lies in the sample with probability at most $(s/m)^a\le(2/\sqrt D)^a$. Hence $F$ has at least $\frac12(\sqrt D/2)^a$ independent $a$-sets, and $\log i(F)\ge a\log(\sqrt D/2)-\log2$. As $a\ge1$, this proves the claim.
+\end{proof}
+
+\begin{proposition}\label{p:weights}
+Let $r\ge2$, let $F$ be a $K_r$-free graph with $i(F)\le k$, put $L=\log(4k)$, and let $w$ be nonnegative weights on the vertices with total at most $L$ on every independent set. Then, as $k\to\infty$,
+\[
+ \sum_{x\in V(F)}w(x)=O_r(M_r(L)).
+\]
+\end{proposition}
+\begin{proof}
+We use induction on $r$. For $r=2$ the vertex set is independent and the total is at most~$L$. Let $r\ge3$. Each weight is at most~$L$.
+
+\emph{Heavy vertices.} For $0<t\le L$ the vertices of weight at least $t$ induce a graph with independence number at most $L/t$. Since $R(r,a+1)\le\binom{a+r-1}{r-1}$, their number is $O((L/t)^{r-1})$. Summation over the intervals $[t,2t)$ for $t=\sqrt L,2\sqrt L,4\sqrt L,\dots$ shows that all vertices of weight at least $\sqrt L$ have total weight $O(L^{r/2})$, which is $O(M_r(L))$.
+
+\emph{Light vertices.} Let $W$ be the total weight of the other vertices. A neighbourhood induces a $K_{r-1}$-free graph and inherits the assumptions, so its weight is at most $B=C_{r-1}M_{r-1}(L)$ by induction. Sample each light vertex $x$ independently with probability $w(x)/\sqrt L$. The expected number of sampled neighbours of a vertex is at most $B/\sqrt L$. Discard the sampled vertices with more than $D=2B/\sqrt L$ sampled neighbours. By Markov's inequality the expected number of vertices that remain is at least $W/(2\sqrt L)$. Fix an outcome with at least this many. Since $\log D=\Theta(\log L)$, Lemma~\ref{l:degree} gives
+\[
+ L\ \ge\ \log i(F)\ \ge\ c\,\frac W{\sqrt L}\cdot\frac{(\log L)^2}{B/\sqrt L}\ =\ c\,W\,\frac{(\log L)^2}B .
+\]
+Hence $W=O(LM_{r-1}(L)/(\log L)^2)=O(M_r(L))$.
+\end{proof}
+
+\begin{corollary}\label{c:all}
+Let $F$ be a $K_r$-free graph of order $m$, $r\ge3$. Then $\log i(F)=\Omega_r(b_r(m))$ as $m\to\infty$. If $\rho$ is the fractional chromatic number of $F$, then
+\[
+ \log i(F)=\Omega_r\bigl(\rho^{1/(r-2)}(\log\rho)^2\bigr)\qquad\text{as }\rho\to\infty .
+\]
+\end{corollary}
+\begin{proof}
+Take $k=i(F)$. The constant weights $\log2$ satisfy the assumption, because all subsets of an independent set are independent. So $m=O(M_r(L))$ and $b_r(m)=O(L)$. By linear programming duality $\rho$ is the largest total of nonnegative weights with sum at most $1$ on every independent set. Multiply optimal weights by $L$. Then $\rho L=O(M_r(L))$, that is $\rho=O\bigl((L/(\log L)^2)^{r-2}\bigr)$.
+\end{proof}
+The second bound is sharp for the graphs $J$ in Section~\ref{s:constructions} whenever the Ramsey bound of Theorem~\ref{t:clique} holds, in particular for $r=3$ and $r=4$. Such a graph of order $u$ has $\rho\ge u/\alpha(J)$ and $i(J)\le(u+1)^{\alpha(J)}$, and both sides have order $u^{1/(r-1)}(\log u)^{(2r-3)/(r-1)}$.
+
+\subsection{Revealing a random basis set}
+We prove the lower bound in Theorem~\ref{t:clique}. Let $G,A,\Dcal,\Ical$ be as in Lemma~\ref{l:basis} and $L=\log(4k)$. Since $n<2^k$, also $k\to\infty$. By (\ref{e:basis}) and Proposition~\ref{p:weights} with the weights $\log2$, every $S\in\Dcal$ has $|S|=O(M_r(L))$. This alone does not bound the number of sets in~$\Dcal$.
+
+Draw $S$ uniformly from $\Dcal$ and reveal in a fixed order for each $x\in U$ whether $x\in S$. Let $p_x$ be the conditional probability that $x\in S$, given the answers before. If $x\in S$, give $x$ the weight $w(x)=\log(1/p_x)$. If $x\notin S$, charge $\log(1/(1-p_x))$ for the exclusion. By the chain rule all weights and charges add up to $\log|\Dcal|$, for every~$S$. The expected sum of the charges is at most $\E|S|$, by conditioning at each step and $(1-p)\log(1/(1-p))\le p$.
+
+Fix $I\in\Ical$ and multiply the factors $\ind[x\in S]/p_x$ over $x\in I$, where a factor is $0$ if $p_x=0$. Each factor has conditional expectation at most $1$ given the past. So
+\begin{equation}\label{e:reveal}
+ \E\Bigl[\ind[I\subseteq S]\exp\Bigl(\sum_{x\in I}w(x)\Bigr)\Bigr]\le1,\qquad
+ \Pr\Bigl(I\subseteq S,\ \sum_{x\in I}w(x)>L\Bigr)\le e^{-L}=\frac1{4k}.
+\end{equation}
+The independent subsets of $S$ lie in $\Ical$, and $|\Ical|\le k$. So with probability at least $3/4$ all of them have weight at most~$L$. With probability at least $1/2$ the charges are at most $2\E|S|=O(M_r(L))$. Take $S$ for which both hold. Proposition~\ref{p:weights} for $G[S]$ bounds the sum of the weights, and
+\[
+ \log|A|=\log|\Dcal|=O(M_r(L)).
+\]
+Finally $n<R(r+1,|A|+1)\le\binom{|A|+r}r$, so $\log n=O(M_r(L))$ and $b_r(\log n)=O(L)$.\qed
+
+\subsection{Constructions}\label{s:constructions}
+We prove the sharpness in Theorem~\ref{t:clique}. Suppose that $R(r,t)=\Omega(t^{r-1}/(\log t)^{r-2})$. This holds for $r=3$ by \cite{Kim} and for $r=4$ by \cite{Sh,Ch}. Then for each large $u$ there is a $K_r$-free graph $J$ of order $u$ with
+\[
+ \alpha(J)\le a=O\Bigl(u^{1/(r-1)}(\log u)^{(r-2)/(r-1)}\Bigr).
+\]
+Given $m$, put $s=\ceil{\log m}$ and $u=\ceil{m/s}$. Replace each vertex of $J$ by an independent class of size at most $s$, so that there are $m$ vertices in total, and put all edges between classes that are adjacent in~$J$. The result $H$ is $K_r$-free. An independent set of $H$ meets at most $a$ classes. There are at most $(u+1)^a$ choices of these classes, and then at most $2^{sa}$ choices inside them. So
+\[
+ \log i(H)\le a\log(u+1)+sa\log2=O(b_r(m)).
+\]
+If $H$ has to contain $K_{r-1}$, use $m-r+1$ vertices and add a disjoint $K_{r-1}$. This multiplies $i$ by~$r$. Now let $m=\ceil{\log_2n}$ and apply Lemma~\ref{l:subsets} to $H$ and a family $\Fcal$ of $n-m$ nonempty subsets of $V(H)$ that contains all singletons and $V(H)$. This is possible for large $n$, because $m+1\le n-m\le2^m-1$. The graph $H\langle\Fcal\rangle$ is connected and twin-free, has order $n$ and clique number $r$, and exactly $i(H)$ maximal independent sets.\qed
+
+For $r=3$ one can take for $H$ the graph of Cooper, Dutta and Mubayi \cite[Theorem~2]{CDM} instead.
+
+\subsection{Comparison with all independent sets}
+We prove Theorem~\ref{t:compare}. Lemma~\ref{l:subsets} gives $a_r(n)\le j_r(\ceil{\log_2n})$ for large $n$, as above. For the other direction let $G$ attain $k=\mis(G)=a_r(n)$, take $A,\Dcal,\Ical$ from Lemma~\ref{l:basis}, and put $\ell=\log_2|\Dcal|$. We show that there is a $K_r$-free graph of order at least $\ell/4$ with at most $4k$ independent sets. If some $S\in\Dcal$ has at least $\ell/4$ elements, this follows from (\ref{e:basis}).
+
+Otherwise reveal a random $S\in\Dcal$ as before, and measure charges in bits. The expected sum of the charges for exclusions is at most $(\log_2e)\E|S|<(\log_2e)\ell/4$. Replace each $x\in S$ in $G[S]$ by an independent class of size
+\[
+ b_x=\floor{\log_2(1+1/p_x)},
+\]
+and join classes completely along the edges of $G[S]$. The resulting graph $J$ is $K_r$-free. Every independent set of $J$ meets a set of classes that is independent in $G[S]$, so
+\[
+ i(J)=\sum_{I\in\Ical,\,I\subseteq S}\ \prod_{x\in I}(2^{b_x}-1)\ \le\sum_{I\in\Ical,\,I\subseteq S}\ \prod_{x\in I}\frac1{p_x}.
+\]
+By (\ref{e:reveal}) each $I\in\Ical$ contributes at most $1$ to the expectation, so $\E\,i(J)\le k$. The probability that the charges exceed $\ell/2$ or that $i(J)>4k$ is at most $(\log_2e)/2+1/4<1$. Take $S$ for which neither happens. The weights $\log_2(1/p_x)$, $x\in S$, then add up to at least $\ell/2$. Since $b_x\ge\frac12\log_2(1/p_x)$, the graph $J$ has at least $\ell/4$ vertices.
+
+Finally $n<\binom{|A|+r}r$ and $|\Dcal|=|A|$, so a bounded number of disjoint copies of the graph just found has at least $\ceil{\log_2n}$ vertices. Numbers of independent sets multiply over components, and they do not increase when vertices are deleted. Hence $j_r(\ceil{\log_2n})\le(4k)^{O(1)}$.\qed
+
+\section{Colours, boxes, chains and products}
+\subsection{Colours}
+Let $G$ be twin-free with colour classes $V_1,\dots,V_r$. By Lemma~\ref{l:support}(b) the neighbourhood of a vertex of $V_1$ is determined by one index in $[k]$ for each of the other $r-1$ classes. So $|V_1|\le k^{r-1}$, and $n\le rk^{r-1}$.
+
+For $r=2$ the examples after Theorem~\ref{t:triangle} have $k=\ceil{n/2}+1$. Let $r\ge3$, $d=r-1$ and $s=\ceil{n^{1/d}}$. Take $d$ independent classes $B_1,\dots,B_d$, each with the labels $1,\dots,s-1$, and put all edges between different classes. Give the remaining $n-d(s-1)$ vertices distinct labels $x\in[s]^d$, among them the $s$ diagonal points. This is possible for large~$n$. These vertices form one more independent class $A$, and $x\in A$ is adjacent to $t\in B_j$ if and only if $x_j\le t$.
+
+The neighbourhood of $x$ determines every $x_j$. The diagonal points distinguish the labels in each $B_j$, and vertices of different $B_j$ are adjacent. Every vertex outside $A$ has a neighbour in~$A$. So there are no twins. A maximal independent set other than $A$ meets exactly one $B_j$. It contains with $t\in B_j$ also all smaller labels, whose neighbourhoods in $A$ are smaller, so it meets $B_j$ in $\{1,\dots,t\}$ for some~$t$, and then its part in $A$ is determined. Hence $k\le1+d(s-1)$. This proves Theorem~\ref{t:classes}(a).
+
+The bound uses a colouring. It does not follow from a bound on the clique number, where the answer is different by Theorem~\ref{t:clique}.
+
+\subsection{Boxes}
+Use nonempty closed boxes. Two of them are adjacent if they are disjoint. By Helly's theorem for intervals, in each coordinate, the members of a maximal pairwise intersecting family have a common point. Choose one for each of the $k$ families. By maximality a box contains the point chosen for a family if and only if it belongs to that family. The set of chosen points in a box is the set of chosen points in its bounding box, which is given by one index for the minimum and one for the maximum in each coordinate. So there are at most $k^{2b}$ supports, and $n\le k^{2b}$.
+
+Conversely mark the origin and the points at distance $1,\dots,s$ on each of the $2b$ coordinate half-axes. Take each of these $1+2bs$ points as a box. Add boxes that contain the origin and reach a distance from $\{0,\dots,s\}$ along each half-axis, not all equal to~$0$. Two added boxes contain different sets of marked points, so they are not twins. The boxes that are points are pairwise adjacent. An added box is not adjacent to the origin and contains another marked point, so it is not a twin of a point. All boxes that are not points have the origin in common. So every maximal intersecting family contains exactly one marked point as a box, and $k=1+2bs$. For $s=\ceil{n^{1/(2b)}}$ and large $n$ there are enough added boxes to choose exactly $n-(1+2bs)$. Enlarging every box by $1/4$ in all directions gives boxes of positive volume with the same graph. This proves Theorem~\ref{t:classes}(b).
+
+\subsection{Chains in posets}\label{s:posets}
+In the incomparability graph of a poset two elements are adjacent if they are incomparable. The maximal independent sets are the maximal chains, and twins are elements with the same incomparable elements.
+
+\begin{proof}[Proof of Theorem~\ref{t:classes}(c)]
+At most one element is comparable with everything. Delete it if it exists. This keeps the maximal chains and all other supports, up to the obvious bijection. The remaining poset has at least two minimal and two maximal elements, since a unique one would be comparable with everything. Adjoin a least element $s$ and a greatest element $z$. The maximal chains are the $k$ upward paths from $s$ to $z$ in the Hasse diagram.
+
+Call a vertex a \emph{split} if its outdegree is at least two, and a \emph{merge} if its indegree is at least two. Let $D$ be the sum of the outdegrees minus one over all splits, and $E$ the sum of the indegrees minus one over all merges. Let $p(v)\ge1$ be the number of paths from $s$ to~$v$. Summation over the arcs gives
+\[
+ \sum_{v\ne z}p(v)(\deg^+(v)-1)=p(z)-p(s)=k-1 ,
+\]
+so $D\le k-1$. Reversing all arcs gives $E\le k-1$.
+
+Let $S,T,X,O$ be the numbers of vertices that are only splits (including $s$), only merges (including $z$), both, and neither. Let $v\ne s$ have indegree one. Then its predecessor is a split. Otherwise the arc between them is the only one that leaves the predecessor and the only one that enters $v$, so both lie on the same paths. This contradicts the distinct supports, and neither of them is $s$ or $z$, because $s$ is a split and $z$ a merge. The splits have $S+X+D$ outgoing arcs. So
+\[
+ S-1+O\le S+X+D,\qquad S+X\le D,\qquad T+X\le E ,
+\]
+and hence $S+T+X+O\le2D+E+1\le3k-2$. Without $s$ and $z$, and with the deleted element, there are at most $3k-3$ elements.
+
+For equality take two rooted full binary trees with the same $k$ leaves. Direct the first away from its root and the second towards its root, and identify equal leaves. The leaves below the inner vertices of the first tree, apart from the root, should be the initial intervals of $[k]$ of the sizes $2,\dots,k-1$, and in the second tree the final intervals of these sizes. Every arc is a cover relation in the resulting order, since its tail has outdegree one or its head has indegree one. There is one path for each leaf. Delete the root of the second tree. The supports are the singletons, the intervals above and $[k]$. They are distinct, and there are $k+2(k-2)+1=3k-3$ of them.
+\end{proof}
+
+\paragraph{All cases of equality.} Equality in the proof requires two such trees. Then every split has outdegree two and $p(v)=1$ at every split, so no merge comes before a split or coincides with one. Every arc that leaves a split ends in a vertex of indegree one. Two consecutive vertices that are neither splits nor merges are impossible. So every path has exactly one vertex between the two trees. The two trees are arbitrary binary trees that have no proper leaf set with at least two elements in common. This is the condition for distinct supports after one root is deleted.
+
+\subsection{Cartesian products}
+We prove Theorem~\ref{t:classes}(d). If the first factor has an independent set of size at least $m/3$, take its product with an edge of the second factor. Otherwise a maximal matching in the first factor has at least $m/3$ edges, because the vertices outside it are independent. Put its edges in different layers, indexed by vertices of the second factor. In both cases we get an induced matching with at least $m/3$ edges, since adjacent vertices of the product differ in exactly one coordinate. The choices of one end of each edge extend to at least $2^{m/3}$ different maximal independent sets.
+
+For the upper bound take the product of two stars of order $m\ge3$. The central row and column form a vertex cover of size $2m-1$. A maximal independent set is determined by its trace on a vertex cover, so $k\le2^{2m-1}$. Two vertices that differ in one coordinate are distinguished by a step in the other. Two vertices that differ in both have at most two common neighbours. So twins would have degree at most two, and would be pairs of leaves. Such a pair is determined by its two neighbours.\qed
+
+\section{Vertex covers}
+We prove Theorem~\ref{t:cover}. The main point of the upper bound is that the different neighbourhoods seen on two independent sets have to be paid for. We reserve one coordinate in $[k]$ for each maximal independent set of a small subgraph. These coordinates determine the types of the vertices, and fewer coordinates remain to distinguish vertices of the same type.
+
+\begin{lemma}\label{l:local}
+Fix two maximal independent sets $M_i,M_j$ of a twin-free graph with $\mis(G)=k$. A matching whose edges are directed from $M_i$ to $M_j$ has at most $\frac92\cdot2^{k/2}$ edges.
+\end{lemma}
+\begin{proof}
+Let $X,Y$ be the sets of tails and heads. They are disjoint and independent. Let $H=G[X\cup Y]$ and $t=\mis(H)$. Each maximal independent set of $H$ extends to one of $G$ whose trace on $X\cup Y$ is the original set. This marks $t$ distinct coordinates in~$[k]$.
+
+Group the edges $xy$ of the matching by the pair $(N_H(x),N_H(y))$. By Lemma~\ref{l:support}(b) in $H$ there are at most $t$ possibilities for each entry, so there are at most $t^2$ groups. In a group every tail is adjacent to every head. So the union of the supports of the tails is disjoint from the union of the supports of the heads. The tails of a group are twins in $H$ or equal, so their supports agree on the marked coordinates, and the same is true for the heads. Let $a$ and $b$ be the numbers of unmarked coordinates that occur in supports of tails and of heads. Then $a+b\le k-t$. Since supports are distinct, the group has at most $\min(2^a,2^b)\le2^{(k-t)/2}$ edges. The sum over all groups is at most $t^22^{-t/2}2^{k/2}$, and $t^22^{-t/2}\le\frac92$ with the maximum at $t=6$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound]
+The ends of the edges of a maximal matching form a vertex cover. Direct these edges arbitrarily. The number of edges with an end of support size below $k/16$ is at most the number of such vertices,
+\[
+ \sum_{h\le k/16}\binom kh\le16^{k/16}\Bigl(1+\frac1{16}\Bigr)^k<2^{k/2}.
+\]
+Every other edge $xy$ belongs to the matchings of Lemma~\ref{l:local} for $|S(x)||S(y)|\ge k^2/256$ pairs $(i,j)$. There are $k^2$ pairs, so the number of these edges is at most $256\cdot\frac92\cdot2^{k/2}$. Hence $\tau(G)\le2(1+1152)2^{k/2}$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound]
+Take the graphs $F_m$ of (\ref{e:F}), and join $F_{\floor{k/2}}$ and $F_{\ceil{k/2}}$ by all edges between them. The join is twin-free, and the numbers of maximal independent sets add up to~$k$. A vertex cover contains one of the two parts entirely, so $\tau(G)\ge2^{\floor{k/2}-1}$. In particular $\tau(G)=O(k^2)$ fails.
+
+For the second suggestion join three copies of $F_m$ with $m\ge5$. Then $k=3m$, $n=3(2^{m-1}+m-1)$ and $\tau(G)=n-2^{m-1}$. So
+\[
+ \tau(G)-k=2^m-3>\floor{n/2}-3 ,
+\]
+because $2^{m-1}>3(m-1)$. All these examples are connected.
+\end{proof}
+
+\section{Examples and open questions}
+The following small cases of the constructions are checked by a program. In the second row $\tau-k=29$, while $\floor{n/2}-3=27$. The first row shows that the join of two parts does not violate the second suggestion at this size.
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrr@{}}\toprule
+{\sffamily\bfseries Graph}&$n$&$k$&$\tau$\\\midrule
+Join of two copies of $F_5$&40&10&24\\
+Join of three copies of $F_5$&60&15&44\\
+Three colours, $s=3$, all nine labels in $A$&13&5&4\\
+Two trees, $k=5$&12&5&6\\
+Boxes in the plane, $s=1$, all choices&20&5&4\\
+Product of two stars of order four&16&50&6\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{question}
+Theorem~\ref{t:cover} leaves a constant factor. Is the join of two parts asymptotically best possible, at least for even~$k$?
+\end{question}
+\begin{question}
+What is the leading constant in Theorem~\ref{t:classes}(a) for fixed $r\ge3$?
+\end{question}
+\begin{question}
+By Theorem~\ref{t:compare} the case without $K_6$ is a question on all independent sets in $K_5$-free graphs. Can the order of $\log j_5(m)$ be determined without a sharp lower bound for $R(5,t)$?
+\end{question}
+
+\section{Verification and provenance}
+\paragraph{Lean.} The following statements are proved in Lean~4.37.1. The proofs use no axioms except \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The files are public in \href{https://github.com/Sinity/independent-sets}{Sinity/independent-sets}: \lean{Twin.lean} in \lean{twin-free/lean}, which uses Mathlib, and \lean{Trace.lean} and \lean{Clique.lean} in \lean{twin-free-cliques}. The last two use only the standard library and contain their own definitions of graphs and independent sets. The lemma \lean{CW15.Graph.maximal_iff} shows that these count the inclusion-maximal independent sets.
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{86mm}@{}}\toprule
+{\sffamily\bfseries Name}&{\sffamily\bfseries Statement}\\\midrule
+\lean{Trace: CW15.Graph.theorem2}&Theorem \ref{t:triangle}, complete\\
+\lean{Trace: CW15.Graph.allowingIsolates}&the bound $\floor{n/2}+1$ with an isolated vertex\\
+\lean{Trace: CW15.Graph.lemma1}&Lemma \ref{l:rank}\\
+\lean{Twin: lower, sharp}&Theorem \ref{t:cover}: both bounds for $k\ge4$, the upper one with $2306\cdot2^{\floor{k/2}}$\\
+\lean{Twin: beyondQuadratic, sixty}&$\tau=O(k^2)$ fails, and the join of three copies of $F_5$ in the table\\
+\lean{Clique: upperScale}&Theorem \ref{t:clique}, $r=3$: the passage from a triangle-free graph with few independent sets to the example, with explicit constants\\
+\lean{Clique: lowerScale}&Theorem \ref{t:clique}, $r=3$: the lower bound with explicit constants, if Lemma \ref{l:degree} for $r=3$ is given in the form \lean{DegreeInput}\\\bottomrule
+\end{tabular}\end{center}
+So Theorem~\ref{t:clique} for $r=3$ is conditional in Lean. The estimate \lean{DegreeInput} from \cite{DJPR} and the triangle-free graph from \cite{CDM} are hypotheses, and the passage from the integer inequalities to the order of the minimum is done by hand. In \lean{lowerScale} the argument is a deterministic variant of Section~4.3, and in \lean{lemma1} parities take the place of the rank over~$\mathbb Q$. \emph{Not in Lean} are Theorem~\ref{t:clique} for $r\ge4$, Theorem~\ref{t:compare}, Corollary~\ref{c:all} and Theorem~\ref{t:classes}. They have written proofs. Theorem~\ref{t:clique} for $r\ge4$ depends on recent preprints \cite{DDMNS,Sh,Ch}.
+
+\paragraph{Programs.} \lean{examples.py} enumerates the maximal independent sets of the six graphs in Section~7. \lean{traces.py} checks Lemma~\ref{l:rank}, the insertion step, both counts and the case of equality on all triangle-free graphs with at most six vertices, and Lemma~\ref{l:basis} and (\ref{e:reveal}) on all $K_4$-free graphs with at most five vertices. No proof depends on them.
+
+\provenance{Sinity directed the work. AI systems, among them OpenAI Codex, developed and checked the arguments, programs, formal proofs and text, including separate AI reviews of the two earlier papers. There has been no independent human review. A literature search on 28 December 2026 was not exhaustive, and there is no claim of priority. Text licensed CC BY 4.0, code Apache 2.0.}
+
+\begin{thebibliography}{10}
+\bibitem{CW} S.~Cambie and S.~Wagner, \href{https://www.combinatorics.org/ojs/index.php/eljc/article/view/v31i4p71}{\emph{The minimum number of maximal independent sets in twin-free graphs}}, Electron. J. Combin. \textbf{31}(4) (2024), P4.71. Numbering as in \href{https://arxiv.org/abs/2211.04357v2}{arXiv:2211.04357v2}.
+\bibitem{Ch} K.~Chen, \href{https://arxiv.org/abs/2612.25670}{\emph{On the Ramsey number $r(4,t)$}}, arXiv:2612.25670 (2026).
+\bibitem{CDM} J.~Cooper, K.~Dutta and D.~Mubayi, \href{https://arxiv.org/abs/1310.6672v2}{\emph{Counting independent sets in hypergraphs}}, Combin. Probab. Comput. \textbf{23} (2014), 539--550.
+\bibitem{DDMNS} E.~Davies, A.~Dhawan, A.~Methuku, H.~Nguyen and J.~Seo, \href{https://arxiv.org/abs/2611.04297}{\emph{Fractional colorings of $K_r$-free graphs with local demands}}, arXiv:2611.04297 (2026).
+\bibitem{DJPR} E.~Davies, M.~Jenssen, W.~Perkins and B.~Roberts, \href{https://arxiv.org/abs/1606.01043v2}{\emph{On the average size of independent sets in triangle-free graphs}}, Proc. Amer. Math. Soc. \textbf{146} (2018), 111--124.
+\bibitem{Kim} J.~H. Kim, \href{https://doi.org/10.1002/rsa.3240070302}{\emph{The Ramsey number $R(3,t)$ has order of magnitude $t^2/\log t$}}, Random Structures Algorithms \textbf{7} (1995), 173--207.
+\bibitem{Sh} C.~Shangguan, \href{https://arxiv.org/abs/2612.25127}{\emph{A tight lower bound for the Ramsey number $r(4,t)$}}, arXiv:2612.25127 (2026).
+\bibitem{TF} Sinity, \href{https://sinity.github.io/math/papers/twin-free.pdf}{\emph{Maximal independent sets and vertex covers in twin-free graphs}}, 28 December 2026. Replaced by this text.
+\bibitem{TFC} Sinity, \href{https://sinity.github.io/math/papers/twin-free-cliques.pdf}{\emph{Maximal independent sets in twin-free graphs with small cliques}}, 28 December 2026. Replaced by this text.
+\end{thebibliography}
+\end{document}

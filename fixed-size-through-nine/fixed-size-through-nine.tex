@@ -1,0 +1,986 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Extending independent sets of a fixed size through maximum degree nine},pdfsubject={Free volume of graphs compared with disjoint cliques of the same degrees},pdfkeywords={independent sets, hard-core model, free volume, degree sequence, Lean}}
+\shorttitle{Extending independent sets through degree nine}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:3]{Balance}\slashsep\hyperref[sec:4]{Degree nine}\slashsep\hyperref[sec:8]{Verification}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\makeatletter
+\newcommand{\wlem}[1]{\stmt{LEMMA #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof}}}
+\newcommand{\pthm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily #2}}}
+\makeatother
+\begin{document}
+\papertitle[22]{Extending independent sets of a fixed size\\through maximum degree nine}{AI systems developed the arguments, programs, formal proofs and text under Sinity's direction.}
+{\small\lead{Abstract.} Compare a finite graph with the disjoint union of cliques that has the same degrees. Davies, Sandhu and Tan suggested that a uniformly random independent set of size $k$ has on average at least as many one-vertex extensions in the graph as in the cliques, for every~$k$. We prove this for maximum degree at most nine if the graph has at least $51{,}780$ vertices, or at least $1{,}950$ vertices in components that are not cliques. Without clique components it holds at every $k\ge99$, and it always holds for $k\le3$. There is no condition on the order or on $k$ if the degrees outside the clique components are between four and nine, or if only two degrees occur there and they are at most nine or have closed neighbourhoods that differ in size by a factor of at most two. The proofs exchange sets of vertices of unbounded size along circuits of a hypergraph, and end in finite lists of rational inequalities that are checked exactly. Lean proofs cover maximum degree nine with the slightly larger numbers $54{,}189$, $2{,}136$ and~$100$, and two degrees whose closed neighbourhoods differ in size by a factor of at most two. This text replaces two earlier papers, on maximum degree eight and nine.\par}
+
+\parttitle{1}{Results}
+For a finite simple graph $G$ let $a_k$ be the number of independent sets with $k$ vertices. Write $N(v)$ for the set of neighbours of $v$, $N[v]=N(v)\cup\{v\}$, and $s_v=|N[v]|$ for the \emph{closed degree}. We call $G$ \emph{divisible} if for each $i$ the number of vertices with $s_v=i$ is $im_i$ for an integer $m_i$. Then $\bigcup_im_iK_i$ has the same degrees as $G$. Its independent sets are counted by
+\[
+ B(t)=\sum_kb_kt^k=\prod_i(1+it)^{m_i},\qquad\text{and its degree is}\quad m=\sum_im_i=\sum_v\frac1{s_v}.
+\]
+The $m$ cliques are called \emph{slots}. Coefficients outside the range of a polynomial are zero. We study the inequality
+\begin{equation}\tag{1}
+ a_{k+1}b_k\ \ge\ a_kb_{k+1}.
+\end{equation}
+A vertex is \emph{available} for an independent set $I$ if it is not in $I$ and has no neighbour in~$I$. Counting pairs of an independent $k$-set and an available vertex gives $(k+1)a_{k+1}$. So for $a_kb_k>0$, (1) compares the mean numbers of available vertices of a uniformly random independent $k$-set in the two graphs. This mean is often called the \emph{free volume}. A component that is a complete graph is called a \emph{clique component}, and all other components together are the \emph{core} of~$G$.
+
+\thmbox{THEOREM 1.1 (DEGREE NINE)}{Let $G$ be divisible of maximum degree at most nine. Then (1) holds
+\par(a) for every $k\ge99$, if $G$ has no clique components,
+\par(b) for every $k$, if the core has at least $1{,}950$ vertices,
+\par(c) for every $k$, if $G$ has at least $51{,}780$ vertices, and
+\par(d) for $k\le3$ without further conditions.\par\hfill{\footnotesize\textcolor{clay}{\sffamily written proof with programs, not formalized}}}
+
+\wthm{1.2 (degrees four to nine)} Let $G$ be divisible, and let all degrees in the core be between four and nine. Then (1) holds for every $k$.\upr
+
+\pthm{1.3 (two degrees)}{Lean for $s'\le2s$: \lean{two_degrees}; otherwise written proof} Let $G$ be divisible, and let every vertex in the core have closed degree $s$ or $s'$, where $s<s'$. If $s'\le2s$ or $s'\le10$, then (1) holds for every $k$.\upr
+
+\pthm{1.4 (low ranks)}{written proof; Lean in a smaller range, see (35)}
+Let $G$ be divisible with $n$ vertices and closed degrees at most $D$. Then (1) holds for $k\le1$ with equality, and for all $k\ge2$ with $(2k-1)D\le n$.\upr
+
+\pthm{1.5 (degree nine in Lean)}{Lean: \lean{fixed_size_nine} and two variants, see Section 8} Let $G$ be divisible of maximum degree at most nine. Then (1) holds for every $k\ge100$ if $G$ has no clique components, for every $k$ if the core has at least $2{,}136$ vertices, and for every $k$ if $G$ has at least $54{,}189$ vertices.\upr
+
+Theorem~1.5 follows from Theorem~1.1. We state it because it has a machine-checked proof, and the slightly better numbers in Theorem~1.1 do not.
+
+For example, Theorem~1.3 covers all divisible graphs in which every degree is $3$ or $6$, and $N$ disjoint copies of the path with three vertices whenever $3\mid N$ (\lean{threePaths_fixed_size}). In both cases additional clique components of any orders are allowed.
+
+There is no restriction on how vertices of different degrees are connected, and none on the clique components in Theorems 1.2 and~1.3. The degrees in Theorem~1.3 can be arbitrarily large if $s'\le2s$. If (1) fails for a divisible graph $G$ of maximum degree at most nine, then it also fails for its core, at some $k$ with $4\le k\le98$. Moreover $G$ has fewer than $51{,}780$ vertices, and the core has fewer than $1{,}950$ vertices, at least three different degrees, and a vertex of degree one, two or three. We know of no divisible graph that violates (1).
+
+\lead{What is proved in Lean.} Theorem~1.5, Theorem~1.3 for $s'\le2s$ and a part of Theorem~1.4 have machine-checked proofs, listed in Section~8. Everything else has a written proof. Those of Theorems 1.1, 1.2 and 1.3 for $s'>2s$ use finite lists of rational inequalities, which are verified by programs in exact arithmetic.
+
+\lead{Earlier work.} Davies, Sandhu and Tan \cite[p.~6 and Definition~1.7(6)]{DST} call (1) plausible and verify it for three disjoint paths with three vertices. For regular graphs it follows from an argument of Cutler and Radcliffe \cite[Lemma~2.2]{CR}: a $k$-set has at least $n-ks$ available vertices, with equality in a union of cliques. This is not enough when degrees vary, since the random set may prefer vertices of small or large degree. The validity of (1) for all $k$ implies further comparisons \cite[Figure~1.1]{DST}. One of them is known for all graphs, the bound $tA'(t)/A(t)\ge tB'(t)/B(t)$ for $A(t)=\sum_ka_kt^k$ and $t>0$, which Davies and Kang conjectured \cite{DK} and OpenAI Codex and Davis proved \cite{CD}. The analogous bound for the variance is also known for all graphs \cite{V}. In general neither it nor (1) implies the other \cite[Theorem~1.9(2)]{DST}. Mean bounds at restricted activities are studied in \cite{DSS}. The first editions of the present results, for maximum degree eight and nine, needed $5\cdot10^9$ and $7.5\cdot10^8$ vertices in the core, or a threshold that was not explicit \cite{FS,FN}. The second edition of \cite{FN} added the Lean proof of Theorem~1.5. The better numbers of Theorem~1.1, Theorem~1.2, the full range of Theorem~1.4 and the pairs with $s'>2s$ are new here.
+
+\lead{Why the exchanges are large.} Subdivide every edge of a $6$-regular graph of large girth once, and let $I$ be the set of original vertices. No vertex is available for $I$, so $I$ has to be compared with other sets. To replace vertices of $I$ by equally many subdivision vertices one needs edges that span at most as many vertices as their number. They contain a cycle, which can be arbitrarily long. The main difficulty is to bound the number of ways in which such replacements can lead to the same set.
+
+\parttitle{2}{Cliques, low ranks and rank three}
+\wlem{2.1}
+Let $A,B$ be polynomials with nonnegative coefficients such that $b_0,\dots,b_m>0$ are all the nonzero coefficients of $B$. If (1) holds for $A,B$ at all ranks up to $k$, then it holds at all these ranks for $(1+st)A,(1+st)B$ with $s\ge0$.\upr
+
+\pf The new difference at $k$ is the old one at $k$, plus $s^2$ times the old one at $k-1$, plus $s(a_{k+1}b_{k-1}-a_{k-1}b_{k+1})$. The last term is nonnegative. This is clear if $b_{k+1}=0$ or $k=0$, and otherwise $a_{k+1}/b_{k+1}\ge a_k/b_k\ge a_{k-1}/b_{k-1}$.\pmark
+
+If a clique component is removed from a divisible graph, then the rest is divisible and both polynomials are divided by the same factor $1+st$. So we can remove clique components, prove (1) for the core, and restore them. For $k\ge m$ the right side of (1) is zero. For $k<m$ the graph has independent $k$-sets: in a random order of the vertices, those that come first in their closed neighbourhoods form an independent set of expected size~$m$.
+
+\lead{The recursion.} Let $r_u=|I\cap N[u]|$ be the number of \emph{hits} at $u$. If $r_u\ge2$, then $u\notin I$. Let $a_{v,l}$ be the number of independent $l$-sets disjoint from $N[v]$, let $b_{v,l}$ be the coefficient of $t^l$ in $B(t)/(1+s_vt)$, and
+\begin{equation}\tag{2}
+ H_l=\sum_{|I|=l}\ \sum_{u:\,r_u\ge2}\Bigl(\sum_{j\in I\cap N(u)}e_j-e_u\Bigr),
+\end{equation}
+where $e_v$ are unit vectors indexed by the vertices and $I$ is independent. Then
+\begin{equation}\tag{3}
+ a_{v,l}+s_va_{v,l-1}-a_l=(H_l)_v ,\qquad b_{v,l}+s_vb_{v,l-1}-b_l=0 .
+\end{equation}
+For the first formula, $s_va_{v,l-1}$ counts pairs of an independent $(l-1)$-set $K$ disjoint from $N[v]$ and a vertex $j\in N[v]$. If $j$ is available for $K$, then $K\cup\{j\}$ is an independent $l$-set with exactly one element in $N[v]$, and every such set arises once. Together with $a_{v,l}$ these pairs count the $l$-sets with $r_v\le1$, which leaves $-|\{I:r_v\ge2\}|$. If $j$ is not available, then $j\ne v$, and $I=K\cup\{v\}$ is an independent set with $v\in I\cap N(j)$ and $r_j\ge2$. Every such pair $(I,j)$ arises once.
+
+\subsection*{Proof of Theorem 1.4}
+For $k\le1$ both sides agree, because the graphs have equally many vertices and edges. Let $k\ge2$. Give every vertex mass $w=1/D$. We replace $t$ by $wt$ in all counting polynomials, keep the letters $a_l,b_l$ for the new coefficients, and put $x_v=s_v/D\in(0,1]$ and $W=n/D\ge2k-1$. Write $\E$ for the average over all vertices. Put
+\[
+ q_l(x)=\frac1{b_l}[t^l]\frac{B(t)}{1+xt},\qquad p_l=\frac{q_{l-1}}{\E q_{l-1}},
+\]
+where a function of $x$ is evaluated at $x_v$ in averages. By (3) and $lb_l=w\sum_vb_{v,l-1}$ we have
+\begin{equation}\tag{4}
+ lb_l=Wb_{l-1}\E q_{l-1},\qquad q_l(x)=1-\tfrac lWx\,p_l(x).
+\end{equation}
+By induction on $l\le k$, the function $q_l$ is positive and nonincreasing on $[0,1]$, and $xq_l$ is nondecreasing for $l\le k-1$. Indeed, if this is true for $l-1$, then $xq_{l-1}(x)\le q_{l-1}(1)\le\E q_{l-1}$, so $xp_l\le1$ and $q_l\ge1-l/W>0$. Moreover $(xq_l)'=1-\frac lW(2xp_l+x^2p_l')\ge1-\frac{2l}W\ge0$ for $l\le k-1$. In particular $b_0,\dots,b_{k+1}>0$.
+
+\lead{The adjoint.} Let $d_{v,l}=a_{v,l}-a_lq_l(x_v)$ and $F_l=w\sum_vd_{v,l}=(l+1)(a_{l+1}-a_lb_{l+1}/b_l)$. We have to show $F_k\ge0$. By (3) and (4),
+\[
+ d_{v,l}=-x_vd_{v,l-1}+\tfrac1Wx_vp_l(x_v)F_{l-1}+(H_l)_v ,
+\]
+where $H_l$ is multiplied by $w^l$. Also $d_{v,0}=0$ and $H_1=0$. Put $f_0=1$ and, for $1\le j\le k-2$,
+\[
+ m_j=\E[p_{k-j+1}xf_{j-1}],\qquad f_j=m_j-xf_{j-1},\qquad m_0=1 .
+\]
+Unrolling the recursion gives $F_k=w\sum_{j=0}^{k-2}\sum_vf_j(x_v)(H_{k-j})_v$, that is
+\begin{equation}\tag{5}
+ F_k=[t^k]\,M(t)R(t),\qquad M(t)=\sum_{j=0}^{k-2}m_jt^j,\qquad R(t)=w\sum_l\sum_v\frac{(H_l)_vt^l}{1+x_vt}.
+\end{equation}
+
+\wlem{2.2}
+Put $\delta_j=(-1)^{j+1}m_j$. Then $\delta_j\ge0$ for $1\le j\le k-2$, $\delta_1>0$, $\sum_j\delta_j\le1$, and $\delta_{j+1}\le\frac k{k-j}\delta_j$ for $1\le j\le k-3$.\upr
+
+\pf Let $h_j=(-1)^jf_j$. Then $h_0=1$, $h_j=xh_{j-1}-\delta_j$, and $\E[p_{k-j+1}h_j]=0$ for $j\ge1$. The function $h_j/x^j=1-\sum_{i\le j}\delta_ix^{-i}$ is nondecreasing on $(0,1]$ if $\delta_1,\dots,\delta_j\ge0$. So $h_j$ changes sign at most once, from minus to plus. Clearly $\delta_1=\E[p_kx]>0$. For $j\ge2$ and $l=k-j+1$ we have $\delta_j=\E[p_{l+1}h_{j-1}\cdot xp_l/p_{l+1}]$. The last factor is nondecreasing since $xq_{l-1}$ is nondecreasing and $q_l$ is nonincreasing. Subtract its value at the sign change of $h_{j-1}$. This gives $\delta_j\ge0$. If $h_j(1)=1-\sum_{i\le j}\delta_i$ were negative, $h_j$ would be negative everywhere, but its average with weight $p_{k-j+1}$ is zero.
+
+For the last claim we need two facts, proved in Lemma~2.3: the quotient $p_l/p_{l+1}$ is nondecreasing in $x$ for $l\le k-1$, and $p_{k-1}/p_k\le(W-k+2)/(W-k+1)\le k/(k-1)$. For $j=1$ we get $\delta_2=\E[p_{k-1}x(x-\delta_1)]\le\frac k{k-1}\E[p_kx]=\frac k{k-1}\delta_1$. Let $j\ge2$, $l=k-j+1$, $C=k/l$ and $g=h_j-Ch_{j-1}$. Then
+\[
+ g/x^{j-1}=x-C-\delta_1+\sum_{i=1}^{j-1}(C\delta_i-\delta_{i+1})x^{-i}
+\]
+is convex by induction, and $g(1)\le(1-C)h_{j-1}(1)\le0$. So $g$ changes sign at most once on $(0,1]$, from plus to minus. We have $\E[p_lh_j]=0$, and $\E[p_lh_{j-1}]\ge0$ because $\E[p_{l+1}h_{j-1}]=0$ and $p_l/p_{l+1}$ is nondecreasing. Hence $\E[p_lg]\le0$. As $1/p_l$ is nondecreasing, $\E g\le0$. By (4) and $p_l\propto q_{l-1}$ we have $0=\E[q_{l-1}h_j]=\E h_j-\frac{l-1}W\E[xp_{l-1}h_j]$, so $\E h_j=\frac{l-1}W\delta_{j+1}$, and in the same way $\E h_{j-1}=\frac lW\delta_j$. Therefore $\delta_{j+1}\le\frac{Cl}{l-1}\delta_j=\frac k{k-j}\delta_j$.\pmark
+
+\wlem{2.3}
+Let $z_1,\dots,z_\mu\in[0,1]$, $C(t)=B(t)/\prod_a(1+z_at)=\sum_jc_jt^j$, $N=W-\mu$, and for $z\in[0,1]$ let $Q_j(z)=c_j^{-1}[t^j]C(t)/(1+zt)$. For $j\ge1$ and $\mu+j\le k$ we have $c_j>0$ and
+\[
+ \frac{N-j}{N-j+1}Q_{j-1}(z)\ \le\ Q_j(z)\ \le\ Q_{j-1}(z),\qquad c_j^2\ge c_{j-1}c_{j+1}.
+\]
+The two facts used above follow.\upr
+
+\pf Put $y=t/(1+t)$ and $C=(1+t)^NP(y)$. For $h\ge1$ the coefficient of $y^h$ in $\log P$ is
+\[
+ \sum_v\frac w{hx_v}\bigl((1-x_v)-(1-x_v)^h\bigr)+\sum_a\frac{(1-z_a)^h}h\ \ge0 .
+\]
+So $P$ has coefficients $P_r\ge0$ and $P_0=1$. Hence $c_j=\sum_{r\le j}P_r\binom{N-r}{j-r}$, where the binomial coefficients are positive because $N\ge k-1+j$. Comparing terms with the same $r$ gives $c_j/c_{j-1}\ge(N-j+1)/j$.
+
+\emph{Lower bound.} Choose $r\in\{0,\dots,j\}$ with probability $P_r\binom{N-r}{j-r}/c_j$. When $j-1$ is replaced by $j$, the weights are multiplied by $(N-j+1)/(j-r)$, which increases with $r$, and the value $r=j$ is added. So the distribution moves to larger $r$. Given $r$, the contribution to $Q_j(z)$ is $\mathcal U(N-r,j-r)$ with
+\[
+ \mathcal U(\alpha,\beta)=\frac{[t^\beta]\frac{(1+t)^\alpha}{1+zt}}{\binom\alpha\beta}
+ =\frac{\alpha-\beta}\alpha\sum_{h=0}^\beta(1-z)^h\frac{\beta^{\underline h}}{(\alpha-1)^{\underline h}}
+ =1-z\sum_{h=1}^\beta(1-z)^{h-1}\frac{\beta^{\underline h}}{\alpha^{\underline h}} ,
+\]
+where $\beta^{\underline h}=\beta(\beta-1)\cdots(\beta-h+1)$. The first formula shows $\mathcal U(N-r,j-r)\ge\frac{N-j}{N-j+1}\,\mathcal U(N-r,j-1-r)$ for $r\le j-1$. The second shows that $\mathcal U(N-r,j-1-r)$ increases with $r$, and it is $1$ for $r=j-1$. For $r=j$ the contribution is $1$. Averaging gives the lower bound.
+
+\emph{Upper bound and logarithmic concavity.} We use induction on $j$, simultaneously for all $\mu$ with $\mu+j\le k$. Let $C/(1+zt)=\sum e_it^i$, so $c_i=e_i+ze_{i-1}$. Then $Q_j\le Q_{j-1}$ is equivalent to $e_{j-1}^2\ge e_{j-2}e_j$, which is the claim for $\mu+1$ and $j-1$. Let $T_j=c_j/c_{j-1}$. Differentiating $\log C$ gives $(j+1)T_{j+1}=W\E Q_j(x)-\sum_az_aQ_j(z_a)$. Subtract the same formula for $j-1$. By the bounds for $Q_j$,
+\[
+ (j+1)T_{j+1}-jT_j\le\frac\mu{N-j+1}\le\frac{N-j+1}j\le T_j ,
+\]
+since $N-j+1\ge2k-\mu-j\ge k\ge\max(\mu,j)$. This is $T_{j+1}\le T_j$.
+
+\emph{Consequences.} For $\mu=0$, $j=k-1$ we get $\frac{p_{k-1}}{p_k}=\frac{q_{k-2}}{q_{k-1}}\cdot\frac{\E q_{k-1}}{\E q_{k-2}}\le\frac{W-k+2}{W-k+1}$. For $x>z$ use $C=B/((1+xt)(1+zt))$. Up to a common factor $q_{l-1}/q_l$ is $(c_{l-1}+zc_{l-2})/(c_l+zc_{l-1})$ at $x$, and at $z$ it is the same expression with $x$ in place of~$z$. By $c_{l-1}^2\ge c_lc_{l-2}$ the value at $x$ is at least that at $z$.\pmark
+
+\lead{The graph series.} For an induced subgraph $G'$ of mass $L$ let $Z_{G'}(t)$ be its counting polynomial and $P_{G'}(y)=(1-y)^LZ_{G'}(t)$, where $y=t/(1+t)$. We claim that $P_{G'}$ has nonnegative Taylor coefficients in $y$. Differentiation gives
+\[
+ P_{G'}'=(1-y)^{L-1}\sum_I(wt)^{|I|}\Bigl(\sum_{i\in I}(1-x_i')+w\sum_u(r_u-1)_+\Bigr),
+\]
+with the closed masses $x_i'\le1$ in $G'$. Mark $i$ in the first sum. In the second, order the vertices and mark the first element of $I\cap N(u)$ and one later element. With $\alpha\in\{1,2\}$ marks fixed, the remaining vertices of $I$ form an arbitrary independent set of the graph from which the closed neighbourhoods of the marks and the neighbours of $u$ before the first mark are deleted. At most mass $\alpha+1$ is deleted, and in the case $\alpha=1$ at most mass~$1$. So each term is $w^\alpha y^\alpha$ times $P$ of the remaining graph times a nonpositive power of $1-y$. Induction on the number of vertices proves the claim.
+
+Now fix a vertex $u$ of closed mass $x_u=\sigma$ and consider its contributions to $R$. For each $I$ with $r_u\ge2$ let $i,j$ be the first two elements of $I\cap N(u)$. We separate the \emph{triple} $e_i+e_j-e_u$ from the later coordinates $e_l$. Mark $i,j$, and also $l$ for a later coordinate. If the $\alpha\in\{2,3\}$ marks are fixed, we delete their closed neighbourhoods and the neighbours of $u$ before $j$, in total at most mass $\alpha+\sigma$. By the claim, the scalar series for fixed marks is
+\begin{equation}\tag{6}
+ (1+t)^{W-\sigma}\,y^\alpha\,P(y)\qquad\text{with nonnegative coefficients of $P$,}
+\end{equation}
+and we may also write it in the same form with $W-1$ instead of $W-\sigma$. In $R$ the coordinate $v$ is multiplied by $\frac1{1+x_vt}=\frac{1-y}{1-(1-x_v)y}$. For a later coordinate this gives $(1+t)^{W-2}$ times a nonnegative series in~$y$. For a triple we split off the positive powers of $y$ of the two positive reciprocals, which gives series of the same kind. The rest is (6) times $(1-y)\bigl(2-\frac1{1-(1-\sigma)y}\bigr)$. Here we use
+\[
+ (1-y)^\sigma\Bigl(2-\frac1{1-(1-\sigma)y}\Bigr)\ \ge\ 1-t\qquad\text{coefficientwise in }y .
+\]
+Indeed $(1-y)^\sigma=1-\sum_{h\ge1}\alpha_hy^h$ with $0\le\alpha_h\le\sigma$. So the coefficient of $y^h$ on the left is at least $-\alpha_h-(1-\sigma)^h\ge-1$ for $h\ge1$, and on the right it is $-1$. A nonnegative series times $(1+t)^{W-1}$ is also a nonnegative series times $(1+t)^{W-2}$, as $1+t=1/(1-y)$. Since $y^r=t^r(1+t)^{-r}$, we conclude that $R$ is a combination with nonnegative coefficients of the series
+\[
+ t^r(1+t)^{W-2-r}\qquad\text{and}\qquad(1-t)\,t^r(1+t)^{W-1-r}\qquad(r\ge2).
+\]
+
+\lead{Conclusion.} It remains to see that $[t^k]M(t)g(t)\ge0$ for each such series $g$ with $r\le k$. Let $\nu=k-r$, so $\nu\le k-2$. For the first kind this is $\sum_{j\le\nu}m_j\binom{W-2-r}{\nu-j}$. The binomial coefficients increase with $\nu-j$, since $W-1-r\ge2\nu$. The negative $m_j$ have even index $j\ge2$ and sum at least $-1$, so the sum is nonnegative. For the second kind put $B_j=\binom{W-r}{\nu-j}$ and $\Gamma=W+r-2k\ge1$. Then
+\[
+ (W-r)\,[t^k]Mg=\Gamma B_0+\sum_{j=1}^\nu(-1)^{j+1}\delta_jB_j(\Gamma+2j).
+\]
+We have $B_j/B_{j-1}=(\nu-j+1)/(W-k+j)\le(k-j+1)/k$. By Lemma~2.2 the numbers $\delta_jB_j$ are nonincreasing for $j\ge1$. Pair each odd $j$ with $j+1$. A pair contributes at least $-2\delta_{j+1}B_{j+1}\ge-(\delta_jB_j+\delta_{j+1}B_{j+1})$. The total loss is at most $\sum_j\delta_jB_j\le B_0\le\Gamma B_0$.\pmark
+
+\subsection*{Rank three}
+\wlem{2.4}
+Let $G$ be divisible with closed degrees at most ten. Then (1) holds for $k\le3$.\upr
+
+\pf For $k\le1$ there is equality. For $k=2$ an independent pair $\{x,y\}$ has $n-s_x-s_y+|N(x)\cap N(y)|$ available vertices. The sum of $n-s_x-s_y$ over all independent pairs depends only on the degrees, and in the union of cliques the last term is zero.
+
+Let $k=3$. By Lemma~2.1 there are no clique components, so the closed degrees are between $2$ and~$10$. Let $D$ be their maximum. We may assume that not all are equal and that there are at least four slots. Put $\mu=\frac13(n-4b_4/b_3)\ge0$. Let $W_3$ be the sum of $(r_z-1)_+$ over all independent triples and all vertices $z$. In the recursion of the proof of Theorem~1.4, without scaling, $d_1=0$, $d_2=H_2$ and $d_{v,3}=-s_vd_{v,2}+\frac{s_vb_{v,2}}{3b_3}\sum_ud_{u,2}+(H_3)_v$. In the union of cliques, $s_vb_{v,2}/b_3$ sums to the mean of the sum of the closed degrees in an independent triple, which is $n-4b_4/b_3$. So the sum of the entries of $d_3$ is
+\begin{equation}\tag{7}
+ 4\Bigl(a_4-a_3\frac{b_4}{b_3}\Bigr)=W_3+\sum_P(\mu-i-j+s)=W_3+\sum_P\Bigl(\mu-\frac{i+j+s}3\Bigr)+\frac23\sum_{xy}(s_x-s_y)^2 .
+\end{equation}
+Here $P$ runs through the induced paths with three vertices, $i,j$ are the closed degrees of its ends and $s$ that of its centre, and $xy$ runs through the edges. For the second equality we need $\sum_P(2s-i-j)=\sum_{xy}(s_x-s_y)^2$. The number of paths with centre $x$ that use the edge $xy$, minus the number with centre $y$, is $s_x-s_y$, because common neighbours of $x$ and $y$ cancel.
+
+If the ends of $P$ have $t\ge1$ common neighbours, they have $n-i-j+t$ available vertices. Summing this over all paths counts $\binom{r_z}2\le\frac32(r_z-1)$ at each vertex $z$ with $r_z\ge2$ for each triple. So $W_3\ge\frac23\sum_P(n-i-j+t)$. A path with an end of closed degree at most $i$ therefore contributes at least
+\[
+ f(i,t)=\mu-\frac{2D+i}3+\frac23\max(0,\,n-D-i+t)
+\]
+to (7), without the last sum. If $f(D,1)>0$ we are done. This includes the case $n\ge4D$, where $f(D,1)\ge\frac23(2D+1)-D$. The other cases are $5{,}746$ lists of slots, reduced by the first test to $242$. Let $M$ be the second largest slot, counted with multiplicity. For each of the $242$ lists one checks that
+\[
+ M<D,\qquad f(M,1)>0,\qquad \max_{0\le t<D}(-t\,f(D,t))<\tfrac43(D-M)^2 .
+\]
+So only paths with both ends of closed degree $D$ can contribute a negative amount. There are exactly $D$ vertices of this closed degree. Each pair of them that is not adjacent loses at most the maximum above. Each of these vertices has as many neighbours outside this set as it has non-neighbours inside. So there are twice as many edges leaving the set as missing pairs, and each contributes at least $\frac23(D-M)^2$ to the last sum in (7).\pmark
+
+Together with Theorem~1.4 this proves Theorem~1.1(d). In the remaining sections there are \textbf{no clique components}, except where they are mentioned, and $k<m$. So the closed degrees are at least two.
+
+\parttitle{3}{The balance of hits}
+Let $I$ be an independent $k$-set, $Q(I)$ the number of its available vertices, $c=c(I)=Q(I)/k$ and $f_v=1/(s_v+c)$. A vertex $y$ is \emph{private} to $x\in I$ if $x$ is its only hit and $y\ne x$. Let
+\[
+ H(I)=\sum_{z:\,r_z\ge2}h_z,\qquad h_z=\sum_{x\in I\cap N(z)}f_x-f_z .
+\]
+Classify the vertices by their hits. Since $\sum_{x\in I}s_xf_x=k-c\sum_{x\in I}f_x$ and $Q(I)=ck$,
+\begin{equation}\tag{8}
+ k-\sum_v\frac1{s_v+c}\ =\ H(I)+\sum_{y\text{ private to }x}(f_x-f_y)+\frac1k\sum_{x\in I,\ y\text{ available}}(f_x-f_y).
+\end{equation}
+
+\wlem{3.1}
+If the sum of (8) over all independent $k$-sets is nonnegative, then (1) holds at $k$. This is also true with clique components.\upr
+
+\pf The function $F(c)=\sum_v1/(s_v+c)$ is convex and strictly decreasing. So $F(\E c)\le\E F(c)\le k$ for a uniformly random $k$-set. Let $q=(k+1)b_{k+1}/b_k$. We show $F(q/k)\ge k$. Then $\E c\ge q/k$, that is $(k+1)a_{k+1}/a_k\ge q$.
+
+Let $s_1,\dots,s_m$ be the slots, so $F(c)=\sum_is_i/(s_i+c)$. Choose a set $S$ of $k$ slots with probability proportional to $\prod_{i\in S}s_i$, and let $\pi_i$ be the probability that $i\in S$. Then $\sum\pi_i=k$ and $\sum s_i(1-\pi_i)=q$. For $c=q/k$ put $g_i=s_i(1-\pi_i)-c\pi_i$, so $\sum g_i=0$ and $F(c)-k=\sum_ig_i/(c+s_i)$. We have $g_i\ge0$ exactly when $e_k/e_{k-1}\ge c$ for the elementary symmetric polynomials of the slots other than $s_i$. By Newton's inequality this quotient is nondecreasing in each of those slots, so it is at least as large for a smaller $s_i$. Hence there is $\sigma$ with $g_i\ge0$ for $s_i<\sigma$ and $g_i\le0$ for $s_i>\sigma$, and $\sum g_i/(c+s_i)\ge\sum g_i/(c+\sigma)=0$.\pmark
+
+The last two sums in (8) nearly cancel under exchanges. We now bound what is left and move it to vertices with several hits. A vertex $z$ with exactly two hits is \emph{flagged} if one of the hits has smaller closed degree than~$z$. Put
+\[
+ g_i(x)=\frac1{(i+x)^2}-\frac1{(10+x)^2},\qquad \delta=\frac{10}k .
+\]
+For $i\le s<s'\le10$ the derivative of $\frac1{s'+c}-\frac1{s+c}$ in $c\ge0$ is between $0$ and $g_i(c)$, and $g_i$ is decreasing for $x>-i$. We use it for $x\ge-2\delta$, where always $2\delta<1$.
+
+\wlem{3.2 (private losses)}
+Let the closed degrees be between $i$ and $10$. The sum over all independent $k$-sets of the second term on the right of (8) is at least
+\[
+ -\sum_J\ \sum_{z\text{ flagged}}\frac{2c}{k-1}\,g_i(c-2\delta),\qquad c=c(J).
+\]
+\upr
+
+\pf If $y$ is private to $x$ in $I$, then $x$ is private to $y$ in $I'=I-x+y$. Combine the two terms, where $s_x>s_y$. The sum is negative only if $Q(I')>Q(I)$, and it is at least $-g_i(c(I))(Q(I')-Q(I))_+/k$. Every vertex $v$ that becomes available is private to $x$ in $I$ and not adjacent to $y$. For each of these vertices $v$ and each of the $k-1$ other elements $j\in I$ let $J=(I\setminus\{x,j\})\cup\{y,v\}$, and move $g_i(c(I))/(k(k-1))$ to $x$. In $J$ the vertex $x$ has exactly the hits $y$ and $v$, and it is flagged. The vertex $j$ is available for~$J$. So for given $J$ and $x$ there are at most $2Q(J)$ possibilities. An exchange of two vertices changes $Q$ by at most $20$, since a vertex that becomes unavailable or available lies in a closed neighbourhood of an inserted or removed vertex. So $c(I)\ge c(J)-2\delta$.\pmark
+
+For the last term in (8) we group by the independent $(k+1)$-sets $K=I\cup\{y\}$. Put $u=u(K)=Q(K)/k$, and let $p_x$ be the number of vertices private to $x$ in $K$. Then $c(K\setminus x)=u+(1+p_x)/k$. The pair $x,y\in K$ occurs twice, and the sum of its two terms is negative only if $s_x-s_y$ and $p_x-p_y$ have the same sign. It is then at least
+\begin{equation}\tag{9}
+ -\frac1{k^2}\,|p_x-p_y|\,g_i(u).
+\end{equation}
+
+\wlem{3.3 (routing)}
+Let $k\ge2$, let the closed degrees be at most $10$, and let $\varphi$ be a nonnegative nonincreasing function. Each independent $(k+1)$-set $K$ gives $\varphi(u(K))$ to each of its elements. These amounts can be moved to pairs of a $(k+1)$-set $K'$ and a vertex $z$ with at least two hits, such that a vertex of closed degree $s$ receives at most, with $u=u(K')$,
+\begin{equation}\tag{10}
+ (s-1)\varphi(u)+u\,\varphi(u-2\delta)+e\max(8+u,2u)\,\varphi(u-\delta).
+\end{equation}
+Here $e=1$ if $z$ is flagged and $e=0$ otherwise, and for more than two hits only the first term is needed. If all closed degrees are at least five, then
+\begin{equation}\tag{11}
+ (s-1)\varphi(u)+\bigl(u+e(8+\tfrac u2)\bigr)\varphi(u-2\delta)
+\end{equation}
+is also an upper bound.\upr
+
+\pf Let $x\in K$. We distinguish three cases.
+
+1. If $x$ has a neighbour with several hits, choose one, and move the amount there.
+
+2. Otherwise all neighbours of $x$ are private to $x$. If they are not pairwise adjacent, choose a pair of nonadjacent neighbours uniformly at random and a uniformly random $j\in K\setminus x$. Replace $x,j$ by the pair, and move the amount to $x$, which now has exactly these two hits.
+
+3. Otherwise $N[x]$ is a clique. We call such a vertex \emph{simplicial}. Since the component is not a clique, there are induced paths $x,y,z$. Choose one uniformly at random. If $z$ has several hits, move the amount to~$z$. If $z$ has one hit $j$, replace $j$ by $z$. If $z$ is available, replace a uniformly random $j\in K\setminus x$ by~$z$. In both of the last cases move the amount to $y$, which now has exactly the hits $x$ and $z$. It is flagged, because $N[x]$ is a proper subset of $N[y]$.
+
+At a vertex $z$ with $r\ge2$ hits, case 1 and the first part of case 3 contribute at most $s-1$ units: at most one for each hit, and at most one for each other neighbour, whose only hit determines $x$. These moves do not change the set.
+
+Now let $z$ have exactly the hits $a,b$ in $K'$. In case 2 the removed $j$ is available for $K'$ and determines $K$, and each choice has probability $1/k$. So we get at most $u/T$ units, where $T\ge1$ is the number of nonadjacent pairs in $N(z)$. In the second part of case 3 with $x=a$, the vertex $a$ is simplicial and $N[a]\subset N[z]$. A removed hit $j$ of $b$ is private to $b$ in $K'$ and different from $z$, which leaves at most $8$ possibilities. A removed $j$ that was no hit of $b$ is available for $K'$, which gives at most $u$ units. If $b$ is also simplicial, then the first kind is impossible: $j\in N(b)\subset N[z]$ contradicts that $z$ was private to $a$. So for one simplicial hit we get at most $8+u$ units from case 3, and for two at most $u$ for each. Finally $Q(K)\ge Q(K')-10h$ if $h$ vertices were exchanged, since a vertex that is available for $K'$ and not for $K$ lies in a closed neighbourhood of one of the $h$ vertices in $K\setminus K'$. As $\varphi$ is nonincreasing, this proves (10).
+
+For (11) let the closed degrees be at least five, and let $a$ be simplicial, $i=s_a$ and $d=|N[a]\cap N[b]|$, so $1\le d\le i-1$. At least $s-i+d-1$ induced paths start at $a$, namely $s-i$ with centre $z$ and one with end $b$ for each other common neighbour. Also $T\ge i-d$, by the pairs of $b$ with elements of $N[a]\setminus N[b]$. If only $a$ is simplicial, case 3 gives at most $(8+u)/(s-i+d-1)$ units. For $d=1$ we have $T\ge4$, and for $d\ge2$ the denominator is at least two. In both cases the sum with $u/T$ is at most $8+\frac32u$. If both hits are simplicial, then $|N[a]\cup N[b]|\le s$ gives $s-i+d-1\ge s_b-1\ge4$, and the same with $a$ and $b$ exchanged. So the sum is at most $\frac32u$.\pmark
+
+\wlem{3.4 (spending)}
+Let the closed degrees be between $i$ and $10$, let $k>20/i$, and let $\mathcal U\subset[0,\infty)$ be an interval that contains $u(K)$ for every independent $(k+1)$-set~$K$. Suppose that there are functions $\psi_{s,e}$ with $\psi_{s,e}(0)\ge0$ and
+\begin{equation}\tag{12}
+ \sum_IH(I)\ \ge\ \sum_I\sum_{z:\,r_z\ge2}(r_z-1)\,\psi_{s_z,e_z}(c(I)),
+\end{equation}
+where $e_z\in\{0,1\}$ indicates that $z$ is flagged. Suppose further that the sum of all losses (9) is at most the sum over all independent $(k+1)$-sets and all $z$ with $r_z\ge2$ of $(r_z-1)\Delta_{s_z,e_z}(u)$, where $0\le\Delta_{s,0}\le\Delta_{s,1}$. If
+\begin{equation}\tag{13}
+ \frac{k-1}k\cdot\frac{\psi_{s,e}(c)}c-\frac{2e}k\,g_i(c-2\delta)\ \ge\ \Delta_{s,e}(u)\qquad\text{for }u\in\mathcal U,\ u<c\le u+\delta,
+\end{equation}
+for all $s$ and $e$, then (1) holds at $k$.\upr
+
+\pf By (12) and Lemma~3.2 the first two terms on the right of (8) sum to at least $\sum_I\sum_z(r_z-1)\psi'(c)$, where $\psi'=\psi_{s,e}-\frac{2ec}{k-1}g_i(c-2\delta)$. This is nonnegative: for $c=0$ it is $\psi_{s,e}(0)$, and if $I$ has an available vertex $y$, then $u=u(I\cup\{y\})$ satisfies $u<c\le u+\delta$, and (13) applies. If $I$ has available vertices, distribute its part of this sum equally over the $ck$ sets $K=I\cup\{y\}$. Let $z$ have $r\ge2$ hits in $K$, and delete an element of $K$. The remaining set has $c\in(u,u+\delta]$. For $r=2$ there are $k-1$ deletions that keep both hits, and the flag does not change. For $r\ge3$ the numbers $(r_z-1)_+$ after the $k+1$ deletions add up to $(k+1-r)(r-1)+r(r-2)=k(r-1)-1\ge(k-1)(r-1)$, and the flag of $z$ in $K$ is $0$. After the deletion it may be $0$ or $1$. By (13) and $\Delta_{s,0}\le\Delta_{s,1}$ each unit brings at least $\Delta_{s,e}(u)/(k-1)$. So $z$ receives at least $(r-1)\Delta_{s,e}(u)$, which covers the losses (9). Now use Lemma~3.1.\pmark
+
+For $n\ge20k-10$ we have (1) by Theorem~1.4. For $n<20k-10$ we can always take $\mathcal U=[0,20]$, since $Q(K)\le n$. Section~5 uses smaller intervals.
+
+\parttitle{4}{Overlap in maximum degree nine}
+In this section $G$ is any graph with closed degrees at most ten and $k\ge99$. We prove an estimate (12). Let
+\begin{align*}
+ L(c)&=1+\frac c2+\frac{c^2}{30},\qquad \sigma_s(c)=\frac1{30}\Bigl(1-\frac{(s-3)(10-s)}{s(s+c)}\Bigr),\\
+ \psi_{s,e}(c)&=\frac1{L(c)}\Bigl(\rho_{s,e}+c\,\sigma_s(c)+\frac c{15}\Bigl(\frac{2-e}{10+c}+\frac e{s-1+c}-\frac1{s+c}\Bigr)\Bigr)
+\end{align*}
+with the reserves $\rho_{s,e}$ in Table~1.
+
+\begin{center}\small
+\begin{tabular}{@{}crrrrrrrr@{}}\toprule
+$s$&3&4&5&6&7&8&9&10\\\midrule
+$10^5\rho_{s,0}$&118&118&118&118&118&1900&3200&4400\\
+$10^5\rho_{s,1}$&10500&14100&11500&8400&6300&6500&6100&5500\\\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{1}{Reserves of a vertex of closed degree $s$ for each hit after the first.}
+
+\pthm{4.1 (overlap)}{written proof; Lean for $k\ge100$: \lean{Nine.overlap_strong}} The estimate (12) holds with these functions $\psi_{s,e}$.\upr
+
+The proof moves payments between pairs $(I,z)$ of an independent $k$-set and a vertex $z$ with at least two hits. A payment is added where it starts and subtracted where it arrives, so all payments cancel in the sum. We first fix their sizes for $c=0$. In Section 4.5 a payment that starts at $I$ is divided by $L(c(I))$.
+
+\subsection*{4.1. Prices and labels}
+For $x\in I$ of closed degree $i$ with $p$ private neighbours put $q_x=Q_{i,p}$ and $t_x=T_{i,p}$, with the numbers in Table~2, and $A_x=(q_x+t_x)/(i-1-p)$. If $p=i-1$, all three are zero. Exactly $i-1-p$ neighbours of $x$ have several hits. So if each of them is charged $A_x$, this pays $q_x+t_x$ exactly.
+
+\begin{center}\small
+\begin{tabular}{@{}rl@{}}\toprule
+$i$&$10^5Q_{i,p}$ for $p=0,1,\dots$\\\midrule
+4&1875\\
+5&8333, 4688\\
+6&11979, 7206, 1838, 1225\\
+7&14357, 11769, 9156, 6477, 3538\\
+8&16190, 12923, 9546, 5926, 3624\\
+9&18992, 13579, 9393, 4946, 1116\\
+10&21429, 14274, 9711, 4958, 2077\\\bottomrule
+\end{tabular}\qquad
+\begin{tabular}{@{}rl@{}}\toprule
+$i$&$10^5R_{i,j}$ for $j=3,4,\dots$\\\midrule
+4&1250\\
+5&3125\\
+6&4179, 613\\
+7&2549, 966\\
+8&3102, 1354, 162\\
+9&3797, 2253, 740\\
+10&4158, 2955, 1238, 134\\\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}rl@{}}\toprule
+$i$&$10^5T_{i,p}$ for $p=0,1,\dots$\\\midrule
+8&893, 728, 452\\
+9&2532, 2078, 1688, 1038, 160\\
+10&3750, 3128, 2730, 2135, 1710, 1270, 1429, 1905\\\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{2}{The prices $Q$, $T$ and the rates $R$. Numbers that are not listed are zero. $Q_i$ and $T_i$ denote the largest entries of the rows.}
+
+For $z\notin I$ let $V(z)=I\cap N(z)$. A \emph{pair label} is a vertex $z$ of closed degree $j\in\{3,4,5,6\}$ with exactly two hits, both of closed degree at least $\lambda_j$, where $(\lambda_3,\lambda_4,\lambda_5,\lambda_6)=(4,6,7,7)$. A \emph{triple label} is a vertex of closed degree four with three hits, all of closed degree at least six. Two labels of the same kind are in \emph{conflict} if they are adjacent. Triple labels have no conflicts, since all their neighbours are in $I$.
+
+\subsection*{4.2. Circuits}
+Consider labels of one kind. For a set $C$ of labels let $V(C)=\bigcup_{z\in C}V(z)$. A \emph{circuit} is a nonempty set $C$ with $|V(C)|\le|C|$ that is minimal under inclusion. These are the circuits of the hypergraphic matroid of Lorea \cite{L}. For pair labels they are the cycles of a multigraph.
+
+\wlem{4.2}
+Let $C$ be a circuit. Then $|V(C)|=|C|\ge2$, every element of $V(C)$ is a hit of at least two labels in $C$, and $C$ is connected through common hits. Every finite set $S$ of labels contains at least $|S|-|V(S)|$ circuits.
+
+Let $S$ be a random set of labels without conflicts that contains each label $z$ with probability at least $w_z$, and each circuit $C$ without conflicts with probability at most $g_C$. For $b_x\ge0$ $(x\in I)$ let $b(z)$ and $b(C)$ be the minima of $b$ on $V(z)$ and on $V(C)$. Then
+\begin{equation}\tag{14}
+ \sum_Cb(C)\,g_C\ \ge\ \sum_zw_z\,b(z)-\sum_{x\in I}b_x ,
+\end{equation}
+where $C$ runs through the circuits without conflicts.\upr
+
+\pf A single label has at least two hits, so $|C|\ge2$. For $z\in C$ minimality gives $|V(C)|\ge|V(C\setminus z)|\ge|C|\ge|V(C)|$. So equality holds, and $z$ is not the only label with a given hit. If $C$ were a union of two nonempty parts without common hits, one of them would contradict minimality. If $|S|>|V(S)|$, then $S$ contains a circuit $C$. Remove a label of $C$ from $S$. By induction at least $|S|-1-|V(S)|$ circuits remain, and $C$ is another one. For (14), apply this for each $\alpha>0$ to the labels $z\in S$ with $b(z)\ge\alpha$. The number of their hits is at most the number of $x\in I$ with $b_x\ge\alpha$. Take expectations and integrate over $\alpha$.\pmark
+
+For a circuit $C$ without conflicts let $J=(I\setminus V(C))\cup C$. This is an independent $k$-set, and the hits of $x\in V(C)$ in $J$ are exactly the labels in $C$ adjacent to $x$.
+
+\lead{Triple circuits.} Use (14) with all triple labels, $b=t$ and $w_z=g_C=1$. Each circuit $C$ pays $t(C)$ and gives the fraction $(r_x(J)-2)/|C|$ of it to $x\in V(C)$. These fractions add up to one, as $\sum r_x(J)=3|C|$. If $J$ and one such $x$ are known, then all hits of $x$ are labels of $C$, and all their neighbours were removed. Repeating this step we recover the connected circuit $C$, and $I$. So a vertex of closed degree $i$ with $r$ hits receives at most $(r-2)T_i$, and nothing unless $i\ge6$, $r\ge3$ and all hits have closed degree four.
+
+\lead{Pair circuits.} Use (14) with $b=q$. For a pair label $z$ with hits $x,y$ and $j=s_z$ let $u$ and $v$ be the numbers of its neighbours that are private to $x$ and to $y$, and let $\kappa_z$ be the number of its conflicts. So $u+v+\kappa_z\le j-3$. Let
+\begin{equation}\tag{15}
+ w_z=\min\Bigl(2^{-(j-3-u-v)},\ \tfrac1{1000}\bigl\lfloor1000/\sqrt{(j-2-u)(j-2-v)}\bigr\rfloor\Bigr),
+\end{equation}
+except that $w_z=\frac{27}{100}$ for $(j,u,v)=(5,0,0)$, and $w_z=1$ for the special labels defined in Section~4.4.
+
+Let $J$ be the result of a pair circuit, and let $x$ be a vertex that was removed. To go back we enter a label $z$ from $x$ and have to guess its other hit $y$. We choose uniformly at random among the neighbours $y\ne x$ of $z$ that are not adjacent to $x$, have $s_y\ge\lambda_j$, and have exactly two hits in $J$, both of closed degree in $\{3,4,5,6\}$. If there is none, we stop. The correct $y$ is among them. Let $P(z,x)$ be the probability of choosing it, so $P(z,x)\ge1/(j-2-u)$, as the $u$ private neighbours of $x$ are adjacent to $x$. Define
+\[
+ g_C=\prod_{z\in C}\sqrt{P(z,x_z)P(z,y_z)},\qquad V(z)=\{x_z,y_z\}.
+\]
+Start at $x$ with the first of its two hits in a fixed order of the vertices, guess the other hit of this label, continue with the second hit of that vertex, and so on, until we return to $x$. Each pair $(I,C)$ that leads to $J$ and removes $x$ corresponds to a different run, which determines $C$, $V(C)$ and $I$. So the products of the probabilities in this direction have sum at most one. Starting with the second hit gives the same for the products in the other direction. By the Cauchy--Schwarz inequality
+\begin{equation}\tag{16}
+ \sum_{(I,C)\to(J,x)}g_C\ \le\ 1 .
+\end{equation}
+Each circuit $C$ pays $q(C)g_C$, divided equally among the elements of $V(C)$. So a vertex of closed degree $i$ receives at most $\frac12Q_i$, and nothing unless it has exactly two hits, of closed degrees $j,l\in\{3,4,5,6\}$ with $i\ge\max(\lambda_j,\lambda_l)$.
+
+\subsection*{4.3. Choosing labels without conflicts}
+We need a random set $S$ of pair labels as in Lemma~4.2 for these $w_z$ and $g_C$. Consider the graph of conflicts. Its degrees are at most three. Call a label of closed degree five with two conflicts \emph{full}. At most $3+6$ vertices have distance one or two from a full label, so we can colour the full labels with ten colours such that labels at distance at most two have different colours. Choose a random colour. The full labels of this colour are the \emph{centres}. For each conflict toss a fair coin that selects one of the two labels, with one exception: each centre uses a single coin for both of its conflicts, which selects either the centre twice or both of its neighbours. All coins are independent. Keep the labels that are selected in all their conflicts. Finally, delete kept labels that are not full with a suitable probability, independently, so that $z$ remains with probability $w_z$. This is possible since $w_z\le2^{-\kappa_z}$. A full label remains with probability $\frac12$ if it is a centre and $\frac14$ otherwise, on average $\frac14+\frac1{40}\ge\frac{27}{100}$.
+
+Fix the colour, and let $C$ be a circuit without conflicts. The probability of $C\subseteq S$ is the product of the probabilities of its labels, times two for each centre that has both neighbours in $C$. Charge a factor $\sqrt2$ to each of these two neighbours. No label is charged twice. We show that the probability is at most $g_C$.
+
+\emph{Full labels.} Both neighbours of $z$ other than its hits are labels, of closed degree at most six. They cannot be chosen on the way back, since $\lambda_5=7$. So both probabilities $P$ are one. The label needs only a factor of at most $\frac12$ or $\frac{\sqrt2}4$.
+
+\emph{Other labels without a charge.} Here $w_z^2(j-2-u)(j-2-v)\le1$ by (15), also for $w_z=\frac{27}{100}\le\frac13$. Special labels have $P=1$, as shown below.
+
+\emph{Other labels with a charge.} The centre adjacent to $z$ has closed degree five, which is below $\lambda_j$ for $j\ge4$, and it is not private. So each denominator can be reduced by one, and it is enough that $2w_z^2(j-3-u)(j-3-v)\le1$ if $\kappa_z\ge1$.
+
+The last inequality and $w_z\le2^{-\kappa_z}$ are checked for all $35$ possible values of $(j,u,v,\kappa_z)$. So the pair circuits pay at least $\sum_zw_zq(z)-\sum_xq_x$.
+
+\subsection*{4.4. Exchanges with private neighbours}
+\lead{At pair labels.} Let $z$ be a pair label with hits $x,y$, and $j=s_z$. For each vertex $z'$ that is private to $x$ and not adjacent to $z$, replace $x,y$ by $z,z'$ and pay $R_{s_x,j}$ to~$x$. Do the same with $x$ and $y$ exchanged. With $u,v$ as in (15), the label pays
+\begin{equation}\tag{17}
+ (p_x-u)R_{s_x,j}+(p_y-v)R_{s_y,j}.
+\end{equation}
+After the exchange $x$ has exactly two hits. If we guess which one is $z$, there are at most $j-2$ possibilities for $y$. So a vertex of closed degree $s$ with two hits, of closed degrees $i$ and $l$, receives at most $(i-2)R_{s,i}+(l-2)R_{s,l}$.
+
+\lead{At triple labels.} Let $z$ be a triple label with hits $x,x',x''$. We call $x$ a \emph{leaf} if it has eight private neighbours. Then $s_x=10$, and $z$ is the only neighbour of $x$ with several hits. For each leaf $x$ the label pays $\eta=0.012$, as follows.
+
+(i) If two private neighbours of $x$ are not adjacent, replace $x,x',x''$ by $z$ and such a pair, chosen by a fixed rule. Pay to $x$, which now has exactly these three hits. The label $z$ among them determines $x,x',x''$. So $x$ receives at most $3\eta$, and one of its hits has closed degree four.
+
+(ii) Otherwise $x$ and its private neighbours form a clique of order nine. Replace $x$ by one of the private neighbours, $y$, and pay to~$z$. Now $z$ has the two hits $x',x''$, and its third neighbour $x$ has only the hit $y$. So $z$ determines the exchange and receives at most $\eta$. The other eight elements of the clique are private to $y$, so $s_y\ge9$ and $y$ has at most one neighbour with several hits.
+
+Call a pair label $z$ \emph{special} if $s_z=4$ and its third neighbour, which is no hit of $z$, has exactly one hit $y$, where $y$ is no hit of $z$, $s_y\ge9$, and at most one neighbour of $y$ has several hits. Every label that receives $\eta$ in (ii) is special. A special label has no conflict, and both private counts in (15) are zero. Suppose that it belongs to a pair circuit. Then $y$ is not removed, since a removed vertex is adjacent to two labels of the circuit, which have several hits. So the third neighbour of $z$ still has the hit $y$ of closed degree at least nine after the exchange, and it cannot be chosen on the way back from either side. This proves $P=1$ in both directions and justifies $w_z=1$.
+
+\subsection*{4.5. The account of one vertex}
+Let $z$ have closed degree $s$ and $r\ge2$ hits. Start with $\sum_{x\in V(z)}(1/s_x-A_x)-1/s$, but use $\frac{11}{30}$ in place of $\frac12$ for hits of closed degree two. Add what $z$ pays as a label and subtract what it may receive:
+
+(a) If $r=2$ and the hits have closed degrees $i,l$, subtract $1.102$ times $(i-2)R_{s,i}+(l-2)R_{s,l}$, and also $1.102\cdot\frac12Q_s$ if $i,l\in\{3,4,5,6\}$ and $s\ge\max(\lambda_i,\lambda_l)$. If $z$ is a pair label, add (17) and $w_zq(z)$. If it is special, subtract $\eta$ as well.
+
+(b) If $z$ is a triple label, add $t(z)$ and $\eta$ for each leaf.
+
+(c) If $s\ge5$ and $r\ge3$, subtract $1.102\,(r-2)T_s$ if all hits have closed degree four. If $(s,r)=(10,3)$ and some hit has closed degree four, subtract $1.16\cdot3\eta$ as well.
+
+\emph{The result is at least $(r-1)\rho_{s,e}$.} This is a finite statement. The type of a hit is $(i,p)$ with $2\le i\le10$ and $0\le p\le i-2$, since $z$ is not private. For $r=2$ the program runs through all unordered pairs of types, and for pair labels through all $u\le p_x$, $v\le p_y$ with $u+v\le s-3$. For $s=4$ and $r=3$ it runs through all triples of types. In all other cases it uses the smallest contribution of a hit, or of a hit of closed degree four. There are $35{,}104$ comparisons of rational numbers. The least result for each hit after the first is $\frac{2479}{2100000}$.
+
+\lead{Changing the scale.} A payment that starts at $I$ is divided by $L(c(I))$. Suppose that it moves $h$ vertices and arrives at $J$. Multiply the account at $J$ by $L(c(J))$. Then the payment appears with the factor $L(c(J))/L(c(I))$. Except in exchange (ii), every removed vertex $x$ has an inserted neighbour. These two vertices are not available for $J$, and every vertex that becomes available lies in $N[x]$ for some removed $x$. So at most $8h$ vertices become available, and $c(J)\le c(I)+8h/k$. As $L(x+y)\le L(x)L(y)$ for $x,y\ge0$, the factor is at most $L(8h/k)$. For a circuit the payment has the additional factor $1/h$, where $2\le h\le k$. The function $L(8h/k)/h$ is convex in $h$ and at most $\frac{1.102}2$ at both ends. So the bounds for circuits hold with the factor $1.102$. For two or three vertices, $L(\frac{16}{99})\le1.102$ and $L(\frac{24}{99})\le1.16$. In exchange (ii) no vertex becomes available: the removed vertex $x$ was a hit only of $z$, which keeps two hits, and of its private neighbours, which are now equal or adjacent to $y$. The vertex $x$ itself is adjacent to $y$. So the factor is at most one. These are the factors in (a), (b) and (c).
+
+Finally we compare $L(c)h_z(c)$ with its value at $c=0$. Put $L_0(c)=(1+\frac c3)(1+\frac c{10})=L(c)-\frac c{15}$. Then for $s\ge3$
+\[
+ \frac{L_0(c)}{s+c}=\frac1s+\frac c{30}+\frac{c(s-3)(10-s)}{30s(s+c)},\qquad\text{and}\qquad \frac{L_0(c)}{2+c}\ge\frac{11}{30}+\frac c{30}.
+\]
+So $L_0(c)h_z(c)$ is at least its value at $c=0$, with $\frac{11}{30}$ for hits of closed degree two, plus $c\bigl(\frac{r-2}{30}+\sigma_s(c)\bigr)\ge c(r-1)\sigma_s(c)$. In addition
+\[
+ h_z(c)\ \ge\ (r-1)\Bigl(\frac{2-e}{10+c}+\frac e{s-1+c}-\frac1{s+c}\Bigr).
+\]
+For $e=0$ this follows from $s\le10$, and for $e=1$ from the hit of smaller closed degree. Multiply by $\frac c{15}$ and add. After division by $L(c)$ the account of $z$ is at least $(r-1)\psi_{s,e}(c)$. Summing over all $I$ and $z$ cancels the payments. This proves Theorem~4.1.\pmark
+
+\parttitle{5}{Proof of Theorem 1.1}
+\lead{Numbers of available vertices.} Let $k<m$ and let $G$ have $n$ vertices. By Theorem~1.4 we may assume $n\le20k-11$. Let $K$ be an independent $(k+1)$-set. It has $n-|N[K]|$ available vertices, where $N[K]=\bigcup_{x\in K}N[x]$ has at most $10(k+1)$ elements. If there are no clique components, every element of $K$ has a neighbour, and a vertex outside $K$ has at most nine neighbours in~$K$. So $|N[K]|\ge q(k+1)$ with $q=\frac{10}9$, and
+\begin{equation}\tag{18}
+ \frac{n-10(k+1)}k\ \le\ u(K)\ \le\ \frac{n-q(k+1)}k\ \le\ 20-q-\frac{11+q}k .
+\end{equation}
+
+\lead{Graphs without clique components.} Let $k\ge99$. We use Lemma~3.4 with $i=2$ and Theorem~4.1. For the losses (9) note that $0\le p_x\le9$, so
+\[
+ \sum_{\{x,y\}\subset K}|p_x-p_y|=\sum_{j=1}^9|\{x:p_x\ge j\}|\cdot|\{x:p_x<j\}|\ \le\ \tfrac94(k+1)^2 .
+\]
+So it is enough that every $x\in K$ gives $\varphi(u)=\frac{9(k+1)}{4k^2}g_2(u)$, and Lemma~3.3 provides
+\[
+ \Delta_{s,e}(u)=\frac{9(k+1)}{4k^2}\bigl((s-1)g_2(u)+u\,g_2(u-2\delta)+e\max(8+u,2u)\,g_2(u-\delta)\bigr).
+\]
+To verify (13) let $v=u+\delta$. In $\psi_{s,e}(c)/c$ we use $\sigma_s(c)\ge\sigma_s(u)$ and $s+c\ge s+u$ and replace all other $c$ by $v$. It is enough that
+\begin{equation}\tag{19}
+\begin{aligned}
+ \frac{k-1}{k\,L(v)}\Bigl(\sigma_s(u)+\frac1{15}\Bigl(\frac{2-e}{10+v}+\frac e{s-1+v}-\frac1{s+u}\Bigr)+\frac{\rho_{s,e}}v\Bigr)&\\
+ {}-\frac{2e}k\,g_2(u-2\delta)&\ \ge\ \Delta_{s,e}(u)
+\end{aligned}
+\end{equation}
+for the values of $u$ allowed by (18), where the sum of the terms in the inner bracket without $\rho$ is positive. The left side is nondecreasing in $k$ and the right side is nonincreasing. So for all ranks from $k_0$ to $k_1$ it is enough to check (19) at $k=k_0$ for $u$ between $0$ and the last bound in (18) at $k=k_1$. The program does this for the ranks from $99$ to $173$, and for all ranks from $174$ with $0\le u\le20-q$. For each $s$ and $e$ it divides the interval into rational subintervals, and on each of them it replaces every factor by its value at the unfavourable end. This proves part (a). For $k=98$ the inequality (19) fails for some small~$u$.
+
+For part (b) let $n\ge1{,}950$ be the order of the core. Then $(2k-1)\cdot10\le n$ for $k\le98$, and Theorem~1.4 applies. For $k\ge99$ use (a). Lemma~2.1 restores the clique components.
+
+\lead{With clique components.} Let $G$ consist of a core and any number of clique components of one order $a\le10$. We claim that (1) holds for every $k$ if $G$ has $n\ge n_a$ vertices, with
+\begin{center}\small
+\begin{tabular}{@{}crrrrrrrrrr@{}}\toprule
+$a$&1&2&3&4&5&6&7&8&9&10\\\midrule
+$n_a$&11119&6150&4350&2950&2030&2750&3730&4930&6210&7570\\
+stages&9&1&1&1&3&4&3&2&2&1\\\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{3}{Orders from which (1) holds for a core together with cliques of order $a$, and the numbers of stages in the check of (19).}
+Again we may assume $n\le20k-11$, so $k\ge103$. The bounds (18) hold with $q=1$ for $a=1$ and $q=\frac{10}9$ for $a\ge2$. Vertices with several hits, their hits, and private neighbours with a different closed degree lie in the core. So Theorem~4.1 and Lemma~3.2 hold without change, where the vertex $j$ in the proof of Lemma~3.2 may lie outside the core. Only the losses (9) are different. Let $K$ contain $h$ vertices of the core. An element of $K$ outside the core has closed degree $a$ and $a-1$ private neighbours, and pairs of such elements lose nothing. For $i\le j$ put $g_{ij}(u)=(i+u)^{-2}-(j+u)^{-2}$ and
+\[
+ \gamma_b(u)=\max\bigl\{\tfrac94g_{2,10}(u),\ (b-a)_+\,g_{a,10}(u),\ (a-1)\,g_{2,\max(2,a)}(u)\bigr\}.
+\]
+The pairs in the core lose at most $\frac94h^2g_{2,10}(u)/k^2$. A pair of $x$ in the core and an element outside loses only if $s_x-a$ and $p_x-(a-1)$ have the same sign. For $s_x>a$ the loss is at most $(p_x-a+1)g_{a,10}(u)/k^2$, and for $s_x<a$ at most $(a-1)g_{2,a}(u)/k^2$. So all losses are covered if every $x\in K$ in the core gives $\frac{k+1}{k^2}\gamma_9(u)$ if $p_x\le8$, and $\frac{k+1}{k^2}\gamma_{10}(u)$ if $p_x=9$. In the second case the nine private neighbours are not pairwise adjacent, since otherwise $N[x]$ would be a clique component. So $x$ is in case 2 of the proof of Lemma~3.3. All moves in that proof start in the core and remain in it, apart from the choice of $j$, and we obtain
+\[
+ \Delta_{s,e}(u)=\frac{k+1}{k^2}\bigl((s-1)\gamma_9(u)+u\,\gamma_{10}(u-2\delta)+e\max(8+u,2u)\,\gamma_9(u-\delta)\bigr).
+\]
+With this right side, (19) has to be checked for all $k$ with $20k-11\ge n_a$ and all $u$ that (18) allows for some $n$ from $n_a$ to $20k-11$. The program divides these ranks into stages, given in \lean{local.py}. For the ranks from $k_0$ to $k_1$ it checks (19) at $k=k_0$, for $u$ from $\max(0,\frac{n_a-10(k_1+1)}{k_1})$ to the last bound in (18) at $k=k_1$. The last stage has no upper end, and $u$ runs through $[0,20-q]$. Together with part (a) there are $16{,}345$ subintervals. This proves the claim.
+
+For part (c), let $n'_a$ be the number of vertices in the core and in the clique components of order $a$ together. If $n'_a\ge n_a$, then (1) holds for this subgraph by the claim, and Lemma~2.1 restores the other cliques. As $\sum_an'_a\ge|G|$ and
+\[
+ \sum_{a=1}^{10}(n_a-1)=51{,}779 ,
+\]
+this happens for some $a$ if $|G|\ge51{,}780$. Part (d) is Lemma~2.4.\pmark
+
+\parttitle{6}{Degrees four to nine}
+We prove Theorem~1.2. So the closed degrees are between five and ten, there are no clique components, $4\le k<m$ and $n<20k-10$. In Lemma~3.4 we take $\mathcal U=[0,20]$.
+
+\subsection*{6.1. Ranks from 22}
+No circuits are needed. For $r\ge2$ hits
+\[
+ h_z(c)\ \ge\ (r-1)\,\psi_{s,e}(c),\qquad \psi_{s,e}(c)=\frac{2-e}{10+c}+\frac e{s-1+c}-\frac1{s+c}.
+\]
+Division by $c$ gives
+\[
+ \frac{\psi_{s,e}(c)}c=\frac1{(5+c)(10+c)}+\frac{s-5}{c(5+c)(s+c)}+\frac{e(11-s)}{c(s-1+c)(10+c)},
+\]
+which decreases with $c$. In (9) we have $p_x=s_x-1-\beta_x$, where $\beta_x$ is the number of neighbours of $x$ with several hits. The closed degrees take values between $5$ and $10$, and $\sum_{x\in K}\beta_x=\sum_zr_z\le2\sum_z(r_z-1)$, with sums over the $z$ with several hits. So
+\[
+ \sum_{\{x,y\}\subset K}|p_x-p_y|\ \le\ \tfrac54(k+1)^2+2k\sum_z(r_z-1).
+\]
+The last sum is paid directly at the vertices $z$. For the first we use (11). In Lemma~3.4 with $i=5$ we can therefore take
+\[
+ \Delta_{s,e}(u)=\frac2kg_5(u)+\frac{5(k+1)}{4k^2}\Bigl((s-1)g_5(u)+\bigl(u+e(8+\tfrac u2)\bigr)g_5(u-2\delta)\Bigr),
+\]
+where $g_5(x)$ is replaced by $g_5(0)$ for $x<0$. This is allowed because $c$ and $u$ are never negative. For $s=5$ only $e=0$ occurs. The left side of (13), evaluated at $c=u+\delta$ in the first term and at $c=u$ in the second, is nondecreasing in $k$, and $\Delta$ is nonincreasing. At $k=22$ the inequality is checked on $[0,20]$ with $525$ subintervals.\pmark
+
+\subsection*{6.2. Insertion weights}
+For $4\le k\le21$ we give each available vertex a weight that depends on its closed degree and on those of all elements of~$I$.
+
+\wlem{6.1}
+Let $0<k<m$ and $q=(k+1)b_{k+1}/b_k$. For a list $S$ of $k$ positive integers and an integer $y>0$ let
+\[
+ w(S;y)=\frac{k+1}{b_k}\,[z^k]\ \frac{B(z)}{1+yz}\int_0^1\prod_{x\in S}\frac{\tau+xz}{1+xz}\,d\tau .
+\]
+Then for every list $S$ of length $k$ and every list $U$ of length $k+1$
+\[
+ \sum_{i=1}^ms_i\,w(S;s_i)-\sum_{x\in S}x\,w(S;x)=q,\qquad \sum_{y\in U}w(U-y;y)=k+1 .
+\]
+\upr
+
+\pf Let $\Pi=B(z)\prod_{x\in S}\frac{\tau+xz}{1+xz}$. The integrand of the left side of the first formula is $\partial_z\Pi-\sum_{x\in S}x\Pi/(\tau+xz)$. Each factor $\tau+xz$ is homogeneous of degree one in $(z,\tau)$, so the subtracted sum is $(k\Pi-\tau\partial_\tau\Pi)/z$. The coefficient of $z^k$ of the difference is $[z^{k+1}]\bigl((k+1)\Pi-k\Pi+\tau\partial_\tau\Pi\bigr)=[z^{k+1}]\partial_\tau(\tau\Pi)$. Integration over $\tau$ gives $b_{k+1}$. In the second formula the sum of the integrands is $\partial_\tau$ of $B(z)\prod_{x\in U}\frac{\tau+xz}{1+xz}$. At $\tau=1$ the coefficient of $z^k$ is $b_k$, and at $\tau=0$ it is zero.\pmark
+
+If $S$ belongs to $k$ different slots and $y$ to another one, then $w(S;y)$ is $k+1$ times the mean of $\one_{\{y\notin T\}}/(1+|S\setminus T|)$, where $T$ is a set of $k$ slots chosen with probability proportional to the product of its elements. In general these weights can be negative.
+
+\wlem{6.2 (weights and hits)}
+Let $w_I(v)$ be numbers for all independent $k$-sets $I$ and all vertices $v$ such that
+\[
+ \sum_vw_I(v)-\sum_{u\in I}s_uw_I(u)\ge q,\qquad \sum_{v\in K}w_{K\setminus v}(v)\le k+1
+\]
+for all independent $I$ and $K$ with $|I|=k$ and $|K|=k+1$. Then (1) holds at $k$ if
+\begin{equation}\tag{20}
+ \sum_I\ \sum_{v:\,r_v\ge1}E_v(I)\ \ge\ 0,\qquad E_v(I)=\sum_{u\in I\cap N[v]}w_I(u)-w_I(v).
+\end{equation}
+\upr
+
+\pf The second condition gives $(k+1)a_{k+1}\ge\sum_I\sum_{v\text{ available}}w_I(v)$. The inner sum equals $\sum_vw_I(v)-\sum_{u\in I}s_uw_I(u)+\sum_{r_v\ge1}E_v(I)$. So $(k+1)a_{k+1}\ge qa_k$.\pmark
+
+We use $w_I(v)=w(S;s_v)$, where $S$ is the list of closed degrees of $I$. By Lemma~6.1 both conditions hold with equality, as $\sum_vw(S;s_v)$ is the sum of $s_iw(S;s_i)$ over the slots. Write $W_i=w(S;i)$. For $5\le j<i\le10$ let $e_{ij}\ge0$ be an upper bound for
+\[
+ \frac1{i-j}\bigl(w(S;j)-w(S;i)-w(S';j)+w(S';i)\bigr),\qquad S'=S-i+j,
+\]
+over all lists $S$ of $k$ integers between $5$ and $10$ that contain $i$. Put $e_{ij}=0$ for $i\le j$ and $d_i=(i-2)\max_je_{ij}$.
+
+\wlem{6.3}
+Let $4\le k<m$. Suppose that for every list $S$ of $k$ integers between $5$ and $10$ and every $s$ between $5$ and $10$
+\begin{gather}
+ 2W_i-W_s\ \ge\ 2e_{si}\,\frac{n-s+8(k-2)}{k-1}\qquad(i\in S),\tag{21}\\
+ W_i\ge d_i\quad(i\in S),\qquad \sum_{i\in S_0}(W_i-d_i)\ge W_s\quad\text{for all sublists $S_0\subset S$ of length three.}\tag{22}
+\end{gather}
+Then (1) holds at $k$.\upr
+
+\pf Let $u$ be private to $x\in I$. If $s_x=s_u$, then $E_u=0$. Otherwise replace $x$ by $u$, which reverses the roles. For $s_x=i>j=s_u$ the two values of $E$ have a sum of at least $-(i-j)e_{ij}$. Choose $i-j$ vertices $y$ in $N[x]\setminus N[u]$ and give each a share of $e_{ij}$. They are neighbours of $x$ and not in $I$.
+
+If $y$ has only the hit $x$, replace $x$ and a uniformly random other element of $I$ by $u,y$. If $y$ has exactly two hits, replace both of them by $u,y$. In both cases charge $x$, which now has exactly the hits $u$ and $y$. If $y$ has at least three hits, charge $y$ directly.
+
+A vertex with at least three hits is only charged directly. A hit $x$ of closed degree $i$ causes charges for at most $i-2$ vertices $u$, so at most $d_i$. This is covered by (22). Now let $x$ have closed degree $s$ and exactly two hits. Suppose that one of them, of closed degree $i$, is $u$. The other is $y$, and the second removed vertex is outside $N[x]$. In the second kind of exchange it is a neighbour of $y$, which leaves at most $8$ possibilities. In the first kind it is not, and it counts only with the fraction $\frac1{k-1}$. So the charge for this hit is at most $e_{si}\frac{(n-s-8)+8(k-1)}{k-1}$, and (21) is twice the inequality that is needed for each of the two hits.\pmark
+
+\lead{Reduction to finitely many tests.} For fixed $k$ let $P_{S,i}(z)=\frac1{1+iz}\int_0^1\prod_{x\in S}\frac{\tau+xz}{1+xz}d\tau$. We test (21) and (22) for the numbers
+\[
+ W_i=(k+1)[z^r](1+5z)^{r+l}P_{S,i}(z)\qquad(0\le r\le k,\ l\in\{1,2\})
+\]
+instead of $w(S;i)$, with the bounds $e_{ij}$ formed from the same numbers, and with $n$ replaced by $10(k+1)$ for $l=1$ and by $20k-10$ for $l=2$. This is sufficient. Both conditions are preserved under sums with nonnegative coefficients, if the bounds $e_{ij}$ are added in the same way. For $m=k+1$ let $l=1$, so $n\le10(k+1)$. Otherwise let $l=2$. Write $k+l$ of the factors of $B$ as $(1+5z)+(s_i-5)z$ and expand. The product of the other factors has nonnegative coefficients. A term with $j$ factors $(s_i-5)z$ and with $z^h$ from the other factors asks for the coefficient of $z^r$ in $(1+5z)^{r+l+h}P_{S,i}$, where $r=k-j-h$. By
+\[
+ [z^r](1+5z)^{r+l+h}P=[z^r](1+5z)^{r+l+h-1}P+5[z^{r-1}](1+5z)^{(r-1)+l+h}P
+\]
+and induction this is a sum of numbers with $h=0$, with nonnegative coefficients.
+
+The program tests all $295{,}926$ lists $S$ for $4\le k\le21$, with all $r$ and $l$. For $k>4$ it checks the stronger condition $3(W_i-d_i)\ge W_s$ for $i\in S$ in place of (22). For $k=4$ it uses the three smallest values of $W_i-d_i$. The computation uses integers only, after multiplication by the least common multiple of $1,\dots,k+1$. All tests hold. This proves Theorem~1.2, since the ranks $k\le3$ are covered by Lemma~2.4.\pmark
+
+\lead{Limits of these weights.} The conditions fail for a larger range of degrees. If the slots are $k-1$ times $4$, one $5$ and one $10$, then $w(S;10)<0$ for $S=(4,\dots,4,10)$ and every even $k\ge18$. Division of polynomials shows that this weight has the sign of
+\[
+ \frac54+\frac{k+\frac35-(-1)^k\,\frac35\,(\frac32)^k}{2k(k+1)} .
+\]
+This does not contradict (1).
+
+\parttitle{7}{Two degrees}
+We prove Theorem~1.3. If all closed degrees in the core are equal to $s$, then every $k$-set has at least $n-ks$ available vertices, with equality in the union of cliques. So let there be $sm_1$ vertices of closed degree $s$, called \emph{small}, and $s'm_2$ of closed degree $s'>s$, called \emph{large}, with $m_1,m_2\ge1$. Put
+\[
+ d=s'-s,\qquad x=\frac ds,\qquad m=m_1+m_2,\qquad\theta=\frac{x^2}{(m+x)(m-1)} .
+\]
+For $k\le2$ the inequality (1) was shown in the proof of Lemma~2.4, for all degrees. So let $3\le k<m$, and for $s'\le10$ even $k\ge4$. We use Lemma~6.2 with weights that depend on the number $h$ of large vertices in $I$, namely $U_h$ for large and $V_h$ for small vertices. Put $T_h=V_h-U_h$.
+
+\subsection*{7.1. The weights}
+\wlem{7.1}
+Let $x\le1$, or $m-1\ge x(1+2x)$. There are numbers $U_h,V_h$ for $0\le h\le k$ with
+\begin{align}
+ s'(m_2-h)U_h+s(m_1-k+h)V_h&\ge q&&(0\le h\le k),\tag{23}\\
+ hU_{h-1}+(k+1-h)V_h&\le k+1&&(0\le h\le k+1),\tag{24}\\
+ 0<U_h\le1\le V_h&\le(1+x)U_h&&(0\le h\le k),\tag{25}\\
+ T_h-T_{h-1}\le(k-1)\theta,\qquad 0&\le V_h-V_{h-1}\le\tfrac{x(1+x)}m&&(1\le h\le k).\tag{26}
+\end{align}
+If $T_h>T_{h-1}$ and $x\le1$, then also $(2k-h)U_h\ge k-h(k-h)\theta$.\upr
+
+In (24) the undefined $U_{-1}$ and $V_{k+1}$ have the factor zero. Conditions (23) and (24) are those of Lemma~6.2.
+
+\pf Let $\alpha=\max(0,k-m_1)$ and $\beta=\min(m_2,k)$, so $\alpha<\beta$. Put $P_h=s'(k-h)(m_2-h)$ and $Q_h=sh(m_1-k+h)$. Choose $k$ slots with probability proportional to the product of their orders. Let $\pi_h$ be the probability that $h$ of them are large, which is positive exactly for $\alpha\le h\le\beta$, and let $\mu$ be the mean of~$h$. Counting available vertices gives $q=sm_1+s'm_2-sk-d\mu$. We solve
+\begin{equation}\tag{27}
+ P_hg_h-Q_hg_{h-1}=d(\mu-h)\qquad(\alpha\le h\le\beta).
+\end{equation}
+Since $Q_\alpha=0$, the equations with $h<\beta$ determine $g_\alpha,\dots,g_{\beta-1}$. The last one, with $P_\beta=0$, follows by multiplication with $\pi_h$ and summation, because $\pi_hP_h=\pi_{h+1}Q_{h+1}$.
+
+\emph{Bounds.} Subtracting consecutive equations gives, for $\alpha\le h<\beta$,
+\begin{equation}\tag{28}
+ \bigl(sm+d(m_2+k-2h-1)\bigr)g_h-P_{h+1}(g_{h+1}-g_h)+Q_h(g_h-g_{h-1})=d,
+\end{equation}
+where terms with the factor $P_\beta$ or $Q_\alpha$ are absent. At a minimum of $g$ this shows $g\ge0$. Let $\phi_h=x/(m+x(k-h))$. With $\phi$ in place of $g$ the left side of (28) is at least
+\[
+ d+\frac{sx^2(m_2-h-1)(m-k+h+1)}{(m+x(k-h))(m+x(k-h-1))}\ \ge\ d .
+\]
+At a maximum of $g-\phi$ we see $g_h\le\phi_h$, and in particular $g_h\le x/(m+x)$. For $z_h=g_{h+1}-g_h$ a second subtraction gives
+\[
+ 2\bigl(s(m-1)+d(m_2+k-2h-3)\bigr)z_h-P_{h+2}(z_{h+1}-z_h)+Q_h(z_h-z_{h-1})=2dg_h
+\]
+for $\alpha\le h\le\beta-2$. Hence $z\ge0$, the maximum of $g$ is $g_{\beta-1}$, and $z_h\le\sigma:=xg_{\beta-1}/(m-1)\le\theta$.
+
+\emph{Other values of $h$.} Continue $g$ linearly to the left down to $h=0$ with slope $\theta$, and to the right up to $h=k-1$ with slope~$\sigma$. Then replace negative values on the left by zero. We claim
+\begin{equation}\tag{29}
+ P_hg_h-Q_hg_{h-1}\le d(\mu-h)\qquad(0\le h\le k).
+\end{equation}
+For the linear continuation, (27) and (28) show that the right side minus the left side at $h=\alpha-1-j$ with $j\ge0$, where $k=m_1+\alpha$, is
+\[
+ (j+1)\Bigl(P_{\alpha+1}(\theta-z_\alpha)+(j+2)\bigl(s(m-1)\theta-dg_\alpha+d(m-\alpha+j)\theta\bigr)\Bigr),
+\]
+and at $h=\beta+1+j$, where $\beta=m_2$, it is
+\[
+ (j+1)\Bigl(Q_{\beta-1}(\sigma-z_{\beta-2})+(j+2)\bigl(s(m-1)\sigma-dg_{\beta-1}+d(k-h)\sigma\bigr)\Bigr).
+\]
+All terms are nonnegative, since $s(m-1)\theta=dx/(m+x)$ and $s(m-1)\sigma=dg_{\beta-1}$.
+
+If $x\le1$, then no value is negative. Indeed, for $\alpha>0$ equation (28) gives $g_\alpha\ge x/(m+x(m-\alpha-1))$, which is at least $\alpha\theta$ because $\alpha\le m-2$. If $x>1$, then (29) has to be checked again for the $h$ such that $g_h$ or $g_{h-1}$ was replaced. For $h=\alpha$ nothing changes, since $Q_\alpha=0$. For $h<\alpha$ we have $g_{h-1}=0$ or $h=0$. If $g_h=0$ as well, (29) is clear, as $h<\mu$. Otherwise $0<g_h\le\theta$. The function $F(h)=P_h-Q_h$ is a convex quadratic polynomial with mean zero under $\pi$, so $F(\mu)\le0$. As $Q_h\le0$ we get
+\[
+ P_h\le F(h)-F(\mu)=(\mu-h)\bigl(sm+d(m_2+k-\mu-h)\bigr)\le sm(1+2x)(\mu-h),
+\]
+and $m(1+2x)x\le(m+x)(m-1)$ gives $P_h\theta\le d(\mu-h)$.
+
+The continued values satisfy $0\le g_h\le x/m$, and their increments are between $0$ and $\theta$. On the left $g_h\le\phi_h$ remains true, because the increments of $\phi$ there are at most~$\theta$. On the right put $j=h-\beta+1\le m-1$. Then
+\[
+ g_h=g_{\beta-1}\Bigl(1+\frac{xj}{m-1}\Bigr)\le\frac x{m+x(j+1)}\Bigl(1+\frac{xj}{m-1}\Bigr)\le\frac xm .
+\]
+
+\emph{Weights.} First let $U_h=1-(k-h)g_h$ and $V_h=1+hg_{h-1}$. Then (23) is (29), equality holds in (24), and $U_h\le1\le V_h$. Since
+\[
+ T_h-T_{h-1}=(k-h)(g_h-g_{h-1})+(h-1)(g_{h-1}-g_{h-2}),\quad V_h-V_{h-1}=g_{h-1}+(h-1)(g_{h-1}-g_{h-2}),
+\]
+(26) holds. For $h<\beta$ we have $(1+x)U_h-V_h\ge x-(k+x(k-h))g_h\ge0$ by $g_h\le\phi_h$, and for $h=k$ the same follows from $g_{k-1}\le x/m$.
+
+If (25) fails, let $j$ be the first index with $V_j>(1+x)U_j$. Then $\beta=m_2\le j<k$. For every $h\ge j$ replace $(U_h,V_h)$ by $(V_j/(1+x),V_j)$. The left side of (23) is then $s(m-k)V_j\ge s(m-k)V_{m_2}=q$ for $h\ge j$, with the original $V_{m_2}$, where the last equation is (27) at $h=m_2$. In (24) nothing changes for $h\le j$, and for $h>j$ the left side decreases with $h$. So it suffices to consider $h=j+1$. By the equality at $j$ the claim is $(j+1)V_j/(1+x)\le jU_{j-1}+V_j$. If $j=m_2$, then $V_j\le(1+x)U_{j-1}$ follows from $g_{j-1}\le\phi_{j-1}$ and $k+1\le m$. If $j>m_2$, then $V_{j-1}\le(1+x)U_{j-1}$, and it is enough that $j(V_j-V_{j-1})\le xV_j$. This holds because $V_j-V_{j-1}=g_{j-1}+(j-1)\sigma$, $\sigma\le xg_{j-1}/(m-1)$ and $jg_{j-1}\le x$. In (26) the replacement decreases the increment of $T$ at $j$ and makes all later increments zero.
+
+If $T_h>T_{h-1}$, then $V_h=1+hg_{h-1}$ and $U_h\ge1-(k-h)g_h$ in all cases. For $h=k$ the last claim is $U_k\ge1$. For $h<k$ and $x\le1$ we have $2U_h\ge V_h\ge1+h(g_h-\theta)$, and multiplication by $k-h$ gives the claim.\pmark
+
+\lead{What has to be paid.} In (20) a vertex with one hit contributes zero if it has the same closed degree as the hit. Call $(u,v)$ a \emph{bad pair} of $I$ if $u\in I$ is large and $v$ is small and private to $u$. Then $E_v=-T_h$. Replacing $u$ by $v$ gives a private pair in the other direction with $E_u=T_{h-1}$, and all such pairs arise. So it is enough that the vertices with several hits pay
+\[
+ c_h=\max(0,\,T_h-T_{h-1})
+\]
+for each bad pair. If $z$ has $i$ large and $j$ small hits, $i+j\ge2$, then $E_z=iU_h+jV_h-U_h$ or $E_z=iU_h+jV_h-V_h$, according to whether $z$ is large or small. We call this its \emph{budget}. We put $c_h=0$ outside $1\le h\le k$.
+
+\subsection*{7.2. Ratio at most two}
+Let $x\le1$, so $m\ge4$ and $k\ge3$. Let $(u,v)$ be a bad pair of $I$. Choose $d$ elements $z$ of $N[u]\setminus N[v]$ and give each a share $c_h/d$.
+
+1. If $u$ is the only hit of $z$, divide the share equally among the $k-1$ other vertices $y\in I$. Replace $u,y$ by $v,z$. In the result, $u$ pays.
+
+2. If $z$ is small and has exactly two hits $u,y$, and $y$ is large, replace $u,y$ by $v,z$. In the result, $u$ pays the whole share.
+
+3. Otherwise $z$ has at least two hits, and $z$ pays.
+
+In the first two cases the result is an independent $k$-set in which $u$ has exactly the hits $v$ and $z$. The result, $u$ and $v$ determine $z$, and together with $y$ they determine~$I$.
+
+\emph{Costs.} In the third case a vertex pays for each large hit $u$ at most $\mathcal C=s'c_h/d$. In the first two cases $y\notin N[u]$, so for given $u$ and $v$ there are at most $sm_1+s'm_2-s'\le s'(m-1)$ choices of $y$. In the second case $z$ is small and $y\in N[z]$, which leaves at most $s$ choices. By (26) a share is at most $(k-1)\theta/d$. Hence a large vertex with exactly two hits $v,z$, where $v$ is small, pays for the exchanges that lead to it with this $v$ at most
+\[
+ \mathcal M=\frac{s'(m-1)\theta}d\ \text{ if $z$ is large},\qquad \mathcal M'=\mathcal M+\frac{(k-2)s\theta}d\ \text{ if $z$ is small}.
+\]
+We have $\mathcal M=x(1+x)/(m+x)\le2/(m+1)$, and $s\theta/d$ and $\theta$ are at most $1/(m^2-1)$. With $k\le m-1$ and $m\ge4$ this gives
+\[
+ \mathcal C\le\frac{2(k-1)}{m^2-1}\le\frac12,\qquad \mathcal C+\mathcal M\le\frac{4m-6}{m^2-1}\le1,\qquad \mathcal M'\le\frac{3m-5}{m^2-1}\le\frac12 .
+\]
+Moreover $U_h\ge\frac12\ge\mathcal C$ by (25). We also need
+\begin{equation}\tag{30}
+ U_h\ge2\mathcal C\ \text{ if }h\ge2,\qquad U_h\ge3\mathcal C\ \text{ if }h\ge3 .
+\end{equation}
+This is clear if $c_h=0$. Otherwise the last claim of Lemma~7.1 gives $(2k-h)U_h(m^2-1)\ge k(m^2-1)-k^2/4$, and $m^2-1\ge k^2+2k$. So (30) follows from
+\[
+ k^3+\tfrac74k^2\ \ge\ 8(k-1)^2,\qquad k^3+\tfrac74k^2\ \ge\ 6(k-1)(2k-3)\qquad(k\ge3).
+\]
+
+\emph{Balance.} Let $z$ have $i$ large and $j$ small hits, $i+j\ge2$. Note that $i\le h$.
+
+(a) Let $z$ be large with $i+j=2$. For $j=2$, $E_z=2V_h-U_h\ge1\ge2\mathcal M'$. For $j=1$, $E_z=V_h\ge1\ge\mathcal C+\mathcal M$. For $j=0$, $E_z=U_h\ge2\mathcal C$.
+
+(b) Let $z$ be large with $i+j\ge3$. Then $z$ pays at most $i\,\mathcal C$. If $j\ge1$, then $E_z\ge iU_h\ge i\,\mathcal C$. If $j=0$, then $E_z=(i-1)U_h\ge3(i-1)\mathcal C\ge i\,\mathcal C$.
+
+(c) Let $z$ be small. Then $z$ pays at most $i\,\mathcal C$. If $j\ge1$, then $E_z\ge iU_h\ge i\,\mathcal C$. If $j=0$ and $i\ge3$, then $E_z\ge(i-2)U_h\ge3(i-2)\mathcal C\ge i\,\mathcal C$. If $j=0$ and $i=2$, then $E_z=2U_h-V_h\ge0$, and $z$ pays nothing by the second rule.
+
+This proves Theorem~1.3 for $s'\le2s$.\pmark
+
+\subsection*{7.3. Larger ratios}
+Let $s'\le10$ and $s'>2s$. Then $s\in\{2,3,4\}$, and there are twelve pairs: $s'\ge5$ for $s=2$, $s'\ge7$ for $s=3$, and $s'\ge9$ for $s=4$. Let $4\le k<m$. We write
+\[
+ \tau=k-1,\qquad J=sm_1+s'm_2-s',\qquad X_h=\frac{J\max(c_h,c_{h+1})}{d\tau},\qquad Y_h=\frac{(s'-2)c_h}d .
+\]
+The difficulty is that a small vertex with two large hits can have a negative budget. For $s=2$ a small vertex has only one neighbour, for $s=3$ exactly the two hits, and for $s=4$ one more neighbour.
+
+\lead{Private switches.} For each bad pair $(u,v)$ we give shares, $d$ units of $c_h/d$ in total, to neighbours $z\ne v$ of $u$ that are not adjacent to $v$. At least $d$ such neighbours exist. If $z$ has only the hit $u$, replace $u$ and a uniformly random other element $y$ of $I$ by $v,z$. If $z$ has exactly two hits $u,y$, both large, and is large or $s=3$, do the same with this $y$. In both cases $u$ is charged, with $v$ as a mark. For a given mark, there are at most $J$ possible $y$, each with fraction $\frac1\tau$, and at most $s_z-2$ of them are hits of $z$ and count fully.
+
+\lead{Tests.} In each of the three cases below we define four costs at the level $h$ of the set in which they are paid. At a vertex with several hits, $D_h$ bounds the direct charges for each large hit. At a large vertex with exactly two hits, $M_h$ bounds the charges with a small hit as mark if the other hit is large. If both hits are small, $L_h$ bounds the charges for each mark, and $Z_h$ those from circuits. We require, whenever the hits in question are possible,
+\begin{equation}\tag{31}
+\begin{gathered}
+ 2U_h\ge3D_h\ (h\ge3),\qquad U_h\ge D_h\ \text{ and }\ V_h\ge D_h+M_h\ (1\le h<k),\\
+ 2V_h-U_h\ge2L_h+Z_h\ (h\le k-2).
+\end{gathered}
+\end{equation}
+These cover a large vertex with at least three hits, all large, since $(i-1)U_h\ge\frac23iU_h$. They cover mixed pairs and two small hits. If a large or small vertex has $i$ large hits and further small hits, and does not have two hits in all as just treated, its budget is at least $iU_h$, which covers $iD_h$ if there are no other charges. What remains is mentioned in each case.
+
+\lead{Small vertices of degree one ($s=2$).} The small neighbours of $u$ have only the neighbour $u$, so they are private. If $u$ has $p$ of them, give the $p-1$ others equal shares of at most $\frac43$ units each for the bad pair $(u,v)$, and divide the rest equally among the $s'-1-p$ large neighbours. Each large neighbour gets at most one unit for each pair, and in total at most
+\[
+ \varrho=\max_{1\le p\le s'-2}\frac{p\,(d-\frac43(p-1))_+}{s'-1-p}
+\]
+units from $u$. No small vertex has several hits, and at a large vertex with exactly two hits, both large, nothing is paid directly. So we can take
+\[
+ D_h=\frac{\varrho c_h}d,\qquad M_h=X_h+\frac{\tau-1}\tau Y_{h+1},\qquad L_h=\tfrac43X_{h+1},\qquad Z_h=0 .
+\]
+Here and below the level before a switch is $h$ or $h+1$ if $z$ is large, and $h+1$ or $h+2$ if $z$ is small, because $u$ is large and $v$ is small.
+
+\lead{Small vertices of degree two ($s=3$).} Let $\varepsilon_h=\max(0,V_h-2U_h)$ for $2\le h\le k$ and $\varepsilon_h=0$ otherwise. We call a small vertex with two large hits \emph{exceptional}. Its budget is at least $-\varepsilon_h$, and all its neighbours are in~$I$. Let the exceptional vertices be the edges of a multigraph on $I$, with $f$ edges on $\nu$ vertices that are not isolated. The other neighbours of these vertices are counted $(s'-1)\nu-2f$ times, and
+\begin{equation}\tag{32}
+ d\,f=\bigl((s'-1)\nu-2f\bigr)+(s'-1)(f-\nu).
+\end{equation}
+So the deficit $f\varepsilon_h$ is covered as follows. Each neighbour $z$ of a vertex $u$ of the multigraph that is not exceptional gets the charge $\varepsilon_h/d$. If $z$ has several hits, it pays directly. If $u$ is its only hit, fix an exceptional neighbour $v$ of $u$ and replace the two hits of $v$ by $v$ and $z$. Now $u$ pays, with mark $v$. The other neighbour of $v$ is determined, so there is at most one such charge for each mark. Next, the multigraph contains at least $f-\nu$ cycles by Lemma~4.2. For each of them replace its vertices by its edges, and let the removed vertices share $(s'-1)\varepsilon_h/d$ equally. From the result and one removed vertex the whole cycle is determined, since every edge has only two neighbours.
+
+For the private switches let $u$ have $p$ small private neighbours. For a bad pair $(u,v)$ at least $p-2$ of the others are not adjacent to $v$. If $p<d$, choose any $d$ admissible neighbours and give each one unit. If $p\ge d$, give the admissible small private neighbours equal shares of at most $\frac54$ units, and divide the rest equally among the other admissible neighbours. In the four cases $s'=7,\dots,10$ these get at most one unit for each pair, and at most $d-1$ units in total from $u$. So we can take
+\begin{gather*}
+ D_h=\frac{(d-1)c_h+\varepsilon_h}d,\qquad M_h=X_h+\frac{\tau-1}\tau Y_{h+1}+\frac{\varepsilon_{h+1}}d,\\
+ L_h=\frac54\Bigl(X_{h+1}+\frac{\tau-1}\tau\cdot\frac{c_{h+2}}d\Bigr)+\frac{\varepsilon_{h+2}}d,\qquad
+ Z_h=\frac{s'-1}d\max_{2\le j\le k-h}\frac{\varepsilon_{h+j}}j .
+\end{gather*}
+A large vertex with exactly two hits, both large, pays directly only $2\varepsilon_h/d\le\frac{2(s'-6)}{3(s'-3)}U_h<U_h$. The bound $\varepsilon_h\le\frac{s'-6}3U_h$ follows from (25).
+
+\lead{Small vertices of degree three ($s=4$, $s'\in\{9,10\}$).} Let
+\[
+ A_h=\max\Bigl(\frac{2(V_h-2U_h)}{s'-6},\ \xi c_h\Bigr),\qquad \xi=\tfrac34\ (s'=9),\quad\xi=\tfrac23\ (s'=10).
+\]
+A \emph{pair label} is a small vertex with exactly two hits, both large, and a \emph{triple label} one with three large hits. A pair label has budget at least $-\frac{s'-6}2A_h$. We use circuits as in Section~4 and drop the index $h$ at the set where a payment starts.
+
+\emph{Prices.} Let $u\in I$ be large with $p$ private neighbours, $\zeta$ of them small. We use \emph{rule one} if $p\le2$, or if $p=3$ and the private neighbours are pairwise adjacent, and \emph{rule two} otherwise. For $p\le s'-2$ let $u$ have the price $A$ for triple labels and
+\[
+ q_u=(s'-2-p)A-\zeta c\ \text{ under rule one},\qquad q_u=(s'-2-p)A\ \text{ under rule two}
+\]
+for pair labels. Both are nonnegative by $A\ge\xi c$. Each of the $s'-1-p$ neighbours of $u$ with several hits is charged~$A$. This pays both prices and, under rule one, also the cost $\zeta c$ of the bad pairs. For $p=s'-1$ there are no prices. In this case rule two applies.
+
+\emph{Triple circuits.} By (14) the circuits of triple labels bring the labels at least $A$ each. As in Section~4.2, a large vertex with $r\ge3$ hits, all small, receives at most $(r-2)\max_jA_j$.
+
+\emph{Pair circuits.} A pair label $y$ has one neighbour that is no hit. Let $w_y=1$ if it is small and private to one of the hits of $y$, $w_y=\frac{707}{1000}$ if it is large and private to one of them, and $w_y=\frac12$ otherwise. Conflicts form a matching between labels with $w=\frac12$. Select one end of each conflict by a fair coin, and keep the other labels independently with probability $w_y$. A circuit without conflicts is kept with probability $\prod w_y$. On the way back we guess, at each label, among the large neighbours that are not adjacent to the previous vertex and have exactly two hits, both small. There are at most two. A small private neighbour is never among them, and a large private neighbour is excluded from at least one side. So $w_y$ is at most the geometric mean of the two probabilities, and (16) holds with $g_C=\prod w_y$. The circuit pays the minimum of $q$ on its $j$ vertices times $\prod w_y$, divided equally among them. As $q\le(s'-2)A$, a large vertex with two small hits receives at most
+\[
+ Z_h=(s'-2)\max_{2\le j\le k-h}\frac{A_{h+j}}j .
+\]
+
+\emph{Private neighbours at pair labels.} For each pair label $y$ with hits $u,u'$ and each neighbour $v$ private to $u$ and not adjacent to $y$, replace $u,u'$ by $y,v$. Now $u$ pays $\frac23A$ if $v$ is large, and
+\[
+ R=\max\bigl(\tfrac23A,\ \tfrac12(A+c),\ \tfrac13A+\tfrac{18}{25}c\bigr)\quad\text{or}\quad R=\max\bigl(\tfrac23A,\ \tfrac12(A+c),\ \tfrac14A+\tfrac{71}{100}c\bigr)
+\]
+if $v$ is small, for $s'=9$ and $s'=10$ respectively. Do the same with $u$ and $u'$ exchanged. When $y$ is known among the two hits of $u$, there are at most two possibilities for $u'$.
+
+\emph{Bad pairs under rule two.} For each bad pair $(u,v)$ choose $d$ neighbours $z\ne v$ of $u$ that are not adjacent to $v$, and give each one unit $c/d$. If $z$ is private to $u$, or large with exactly two hits, both large, use the private switches above. If $z$ is a triple label, treat all its units from $u$ together: replace the three hits of $z$ by $z$ and two nonadjacent private neighbours of $u$, and charge $u$. Such a pair exists. For $p=3$ this is the definition of rule two, and for $p\ge4$ a small private neighbour of $u$ has at most two other neighbours. Now $u$ has exactly three hits. If $b$ of them are small, $z$ is one of these, and it determines the exchange. The level before was $h+b$, so the charge is at most $b\,Y_{h+b}$. In all other cases $z$ pays directly.
+
+\emph{The inequality for pair labels.} Let the hits $u,u'$ of a pair label have $(p,\zeta)$ and $(p',\zeta')$, let $C_u=A$ under rule one and $C_u=A+\zeta c/d$ under rule two, and the same for $u'$. Let $\chi_1$ or $\chi_2$ be $1$ if the third neighbour of the label is small or large, respectively, and private to $u$, where we may exchange $u$ and $u'$. The label pays all its charges if
+\begin{equation}\tag{33}
+ w\min(q_u,q_{u'})+(\zeta+\zeta'-\chi_1)R+(p+p'-\zeta-\zeta'-\chi_2)\tfrac23A\ \ge\ \tfrac{s'-6}2A+C_u+C_{u'} .
+\end{equation}
+Under rule one with $p=3$ we have $\chi_1=0$, since the small private neighbours have no further neighbours. For $A=0$ also $c=0$. For $A=1$ and fixed counts the difference of the two sides of (33) is concave in $c$ between the points where $R$ changes its form, so it is enough to check these points and the ends of $0\le c\le1/\xi$. The program does this for all counts, in $15{,}840$ cases for $s'=9$ and $24{,}304$ for $s'=10$.
+
+\emph{Other vertices.} We take
+\[
+ D_h=A_h+Y_h,\quad M_h=X_h+\tfrac43A_{h+1}+Y_{h+1},\quad L_h=X_{h+1}+2R_{h+2}
+\]
+and $Z_h$ as above. Besides (31) we require
+\begin{equation}\tag{34}
+\begin{gathered}
+ U_h\ge2A_h\ (h\ge2),\qquad 3U_h-V_h\ge2A_h\ (h\ge3),\qquad \max_jA_j\le1,\\
+ U_h+V_h\ge2D_h+Y_{h+1},\quad 2V_h\ge D_h+2Y_{h+2},\quad 3V_h-U_h\ge3Y_{h+3}+\max_jA_j ,
+\end{gathered}
+\end{equation}
+where the second line is needed if there can be exactly two, one or no large hits among three. The first condition is for a large vertex with exactly two hits, both large, which is charged only twice $A$. The second is for triple labels, which receive $A$ and are charged $3A$. The second line is for large vertices with three hits, and $\max A\le1$ is for at least four small hits, since $rV_h-U_h\ge r-1$. For at least four hits, not all small, the budget is at least $iU_h\ge iD_h$. A small vertex with several hits, not all large, also has budget at least $iU_h$. So (31) and (34) suffice.
+
+\lead{Large $m$.} We verify (31) and (34) for $m\ge m_0$ with Lemma~7.1, where $m_0$ is given in Table~4. Put
+\[
+ \gamma=\frac{x^2}{m+x},\qquad \omega=\frac{x(1+x)}{m+x},\qquad\pi=\frac{x(1+x)}m .
+\]
+By (26), $c_h\le(k-1)\theta<\gamma$. As $J\le s'(m-1)$, also $X_h\le\omega$. By (25), $U_h\ge s/s'$, $2V_h-U_h\ge V_h\ge1$, $V_{h+1}\le V_h+\pi$ and $V_h-2U_h\le(1-\frac{2s}{s'})V_h$. It is enough that the following inequalities hold.
+
+\emph{For $s=2$:} $\ 2\cdot\frac2{s'}>\frac{3\varrho\gamma}d$,\quad $1>\frac{\varrho\gamma}d+\omega+\gamma$,\quad $1>\frac83\omega$.
+
+\emph{For $s=3$}, with $\varepsilon_h\le\phi V_h$ for $\phi=\frac{s'-6}{s'}$: $\ (d-1)\gamma<1$,\quad $1-\frac{(2+\pi)\phi}d>\frac{(d+s'-3)\gamma}d+\omega$,\quad $1>\frac52\bigl(\omega+\frac\gamma d\bigr)+\frac{(s'+3)\phi}{2d}(1+2\pi)$.
+
+\emph{For $s=4$}, with $A_h\le\kappa V_h$ and $A_h\le\kappa'U_h$, where $\kappa=\frac{2(s'-8)}{s'(s'-6)}$ and $\kappa'=\frac{s'}4\kappa$, if $\xi\gamma\le\kappa$: put $Y=\frac{(s'-2)\gamma}d$. Then $2\kappa'\le1$, $3-\frac{s'}4\ge2\kappa'$, $(2-3\kappa')\frac4{s'}\ge3Y$, $1-\kappa-\frac43\kappa(1+\pi)\ge\omega+2Y$, $2\ge3Y+\kappa'$ and
+\[
+ 1\ \ge\ 2\omega+\tfrac83\kappa(1+2\pi)+\tfrac{72}{25}\gamma+(s'-2)\kappa(\tfrac12+\pi).
+\]
+The remaining conditions in (34) follow from these. For $s=3$ the first inequality is $2U_h>3D_h$ because $2U_h-3\varepsilon_h/d\ge\frac{s'}{s'-3}U_h$, and for $s=4$ we used $R\le\frac23A+\frac{18}{25}c$. In each inequality the side that depends on $m$ improves as $m$ grows. The number $m_0$ is the least $m$ with $m-1\ge x(1+2x)$ for which they all hold.
+
+\begin{center}\small
+\begin{tabular}{@{}lcccccccccccc@{}}\toprule
+$(s,s')$&2,5&2,6&2,7&2,8&2,9&2,10&3,7&3,8&3,9&3,10&4,9&4,10\\\midrule
+$m_0$&9&15&21&30&39&50&12&20&30&42&23&56\\\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{4}{For $m\ge m_0$ the tests hold by the closed bounds. For $4<m<m_0$ they are checked by a program.}
+
+\lead{Small $m$.} For $5\le m<m_0$ the program computes weights in integers, for all $1\le m_2<m$, $4\le k<m$ and $0\le h\le k$. Instead of the linear continuation on the left it uses $g_h=d(\mu-h)/(P_h-Q_h)$ for $h<\alpha$. It checks (23), (24) and (25) directly and then (31) and (34), with $Z_h$ replaced by the larger value with $j=2$ in the denominator. There are $139{,}118$ profiles $(s,s',m_1,m_2,k)$. All tests hold. This completes the proof of Theorem~1.3.\pmark
+
+\parttitle{8}{Verification and limits}
+\lead{Lean.} The following statements are proved in Lean~4.37.1 with Mathlib. They use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and state the results with Mathlib's \lean{IsIndepSet}, the divisibility of the numbers of vertices of each degree, and the polynomial $\prod_i(1+iX)^{m_i}$. The core is the set of vertices whose component is not a clique. The files \lean{FixedNine} are in the \href{https://github.com/Sinity/independent-sets/tree/main/fixed-size-nine/lean}{directory} of the paper \cite{FN}, and they use the files \lean{FixedSize} of \cite{FS}. The file \lean{AuditNine.lean} there states the results once more with notions of Mathlib only.
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l@{\hspace{6mm}}l@{}}\toprule
+{\sffamily\bfseries Name in }\lean{FixedSize}&{\sffamily\bfseries Statement}\\\midrule
+\lean{fixed_size_nine_of_rank}&Theorem 1.5, $k\ge100$ without clique components\\
+\lean{fixed_size_nine_of_noncomplete}&Theorem 1.5, core with at least $2{,}136$ vertices\\
+\lean{fixed_size_nine}&Theorem 1.5, at least $54{,}189$ vertices\\
+\lean{two_degrees}&Theorem 1.3 for $s'\le2s$, all orders and ranks\\
+\lean{fixed_size_of_low_rank}&Theorem 1.4 under the condition (35)\\
+\lean{fixed_size_of_small_rank}&Theorem 1.4 under the condition $4(k-1)D\le n$\\
+\lean{Cmp.lin_mul}&Lemma 2.1 with (1) assumed at all ranks\\
+\lean{Matches.of_mean}&Lemma 3.1 for each $k\ge1$\\
+\lean{Nine.priv_cost}&Lemma 3.2 for $i=2$, $k\ge100$\\
+\lean{Nine.route}&(10) for the functions in Section 5, $k\ge100$\\
+\lean{Nine.mean_bound}&Lemma 3.4 as used in Section 5, $k\ge100$\\
+\lean{Nine.overlap_strong}&Theorem 4.1 for $k\ge100$\\
+\lean{Nine.pair_count}, \lean{decode_two}&(14) for pair labels and $b_x=1$, and (16)\\
+\lean{fixed_size_of_pads}&the last step for Theorem 1.1(c), any maximum degree\\
+\lean{TwoClass.Par.exists_weights}&Lemma 7.1 for $x\le1$, without the bounds for $V_h-V_{h-1}$\\\bottomrule
+\end{tabular}\end{center}
+The condition in \lean{fixed_size_of_low_rank} is equivalent to
+\begin{equation}\tag{35}
+ 2k+\tfrac32+\sqrt{2k+\tfrac14}\ \le\ \frac nD .
+\end{equation}
+The Lean proof of Theorem~1.5 has the structure of Sections 3 to~5, with the same prices and reserves. Theorem~1.1 has better numbers for two reasons. It uses the full range $(2k-1)D\le n$ of Theorem~1.4, and it uses the upper bound for $u$ in~(18). The bound for new available vertices in Section~4.5 is also slightly better here, which allows $k=99$. \emph{Not in Lean} are the numbers in Theorem~1.1(a), (b) and (c), Theorem~1.1(d), Theorem~1.2, Theorem~1.3 for $s'>2s$, and Theorem~1.4 when neither of the two conditions in the table holds.
+
+\lead{Programs.} The programs are in the folder \href{https://github.com/Sinity/independent-sets/tree/main/fixed-size-through-nine/programs}{\lean{fixed-size-through-nine/programs}} of the same repository. They use only the standard library of Python~3 and exact integers or rational numbers. \lean{local.py} checks the choice of labels in Section~4.3, the account in Section~4.5, the inequality (19) for Theorem~1.1 with the stages of Table~3, the inequality for $k=22$ in Section~6.1, and the lists in Lemma~2.4. \lean{insert.py} checks (21) and (22), and \lean{pairs.py} checks Section~7.3. These three belong to the proof. They verify inequalities between numbers. The arguments about graphs, and the reductions to these inequalities, are written proofs. \lean{spot.py} is not part of the proof. It tests the identities (3), (7), (8) and those in Lemma~6.1, and the inequality (1), on random divisible graphs with at most $17$ vertices.
+
+\lead{Limits.} For maximum degree nine and small order the cases listed after Theorem~1.5 are open. The prices in Table~2 are for closed degrees at most ten, and for larger maximum degree we have only Theorems 1.3 and~1.4. The numbers $99$, $1{,}950$ and $51{,}780$ come from the method. We do not know graphs for which (1) is close to failing at such orders.
+
+\references
+\bibentry{CD}{OpenAI Codex and C.~Davis, \emph{Davies--Kang occupancy conjecture}, 2026, \href{https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/}{itsdavis.com}.}
+\bibentry{CR}{J.~Cutler and A.~J. Radcliffe, \emph{The maximum number of complete subgraphs in a graph with given maximum degree}, J. Combin. Theory Ser. B \textbf{104} (2014), 60--71, \href{https://arxiv.org/abs/1306.1803v1}{arXiv:1306.1803v1}.}
+\bibentry{DK}{E.~Davies and R.~J. Kang, \emph{The hard-core model in graph theory}, 2026, \href{https://arxiv.org/abs/2501.03379v3}{arXiv:2501.03379v3}.}
+\bibentry{DSS}{E.~Davies, J.~S. Sandhu, J.~Seo and B.~Tan, \emph{Degree-sequence bounds for independent sets via multivariate local occupancy}, 2026, \href{https://arxiv.org/abs/2605.05149}{arXiv:2605.05149}.}
+\bibentry{DST}{E.~Davies, J.~S. Sandhu and B.~Tan, \emph{On expectations and variances in the hard-core model on bounded degree graphs}, 2025, \href{https://arxiv.org/abs/2505.13396v2}{arXiv:2505.13396v2}.}
+\bibentry{FN}{Sinity, \emph{Extending independent sets of a fixed size in graphs of maximum degree nine}, 28 December 2026, \href{https://github.com/Sinity/independent-sets/tree/b631664518c7d5d928d4d4edd68e1cdf2678757d/fixed-size-nine}{second edition, paper and Lean sources}. Replaced by this text, except for the Lean files.}
+\bibentry{FS}{Sinity, \emph{Extending independent sets of a fixed size in graphs of maximum degree eight}, 27 December 2026, \href{https://github.com/Sinity/independent-sets/tree/e94ef9ebac9a4580a9472e56f60f73dfdac75499/fixed-size}{paper and Lean sources}. Replaced by this text, except for the Lean files, which are used in Section~8.}
+\bibentry{L}{M.~Lorea, \emph{Hypergraphes et matro\"ides}, Cahiers du Centre d'\'Etudes de Recherche Op\'erationnelle \textbf{17}, no.~2 (1975).}
+\bibentry{V}{Sinity, \emph{Fluctuations of random independent sets and matchings}, 28 December 2026, Corollary~1.2.}
+\provenance{Sinity directed the work. AI systems, among them OpenAI Codex and Claude, developed and checked the arguments, programs, formal proofs and text. No human peer review and no claim of priority.}
+\end{document}

@@ -1,5 +1,7 @@
 # Maximal independent sets in twin-free graphs with small cliques
 
+> This paper is now part of [*Maximal independent sets in twin-free graphs*](../twin-free-graphs/README.md), as Theorems 1.1 to 1.3. This page, the PDF and the Lean proofs stay as they were.
+
 Sinity · 28 December 2026 · Research preprint
 
 [Paper](twin-free-cliques.pdf) · [LaTeX source](twin-free-cliques.tex) · [Finite checks](check.py) · [Conjecture 15 in Lean](Trace.lean) · [Reductions for Theorem 3 in Lean](Clique.lean)

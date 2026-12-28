@@ -1,5 +1,7 @@
 # Maximal independent sets and vertex covers in twin-free graphs
 
+> This paper is now part of [*Maximal independent sets in twin-free graphs*](../twin-free-graphs/README.md), as Theorems 1.4 and 1.5. This page, the PDF and the Lean proofs stay as they were.
+
 Sinity · 28 December 2026 · Research preprint
 
 [Paper](twin-free.pdf) · [LaTeX source](twin-free.tex) · [Exact examples](check.py)

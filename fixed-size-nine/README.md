@@ -1,5 +1,7 @@
 # Extending independent sets of a fixed size in graphs of maximum degree nine
 
+> This paper is now part of [*Extending independent sets of a fixed size through maximum degree nine*](../fixed-size-through-nine/README.md), which has better numbers. This page, the PDF and the Lean proofs stay as they were.
+
 Sinity · Research preprint · 28 December 2026
 
 [Paper](fixed-size-nine.pdf) · [LaTeX](fixed-size-nine.tex) · [Theorem in Lean](lean/FixedNine/Main.lean) · [Exact certificate](check.py) · [Earlier degree-eight paper and Lean proofs](../fixed-size/)

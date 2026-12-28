@@ -1,5 +1,7 @@
 # Extending independent sets of a fixed size
 
+> This paper is now part of [*Extending independent sets of a fixed size through maximum degree nine*](../fixed-size-through-nine/README.md). This page, the PDF and the Lean proofs stay as they were.
+
 **Sinity · 27 December 2026 · Research preprint**
 
 [Paper (PDF)](fixed-size.pdf) · [LaTeX](fixed-size.tex) · [Theorem in Lean](FixedSize/Main.lean) · [Scalar check](check_scalars.py) · [Exchange tests](check_exchange.py) · [Weight tests](check_weights.py)
