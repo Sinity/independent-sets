@@ -64,3 +64,11 @@ To typeset the paper, run `pdflatex -halt-on-error variance.tex` three times wit
 The nine files under [Conjectures](Conjectures/DaviesKangOccupancy) come from [their Lean sources at 7321bdb](https://github.com/1337isnot1337/solved-conjectures/tree/7321bdbfad2d8114b73205d94ea99c337c31c0aa/lean/Conjectures/DaviesKangOccupancy). The port to Lean 4.37.1 makes two proof-only changes. `Scalar.lean` uses transitivity directly in the last contradiction and `SqLocal.lean` supplies the inequality between an empty set and a singleton. The [MIT notice](LICENSE.upstream) applies to that material and to the portions adapted from it.
 
 AI systems developed the mathematical argument, formal proofs and text under Sinity's direction. This is a public preprint without independent human review. The original code is released under [Apache 2.0](LICENSE) and Sinity's original text under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Small cliques and distinct open neighbourhoods
+
+[Preprint](twin-free-cliques/twin-free-cliques.pdf) · [LaTeX](twin-free-cliques/twin-free-cliques.tex) · [Finite checks](twin-free-cliques/check.py)
+
+For triangle-free graphs without isolates or equal open neighbourhoods, the number of maximal independent sets is at least ⌈n/2⌉ + 1. Even-order equality forces bipartiteness. This proves both parts of Cambie and Wagner’s Conjecture 15. For Question 23 the paper gives the logarithmic order for graphs excluding a four-clique or a five-clique. The latter uses recent Ramsey bounds. The general sharpness statement is conditional.
+
+AI systems developed and checked these written proofs under Sinity’s direction. No human peer review or Lean verification of this paper. Run `python3 twin-free-cliques/check.py` for small examples and intermediate identities. Build the paper with three pdfLaTeX runs in its directory (TeX Live 2025).
