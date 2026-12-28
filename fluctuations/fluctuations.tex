@@ -1,0 +1,1598 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% merged-paper.sty: sinity-paper with numbered sections, amsthm statements and a standard bibliography. 2026-12-28.
+% inline.py in this directory makes one self-contained .tex file.
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+
+\let\openbox\relax\usepackage{amsthm}
+\usepackage{enumitem}
+\setlist{topsep=2pt,itemsep=1.5pt,parsep=1pt,leftmargin=2em}
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+\let\@version\@empty\let\@flinks\@empty
+% --- sections
+\setcounter{secnumdepth}{2}
+\renewcommand{\@seccntformat}[1]{\textcolor{jade}{\csname the#1\endcsname}\hspace{.7em}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-18pt plus -4pt minus -2pt}{4pt}%
+  {\color{ink}\fontsize{17}{21}\selectfont\bfseries}}
+\renewcommand{\paragraph}[1]{\lead{#1}\ignorespaces}
+\numberwithin{equation}{section}
+% --- statements
+\newtheoremstyle{sinityplain}{9pt plus 2pt}{6pt plus 1pt}{\itshape}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\newtheoremstyle{sinityremark}{7pt plus 1pt}{5pt plus 1pt}{}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\theoremstyle{sinityplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{sinityremark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{remark}{Remark}
+\renewcommand{\qedsymbol}{\textcolor{jade}{$\blacksquare$}}
+% --- abstract, status tags
+\renewenvironment{abstract}{\par\small\lead{Abstract.}}{\par\normalsize\vspace{4pt}}
+\newcommand{\status}[1]{\textcolor{clay}{\sffamily\small#1}}
+% --- Lean names may break after an underscore
+\newcommand{\lean@break}[1]{\ifx#1\relax\else#1\ifnum`#1=95 \discretionary{}{}{}\fi\ifnum`#1=46 \discretionary{}{}{}\fi\expandafter\lean@break\fi}
+\renewcommand{\lean}[1]{\leavevmode{\ttfamily\small\expandafter\lean@break\detokenize{#1}\relax}}
+% --- standard citations and bibliography
+\DeclareRobustCommand\cite{\@ifnextchar[{\@tempswatrue\@citex}{\@tempswafalse\@citex[]}}
+\renewenvironment{thebibliography}[1]{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak\small
+  \list{\@biblabel{\@arabic\c@enumiv}}{\settowidth\labelwidth{\@biblabel{#1}}\leftmargin\labelwidth\advance\leftmargin\labelsep
+  \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy\sfcode`\.\@m}{\endlist}
+\makeatother
+\field{INDEPENDENT SETS}
+\shorttitle{Fluctuations of random independent sets and matchings}
+\paperdate{28 December 2026}
+\hypersetup{pdftitle={Fluctuations of random independent sets and matchings}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\br}[1]{\left\langle #1\right\rangle}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\begin{document}
+\papertitle[27]{Fluctuations of random\\ independent sets and matchings}{AI systems developed the proofs, programs and text under Sinity's direction.}
+
+\begin{abstract}
+Draw an independent set $I$ of a finite graph with probability proportional to $\prod_{v\in I}x_v$. How little can a
+statistic of $I$ fluctuate? If inserting a vertex always moves the statistic by at least one in a direction fixed for that vertex, its
+variance is at least $\sum_vx_v/(1+x(N[v]))^2$, where $x(N[v])$ is the total weight of $v$ and its neighbours. Equality holds exactly for linear statistics on disjoint unions
+of complete graphs. For the size of $I$ this gives the degree-sequence bound expected by Davies, Sandhu and Tan. When the moves have different sizes $g_v$, the bound with $g_v^2$ in the
+numerators holds on all graphs as long as the largest $g_v^2$ is at most twice the smallest, and the number two is exact. For arbitrary real
+scores it holds precisely on claw-free graphs, and a corrected bound holds on every graph. Line graphs are claw-free, so all this applies to random matchings. There
+we also bound the score deficits of near-perfect matchings, with the best order in the maximum degree. The bounds for steps of equal size, claw-free graphs and
+corrected denominators are verified in Lean. The exact ratio two rests on a written proof with an integer interval computation.
+\end{abstract}
+
+\section{Results}\label{sec:results}
+
+\paragraph{The model.}
+Let $G$ be a finite simple graph on the vertex set $V$ with an activity $x_v\ge0$ at each vertex. The \emph{hard-core model} is the random independent set $I$ with
+\[
+ \Pr(I=S)=\frac1Z\prod_{v\in S}x_v,\qquad Z=\sum_{S\text{ independent}}\ \prod_{v\in S}x_v .
+\]
+The empty set has weight $1$, so $Z\ge1$. We write $N(v)$ for the set of neighbours, $N[v]=N(v)\cup\{v\}$, and
+\[
+ H_v=1+\sum_{u\in N[v]}x_u,\qquad B=\sum_v\frac{x_v}{H_v^2},\qquad P=\{v:x_v>0\}.
+\]
+On a complete graph with total activity $X$ the size $|I|$ is $1$ with probability $X/(1+X)$, and $\Var|I|=X/(1+X)^2=B$. Both variance and $B$ add over components. So
+$B$ is the variance of the size on a disjoint union of complete graphs, written in a form that makes sense on every graph. For a statistic $f$ with values in a Euclidean space, $\Var f=\E|f(I)-\E f(I)|^2$.
+
+\paragraph{Steps of equal size.}
+Suppose first that inserting a vertex always moves the statistic by at least one, in a direction that belongs to the vertex.
+
+\begin{theorem}\label{f:main}
+Let $e_v\in\R^d$ satisfy $|e_v|\le1$, and suppose that
+\begin{equation}\label{f:unit}
+  \ip{e_v}{f(S\cup\{v\})-f(S)}\ge1
+\end{equation}
+whenever $v\notin S$ and $S\cup\{v\}$ is independent with positive probability. Then
+\[
+  \Var f(I)\ \ge\ \sum_v\frac{x_v}{H_v^2}.
+\]
+Equality holds if and only if every component of $G[P]$ is complete, the vectors $e_v$ $(v\in P)$ are
+unit vectors that agree on each component, and $f(S)=f(\varnothing)+\sum_{v\in S}e_v$ for
+every independent $S\subseteq P$.
+\end{theorem}
+
+For a real statistic the condition says that each vertex has a sign, and that inserting it moves $f$ by at least one in that direction. No linearity is needed. The direction may not depend on $S$. On two isolated vertices with $x=1$, let $f=0,1,1,0$ on
+$\varnothing,\{1\},\{2\},\{1,2\}$. Every insertion changes $f$ by one, but $\Var f=\frac14<\frac12=B$.
+
+\begin{corollary}[Size]\label{main}
+For every finite simple graph and all activities $x_v\ge0$ we have $\Var|I|\ge B$, with equality if and only if every component of $G[P]$ is complete. If all activities equal $\lambda>0$ and $v$ has degree $d_v$, this reads
+\[
+  \Var|I|\ \ge\ \sum_v\frac{\lambda}{(1+(d_v+1)\lambda)^2},
+\]
+with equality if and only if $G$ is a disjoint union of complete graphs.
+\end{corollary}
+
+Davies, Sandhu and Tan \cite[Conjecture~1.6]{DST} conjectured the bound in which every degree is replaced by the maximum degree, and called the version with the whole degree sequence plausible.
+Zhang and Xu \cite[Theorem~1.3]{ZX} proved the former, with its equality case. The corresponding theorem on the mean, $\E|I|\ge\sum_vx_v/H_v$, is due to
+OpenAI Codex and Davis \cite{CD}. It had been conjectured at common activity by Davies and Kang \cite[Conjecture~A]{DK} and proved for small activity in \cite[Theorem~1.3]{DST}. Section~\ref{sec:size} derives it from Corollary~\ref{main}, together with bounds for the partition function and for the two largest sizes.
+
+\begin{corollary}\label{f:examples}
+\begin{enumerate}
+\item If $|w_v|\ge1$ for all $v\in P$, then $\Var\bigl(\sum_{v\in I}w_v\bigr)\ge B$, for any
+choice of signs. Equality holds exactly if $G[P]$ is a disjoint union of complete graphs on each of which
+$w$ is constantly $1$ or constantly $-1$.
+\item Let $c(I)$ be the number of vertices of $G$ that are in $I$ or have a neighbour in $I$. Then
+$\Var c(I)\ge B$, with equality exactly if every vertex of positive activity is isolated in $G$. The number of
+uncovered vertices has the same variance.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For (a) let $e_v$ be the sign of $w_v$. In (b) inserting $v$ covers $v$ itself and uncovers nothing, so $e_v=1$ works. If equality holds and $x_v>0$, then
+$c(\{v\})=1$, so $v$ is isolated in $G$. Conversely, if all vertices of positive activity are isolated in $G$, then $c(I)=|I|$ almost surely.
+\end{proof}
+In particular, adding to $|I|$ any function that never decreases under insertions, such as $c(I)$, cannot bring its variance below $B$.
+
+\paragraph{Steps of different sizes.}
+Suppose now that inserting $v$ moves the statistic by at least $g_v\ge0$. The natural extension of the bound is
+\begin{equation}\label{f:weighted}
+  \Var f(I)\ \ge\ \sum_v\frac{x_vg_v^2}{H_v^2}.
+\end{equation}
+
+\begin{theorem}[Ratio two]\label{ratio}
+Let $g_v>0$ and $|e_v|\le1$, and suppose that $\ip{e_v}{f(S\cup\{v\})-f(S)}\ge g_v$ whenever $v\notin S$ and $S\cup\{v\}$ is independent with positive probability. If
+\[
+ \max_{v\in P}g_v^2\ \le\ 2\min_{v\in P}g_v^2 ,
+\]
+then \eqref{f:weighted} holds. Equality holds if and only if every component $K$ of $G[P]$ is complete, the vectors $e_v$ $(v\in P)$ are unit vectors, $g_ve_v$ is the same vector $d_v=d_K$ for all $v\in K$, and $f(S)=f(\varnothing)+\sum_{v\in S}d_v$ for every independent $S\subseteq P$.
+No number larger than $2$ will do, not even for sums $f(I)=\sum_{v\in I}w_v$ with $g_v=|w_v|$.
+\end{theorem}
+
+\begin{theorem}[Which graphs allow all scores]\label{f:unequal}
+\begin{enumerate}
+\item Inequality \eqref{f:weighted} holds for all $x\ge0$, all $g\ge0$ and all real $f$ with $f(S\cup\{v\})-f(S)\ge g_v$ at
+every insertion if and only if $G$ is a disjoint union of complete graphs.
+\item It holds for all $x\ge0$ and all sums $f(I)=\sum_{v\in I}w_v$ with real $w$ and $g=|w|$ if and only if $G$ has no
+induced claw $K_{1,3}$.
+\end{enumerate}
+In \textup{(b)}, if $G$ is claw-free and $x>0$, equality holds exactly for the scores $w$ that are constant on each
+complete component of $G$ and zero on all other components.
+\end{theorem}
+
+Claws need a larger denominator. Write $x(T)=\prod_{v\in T}x_v$, and for adjacent $u,v$ let
+\begin{align*}
+ R_v&=\sum_{\substack{T\subseteq N(v)\text{ independent}\\|T|\ge2}}x(T),\qquad
+ W_{vu}=\sum_{T\subseteq N(v)\setminus N[u]\text{ independent}}x(T),\\
+ L_v&=H_v^2+R_v+\sum_{u\in N(v)}x_uH_u\Bigl(1-\frac1{W_{vu}}\Bigr).
+\end{align*}
+The sum $W_{vu}$ includes the empty set. If the neighbours of $v$ form a clique, then $L_v=H_v^2$.
+
+\begin{theorem}[Every graph, every score]\label{claws}
+For every finite simple graph, all $x\ge0$ and all real scores $w$,
+\[
+ \Var\Bigl(\sum_{v\in I}w_v\Bigr)\ \ge\ \sum_v\frac{x_vw_v^2}{L_v}+\sum_{uv\in E(G)}x_ux_v\Pr\bigl(I\cap(N[u]\cup N[v])=\varnothing\bigr)^2(w_u-w_v)^2 .
+\]
+Equality holds if and only if every component of $G[P]$ on which $w$ is not identically zero is complete. The variance is also at least $\sum_vx_vw_v^2/D_v$, where $D_v=H_v^2$ if the component of $v$ in $G$ has no induced claw and $D_v=L_v$ otherwise.
+\end{theorem}
+
+\paragraph{Matchings.}
+Line graphs are claw-free. If $M$ is a random matching with probability proportional to $\prod_{e\in M}x_e$, Theorem~\ref{f:unequal} says that for all real $w$
+\begin{equation}\label{matching}
+  \Var\Bigl(\sum_{e\in M}w_e\Bigr)\ \ge\ \sum_{e=uv}\frac{x_ew_e^2}{\bigl(1+\sum_{e'\ni u}x_{e'}+\sum_{e'\ni v}x_{e'}-x_e\bigr)^2}.
+\end{equation}
+At high activity it compares perfect matchings with matchings that lack one edge. A direct argument is sharper there.
+
+\begin{theorem}[Score deficits]\label{deficit}
+Let $G$ have $p\geq1$ perfect matchings and maximum degree $D\geq1$, and let real scores $w_e$ on the edges give every perfect matching the same total score $C$. Then
+\[
+ \sum_{|J|=|V|/2-1}\Bigl(C-\sum_{e\in J}w_e\Bigr)^2\ \ge\ \frac p{5D}\sum_{e\in E(G)}w_e^2 ,
+\]
+where $J$ runs over the matchings with one edge less than a perfect one. The factor $1/D$ cannot be replaced by any factor of larger order.
+\end{theorem}
+Equivalently, at common activity $t$ on all edges, $\lim_{t\to\infty}t\Var\bigl(\sum_{e\in M}w_e\bigr)\ge\frac1{5D}\sum_ew_e^2$ for such scores.
+
+\paragraph{Covariances.}
+Let $\Sigma$ be the covariance matrix of the indicators $\one_{v\in I}$, and write $A\succeq A'$ if $A-A'$ is positive semidefinite.
+
+\begin{theorem}\label{f:matrix}
+For every graph and all activities there are $\delta_v\ge0$ with $\sum_v\delta_v=B$ and
+$\Sigma\succeq\diag(\delta)$. In other words,
+$\Var\bigl(\sum_{v\in I}w_v\bigr)\ge\sum_v\delta_vw_v^2$ for all real $w$.
+\end{theorem}
+By Theorem~\ref{f:unequal}, one can take $\delta_v=x_v/H_v^2$ for all activities if and only if $G$ is claw-free.
+
+\begin{example}\label{ex:path}
+On the path with three vertices and $x=1$ the five independent sets are equally likely and $B=\frac29+\frac1{16}=\frac{41}{144}$. The variances of the size, of the score $(1,-1,1)$ and of $c(I)$ are $\frac25$, $\frac{26}{25}$ and $\frac65$. With the maximum degree in place of each degree the bound for the size drops to $\frac3{16}$. With activities $1,0,1$ the size has variance
+$\frac12=B$, but $c(I)$ has variance $\frac{19}{16}$, because the middle vertex can still be covered. With activities $1,0,2$ the size has variance $\frac14+\frac29=\frac{17}{36}=B$, although the path itself is not complete.
+
+The denominator involves the total activity of the closed neighbourhood, and $(d_v+1)x_v$ cannot replace it. On a single edge with activities $1$ and $2$ the variance of the size is $\frac3{16}$, while $\frac1{(1+2)^2}+\frac2{(1+4)^2}=\frac{43}{225}$ is larger.
+\end{example}
+
+\paragraph{Outline.}
+Section~\ref{f:sec:tools} contains a test function that proves a bound on every graph without further work. Section~\ref{sec:order} reduces \eqref{f:weighted} for positive $g$ to bipartite graphs ordered by a vertex probability. The reduction is the same for Theorems~\ref{f:main} and~\ref{ratio}. Two comparisons on ordered bipartite graphs finish them, one due to Codex and Davis for equal steps and a stronger one for ratio two (Sections~\ref{f:sec:main} and~\ref{sec:two}). Sections~\ref{f:sec:claw} and~\ref{sec:claws} treat claw-free graphs and claws, Section~\ref{sec:size} the size, Section~\ref{sec:matchings} matchings and Section~\ref{f:sec:cons} the covariance matrix. Section~\ref{sec:open} lists open questions, and Section~\ref{sec:lean} states what is verified in Lean.
+
+\section{A test function}\label{f:sec:tools}
+
+Let $A_v$ be the event $I\cap N[v]=\varnothing$. We call $a_v=\Pr(A_v)$ the \emph{vacancy} of $v$. Inserting $v$ is a bijection from the independent sets
+that avoid $N[v]$ to those that contain $v$, and it multiplies the weight by $x_v$. Hence
+\begin{equation}\label{insertion}
+ \Pr(v\in I)=x_va_v,\qquad \frac{\partial Z}{\partial x_v}=Za_v .
+\end{equation}
+Put $\rho_v=\Pr(|I\cap N[v]|\le1)$. Counting the empty set, $v$ alone and each neighbour alone,
+\begin{equation}\label{rho}
+ \rho_v=a_v+x_va_v+\sum_{u\in N(v)}x_u\Pr(A_u\cap A_v)\ \le\ a_vH_v .
+\end{equation}
+
+\begin{lemma}\label{f:test}
+Let $x>0$, $g\ge0$ and $|e_v|\le1$, let $\ip{e_v}{f(S\cup\{v\})-f(S)}\ge g_v$ at every insertion, let $t_v\ge0$, and put
+\[
+  Y_v=\one_{v\in I}-x_v\one_{A_v},\qquad T=\sum_vt_vg_vY_ve_v .
+\]
+Then $\Var f$ is at least
+\[
+  \E|f-\E f-T|^2+\sum_vg_v^2x_v(2t_va_v-t_v^2\rho_v)+\sum_{uv\in E(G)}x_ux_v\Pr(A_u\cap A_v)(t_ug_u-t_vg_v)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+We have $\E Y_v=0$. Pairing each set that contains $v$ with the same set without $v$ gives
+\begin{equation}\label{f:fy}
+  \ip{e_v}{\E[fY_v]}=x_v\E\bigl[\one_{A_v}\ip{e_v}{f(I\cup\{v\})-f(I)}\bigr]\ge x_va_vg_v .
+\end{equation}
+Let $C_{uv}=\E[Y_uY_v]$. Then $C_{vv}=x_v(1+x_v)a_v$. For an edge $uv$ we get $C_{uv}=x_ux_v\Pr(A_u\cap A_v)$, and for
+distinct nonadjacent $u,v$ we get $C_{uv}=0$, because $Y_u$ has mean zero conditionally on $I\setminus\{u\}$. By \eqref{rho},
+$\sum_uC_{uv}=x_v\rho_v$. Since $C_{uv}\ge0$ and $\ip{e_u}{e_v}\le1$,
+\begin{equation}\label{f:tt}
+  \E|T|^2\le\sum_{u,v}t_ug_ut_vg_vC_{uv}=\sum_vt_v^2g_v^2x_v\rho_v-\sum_{uv\in E(G)}C_{uv}(t_ug_u-t_vg_v)^2 .
+\end{equation}
+Insert \eqref{f:fy} and \eqref{f:tt} into $\Var f=\E|f-\E f-T|^2+2\,\E\ip fT-\E|T|^2$.
+\end{proof}
+
+The matrix $C$ and the method are due to Codex and Davis \cite{CD}. Their inequality is the case $f=|I|$, $t_v=a_v$, $g=1$ with $\rho_v\le1$, that is
+\begin{equation}\label{score}
+ \Var|I|\ \ge\ \sum_vx_va_v^2+\sum_{uv\in E(G)}x_ux_v\Pr(A_u\cap A_v)(a_u-a_v)^2 .
+\end{equation}
+The best choice for the middle sum is $t_v=a_v/\rho_v$. By \eqref{rho} it satisfies $t_v\geq1/H_v$.
+
+\begin{proposition}\label{f:rho}
+Under the hypotheses of Lemma~\ref{f:test}, but for all $x\ge0$,
+\[
+  \Var f(I)\ \ge\ \sum_{v\in P}g_v^2\,\frac{x_va_v^2}{\rho_v}=\sum_{v\in P}g_v^2\,\frac{\Pr(v\in I)^2}{x_v\,\Pr(|I\cap N[v]|\le1)}
+ \ \ge\ \sum_{v\in P}g_v^2\,\frac{\Pr(v\in I)}{H_v} .
+\]
+In particular the matrix $\Sigma$ minus the diagonal matrix with entries $\Pr(v\in I)/H_v$ is positive semidefinite.
+\end{proposition}
+\begin{proof}
+Vertices of activity zero can be deleted. The first bound is Lemma~\ref{f:test} with $t_v=a_v/\rho_v$, the second is \eqref{rho}. For the last claim take $f(I)=\sum_{v\in I}w_v$, $g=|w|$ and let $e_v$ be the sign of $w_v$.
+\end{proof}
+
+At common activity the second bound for scores coincides with an inequality of Codex and Davis \cite[(1)]{CN}, which they prove by a similar argument. At unequal activities the denominators differ, and neither bound is always the larger one.
+
+Proposition~\ref{f:rho} and Corollary~\ref{main} are not comparable either. For the size the former gives $\sum_v\Pr(v\in I)/H_v$. On the path with three vertices at activity one this is $\frac{19}{60}>\frac{41}{144}=B$. In the other direction, let $G$ have vertices $u,v,w_1,w_2,w_3,z$, with edges $uv$, $vw_l$ and
+$w_lz$ for $l=1,2,3$, and activities $100,100,2,2,2,5$ in this order. Then
+\[
+  \sum_v\frac{\Pr(v\in I)}{H_v}=\frac{943517}{23620448}<0.03995<0.04004<
+  \frac{369731297}{9232759728}=B .
+\]
+Replacing each vertex by a complete graph with as many vertices as its activity, and joining these
+completely along the edges of $G$, changes none of the quantities involved. So the
+comparison also fails for a graph with $211$ vertices at common activity $1$.
+
+\section{Ordering a minimal counterexample}\label{sec:order}
+
+The plan of varying the activities at a minimal counterexample until its edges are ordered by vacancy comes from \cite{CD}, where it is applied to a ratio of means. Here it is applied to a difference of variances, and paths with increasing vacancies need a new estimate (Lemma~\ref{f:edge}).
+
+Fix $f$ and numbers $g_v\ge0$, and put $F(G,x)=\Var f-\sum_vx_vg_v^2/H_v^2$. In the two lemmas $f$ is an arbitrary
+statistic. For a vector $h$ on the vertices put $u_v=\sum_{y\in N[v]}h_y$.
+
+\begin{lemma}\label{f:clique}
+Let $h$ vanish outside a clique $Q$ and satisfy $\sum_vh_v=\sum_vh_va_v=0$. Then $u_v=0$ for $v\in Q$, and $s\mapsto F(G,x+sh)$ is
+concave as long as the activities are nonnegative. It is strictly concave if $x_vg_vu_v\ne0$ for some $v$.
+\end{lemma}
+
+\begin{proof}
+An independent set contains at most one vertex of $Q$, so its weight is affine in $s$. The slope of $Z$ is
+$\sum_vh_vZa_v=0$. Thus $\E f$ and $\E|f|^2$ are affine and $\Var f$ is concave. For $v\in Q$ we have $u_v=\sum_yh_y=0$, so
+these terms of the sum have constant denominators and are affine. For $v\notin Q$ the term is $x_vg_v^2(H_v+su_v)^{-2}$,
+which is convex, and strictly convex if $x_vg_vu_v\neq0$.
+\end{proof}
+
+\begin{lemma}\label{f:edge}
+Let $x>0$, let $ij$ and $jk$ be edges, let $i,k$ be distinct and not adjacent, and suppose that $a_j$ lies strictly
+between $a_i$ and $a_k$. Let $h_i,h_k>0$ satisfy $h_i+h_k=1$ and $h_ia_i+h_ka_k=a_j$, let $h_j=-1$, and let $h$ vanish elsewhere.
+Let $G^+$ be $G$ with the edge $ik$ added. For all small $s>0$ there is $\tau>0$ with
+\[
+  \tfrac12\bigl(F(G,x+sh)+F(G,x-sh)\bigr)-F(G,x)\ \le\ \tau\bigl(F(G,x)-F(G^+,x)\bigr).
+\]
+The inequality is strict if $g_i$ and $g_k$ are not both zero.
+\end{lemma}
+
+\begin{proof}
+Put $\alpha=h_ih_k/(x_ix_k)$ and $z=\Pr(i,k\in I)$, so $0<z<1$. Let $V,V^+$ be the variances of $f$ on $G$ and $G^+$ at $x$, and
+$\varphi(S)=|f(S)-\E f|^2$ with the mean taken on $G$ at $x$. A set that contains at most one of $i,j,k$ has a weight that is
+affine in $s$. The other independent sets contain $i$ and $k$ but not $j$, and their weights at $x\pm sh$ average to $1+\alpha s^2$ times the weight at $x$.
+As $\sum_vh_va_v=0$, the partition function at both points is $Z(1+\alpha zs^2)$. The variance is at most the mean square distance to any fixed
+point. So the average of the two variances is at most
+\[
+  \frac{V+\alpha s^2\,\E[\varphi(I)\one_{i,k\in I}]}{1+\alpha zs^2} .
+\]
+The law on $G^+$ is the law on $G$ conditioned on not containing both $i$ and $k$, so $V=\E\varphi(I)\ge\E[\varphi(I)\one_{i,k\in I}]+(1-z)V^+$.
+Hence the average exceeds $V$ by at most
+\[
+  \frac{\alpha s^2\bigl(V-(1-z)V^+-zV\bigr)}{1+\alpha zs^2}=\tau(V-V^+),\qquad \tau=\frac{\alpha(1-z)s^2}{1+\alpha zs^2}\in(0,\alpha s^2).
+\]
+Now let $\psi(H)=H^{-2}$, and let $B,B^+$ denote $\sum_vx_vg_v^2/H_v^2$ on $G$ and $G^+$. We have $u_j=0$, $u_i=-h_k$ and $u_k=-h_i$. By convexity, averaging over $x\pm sh$ does
+not decrease the terms with $v\ne i,k$. The tangent of $\psi$ at $H_i$ bounds the average of $(x_i\pm sh_i)\psi(H_i\mp sh_k)$ from below by $x_i\psi(H_i)-s^2h_ih_k\psi'(H_i)$, strictly, and
+similarly for $k$. So the average of the two sums exceeds $B$ by at least
+\[
+  s^2h_ih_k\bigl(-g_i^2\psi'(H_i)-g_k^2\psi'(H_k)\bigr)\ \ge\ \alpha s^2(B-B^+)\ \ge\ \tau(B-B^+)\ \ge\ 0 ,
+\]
+where the first inequality is the tangent bound for $\psi$ applied to
+\[
+  B-B^+=x_ig_i^2\bigl(\psi(H_i)-\psi(H_i+x_k)\bigr)+x_kg_k^2\bigl(\psi(H_k)-\psi(H_k+x_i)\bigr).
+\]
+Subtracting proves the claim. If $g_i$ or $g_k$ is not zero, then the lower bound for the sums was strict.
+\end{proof}
+
+\begin{proposition}[Reduction]\label{reduction}
+Let $f$ and $g_v>0$ satisfy the hypotheses of Lemma~\ref{f:test} on $(G,x)$. Suppose that $F(G,x)\le0$ and that $G[P]$ is not a disjoint union of complete graphs. Then there are a graph $G'$ on a subset of $P$, whose edges include all edges of $G$ inside this subset, and positive activities $x'$ on it with the following properties.
+The hypotheses still hold, $F(G',x')\le0$, the graph $G'$ has an edge, and its vertex set has a partition $U\sqcup W$ such that every edge joins some $u\in U$ to some $w\in W$ with $a_u>a_w$.
+\end{proposition}
+\begin{proof}
+Delete the vertices outside $P$. This changes neither side of \eqref{f:weighted}, so let $x>0$. Keep $V$ and $f$ fixed. Consider all pairs $(G',y)$ where $G'$ is a graph on $V$ containing $G$ and
+$y\ge0$ has total at most $\sum_vx_v$. The condition on insertions still holds for them, because $G'$ has fewer independent sets. There are finitely many graphs, and $F$ is continuous since $Z\ge1$. So $F$ has a minimum $c\le0$ on this set.
+Some minimizer has a positive part, the graph induced on the vertices of positive activity, that is not a union of complete graphs. For $c=0$ the given pair is one. For $c<0$ all minimizers are of this kind, because \eqref{f:weighted} holds on disjoint unions of complete graphs by Lemma~\ref{f:test} with $t=a$, as $a_v=1/H_v$ and $\rho_v=1$ there. Among these minimizers choose one whose positive part has the fewest vertices, and from now on let $(G,x)$ denote its positive part.
+
+(i) \emph{Adjacent vertices $i,j$ have $N[i]\ne N[j]$.} Otherwise $a_i=a_j$, and Lemma~\ref{f:clique} applies to $h=\one_i-\one_j$. Since $c$ is the minimum, $F$ equals $c$ on the
+whole segment on which $x+sh\ge0$. At an endpoint one of the two vertices has activity zero. Deleting one of two such twins from a graph that is not a union of complete
+graphs leaves a graph of the same kind. This contradicts the choice of $(G,x)$.
+
+(ii) \emph{Adjacent vertices have $a_i\ne a_j$.} Otherwise take the same $h$. By (i) some vertex $v$ is in exactly one of $N[i],N[j]$, so
+$u_v\ne0$ and $F$ is strictly concave. This contradicts minimality.
+
+(iii) \emph{There are no edges $ij,jk$ with $a_i<a_j<a_k$.} Otherwise define $h$ as in Lemma~\ref{f:edge}. If $ik$ is an edge, apply Lemma~\ref{f:clique}
+to $Q=\{i,j,k\}$. By (i) some $v\notin Q$ is adjacent to exactly one of $i,j$. It sees a nonempty proper subset of $Q$, and the sum of $h$ over such a subset
+is not zero. Again $F$ is strictly concave. If $ik$ is not an edge, the left side in Lemma~\ref{f:edge} is at least $0$ by minimality, and the right side is at most $0$ because
+$(G^+,x)$ is one of the pairs considered. The inequality is strict, a contradiction.
+
+By (ii) and (iii) each vertex with a neighbour has a vacancy larger than those of all its neighbours or smaller than those of all its neighbours. Let $U$ contain the vertices of the first kind and the isolated ones, and $W$ those of the second kind. Two adjacent vertices are not of the same kind.
+\end{proof}
+
+\begin{example}
+Adding an edge can increase the variance, so the difference $V-V^+$ in the proof of Lemma~\ref{f:edge} has no fixed sign. On the path $1$--$2$--$3$--$4$ with activities $1,4,2,2$ the variance of the size is
+$\frac{15}{44}$, and after adding the edge between $1$ and $3$ it is $\frac{139}{400}$.
+\end{example}
+
+\section{Steps of equal size}\label{f:sec:main}
+
+\subsection{Unions of complete graphs}\label{f:cliques}
+
+This part serves both theorems. Let $g_v>0$, let $x>0$, and let every component of $G$ be complete. Then $a_v=1/H_v$ and $\rho_v=1$, and $a$ is constant on components. Lemma~\ref{f:test} with
+$t=a$ gives
+\[
+  \Var f\ \ge\ \E|f-\E f-T|^2+\sum_v\frac{x_vg_v^2}{H_v^2}+\sum_{uv\in E(G)}x_ux_va_u^3(g_u-g_v)^2,
+\]
+since $\Pr(A_u\cap A_v)=a_u$ on an edge. This proves the inequality. If equality holds, then $g$ is constant on components and $f=\E f+T$ on every independent set. Equality in \eqref{f:tt} gives
+$\ip{e_u}{e_v}=1$ for $u=v$ and for every edge $uv$. So the $e_v$ are unit vectors that agree on components, and so do the vectors $d_v=g_ve_v$. If $v$ is inserted
+into an independent set $S$, then $Y_v$ rises by $1+x_v$ and $Y_u$ rises by $x_u$ for each neighbour $u$ of $v$. The other $Y_u$ do not change. So
+\[
+  f(S\cup\{v\})-f(S)=a_v\Bigl(d_v+\sum_{u\in N[v]}x_ud_u\Bigr)=a_vH_vd_v=d_v ,
+\]
+and $f$ has the stated form. Conversely, let $f(S)=f(\varnothing)+\sum_{v\in S}d_v$ with $d_v=d_K$ on each component $K$. The components are independent, and
+$K$ contributes $|d_K|^2X/(1+X)^2$ to $\Var f$, where $X=\sum_{v\in K}x_v$. This is the contribution of $K$ to the right side of \eqref{f:weighted}.
+
+\subsection{Other graphs}
+
+\begin{proposition}[Comparison of squares \cite{CD}]\label{squares}
+Let $G$ be a finite bipartite graph with parts $U,W$ and positive activities, and
+suppose that $a_u>a_w$ for every edge $uw$ with $u\in U$ and $w\in W$. Then
+\[
+  \sum_vx_va_v^2\ \ge\ \sum_v\frac{x_v}{H_v^2} .
+\]
+\end{proposition}
+The proof of Codex and Davis is given in Appendix~\ref{app:squares}.
+
+\begin{proof}[Proof of Theorem~\ref{f:main}]
+Vertices of activity zero change neither side, so let $x>0$. Section~\ref{f:cliques} with $g=1$ settles unions of complete graphs. Suppose that another graph has $\Var f\le B$. Proposition~\ref{reduction} supplies an ordered graph with an edge and $\Var f\le B$. Lemma~\ref{f:test} with $g=1$ and $t=a$, then $\rho_v\le1$ and Proposition~\ref{squares} give
+\[
+  \Var f\ \ge\ \sum_vx_va_v^2+\sum_{uv\in E(G)}x_ux_v\Pr(A_u\cap A_v)(a_u-a_v)^2\ >\ \sum_vx_va_v^2\ \ge\ B .
+\]
+The strict inequality holds since $a_u\ne a_v$ on every edge and $\Pr(A_u\cap A_v)\ge\Pr(I=\varnothing)>0$. This is a contradiction.
+\end{proof}
+
+\section{Ratio two}\label{sec:two}
+
+\subsection{A comparison that keeps the second neighbour}
+
+\begin{theorem}\label{bip}
+If the graph $G$ is bipartite and $x>0$, then
+\begin{equation}\label{S}
+ \sum_v\frac{x_va_v^2}{\rho_v}\ \ge\ \sum_v\frac{x_v}{H_v^2}(2-\rho_v) .
+\end{equation}
+Equality holds if and only if every component of $G$ is complete.
+\end{theorem}
+
+Here $2-\rho_v=1+\Pr(|I\cap N[v]|\ge2)$, and no order of the vacancies is assumed.
+
+\begin{proof}[Proof of Theorem~\ref{ratio} from Theorem~\ref{bip}]
+Let $x>0$, by deleting vertices. Section~\ref{f:cliques} settles unions of complete graphs. If the inequality fails or is an equality on another graph, Proposition~\ref{reduction} supplies a bipartite graph with an edge on which $F\le0$. Put $t_v=a_v/\rho_v\ge1/H_v$ and $m=\min_vg_v^2$, so $m\le g_v^2\le2m$. By Proposition~\ref{f:rho},
+\begin{align*}
+ F&\ge\sum_vx_vg_v^2\Bigl[\rho_v\Bigl(t_v^2-\frac1{H_v^2}\Bigr)-\frac{1-\rho_v}{H_v^2}\Bigr]\\
+ &\ge m\sum_vx_v\Bigl[\rho_v\Bigl(t_v^2-\frac1{H_v^2}\Bigr)-\frac{2(1-\rho_v)}{H_v^2}\Bigr]
+ =m\sum_vx_v\Bigl[\frac{a_v^2}{\rho_v}-\frac{2-\rho_v}{H_v^2}\Bigr].
+\end{align*}
+The last sum is nonnegative by \eqref{S}. The graph from Proposition~\ref{reduction} has an edge, all its edges have ends of different vacancy, and adjacent vertices of a complete component have the same vacancy. So some component is not complete, and the sum is positive. This contradicts $F\le0$.
+
+\emph{Larger ratios fail.} Take vertices $p_l,c_l$ for $1\le l\le n$ and two more vertices $q,q'$. Join each $c_l$ to $p_l$, $q$ and $q'$. Give $p_l$, $c_l$ and $q,q'$ the
+activities $Y$, $\sigma Y$ and $\beta Y$. Let the score be $\sqrt R$ at each $c_l$ and $1$ elsewhere. As $Y\to\infty$, the set of all $p_l$ and $q,q'$ has probability tending to one. The sets that lack one of these vertices have relative weights
+$1/Y$ or $1/(\beta Y)$, and all others $O(Y^{-2})$. Therefore
+\[
+  Y\Var f\to n+\frac2\beta,\qquad
+  Y\sum_v\frac{x_vw_v^2}{H_v^2}\to n\Bigl[\frac1{(1+\sigma)^2}+\frac{R\sigma}{(1+\sigma+2\beta)^2}\Bigr]+\frac{2\beta}{(\beta+n\sigma)^2}.
+\]
+Let $n\to\infty$ and then $\beta\to0$. The quotient tends to $(1+\sigma)^2/(1+R\sigma)$. For $R>2$ and $\sigma=(R-2)/R$ this is
+$4(R-1)/R^2<1$.
+\end{proof}
+
+The rest of this section proves Theorem~\ref{bip}. It refines the method of Appendix~\ref{app:squares} by a payment for the second selected neighbour. Write $U,W$ for the parts of $G$.
+
+\subsection{Demand and supply}
+
+Let $a_{uv}=\Pr(A_u\cap A_v)$, $p_v=\Pr(v\in I)=x_va_v$ and $\Phi(s)=1-(1+s)^{-2}$ for $s\ge0$. For each vertex put
+\[
+ B_v=\sum_{u\in N(v)}x_u(a_v-a_u)_+,\qquad K_v=H_v-\frac{B_v}{a_v},\qquad Q_v=\max\Bigl(a_v,\frac1{K_v}\Bigr).
+\]
+Then $K_v=1+x_v+\sum_{u\in N(v)}x_u\min(1,a_u/a_v)>0$, and $K_v\ge1/Q_v$ and $Q_v\ge a_v$ give $1/H_v\le Q_v/(1+B_v)$. The identity
+\[
+ \frac{a_v^2}{\rho_v}-\frac{2-\rho_v}{H_v^2}
+ =-2Q_v(Q_v-a_v)+\frac{(a_v-\rho_vQ_v)^2}{\rho_v}+(2-\rho_v)\Bigl(Q_v^2-\frac1{H_v^2}\Bigr)
+\]
+is checked by expanding. Since $\rho_v\le1$, it implies
+\begin{equation}\label{split}
+ \frac{a_v^2}{\rho_v}-\frac{2-\rho_v}{H_v^2}\ \ge\ -2Q_v(Q_v-a_v)+a_v^2\,\Phi(B_v).
+\end{equation}
+Call $2x_vQ_v(Q_v-a_v)$ the \emph{demand} and $p_va_v\Phi(B_v)$ the \emph{supply} of $v$. We show that the supplies on $U$ cover the demands on $W$. By symmetry the supplies on $W$ cover the demands on $U$, and \eqref{S} follows by summing \eqref{split}.
+
+\subsection{The demand of one vertex}
+
+Fix $j\in W$ with positive demand. In this subsection $y=x_j$, $b=1+y$, $\ell=\log b$, $a=a_j$, $K=K_j$, and $\pi_T=\Pr(I\cap N(j)=T)$. Thus $aK<1$. Put
+\[
+ X=K-b=\sum_{i\in N(j)}x_i\min(1,a_i/a).
+\]
+Then $X>0$, since an isolated vertex has no demand. Call $i\in N(j)$ \emph{high} if $a_i>a$.
+
+Deleting $i$ from the sets with $I\cap N(j)=\{i\}$ gives $\pi_{\{i\}}=x_ia_{ij}=p_ir_i$ with $r_i=a_{ij}/a_i$, and $\pi_\varnothing=ba$. We call $T$ \emph{multiple} if $|T|\ge2$ and $\pi_T>0$. For a member $i$ of a multiple set, $r_i<1$. Put $\omega_i=1/(1-r_i)$. The multiple sets containing $i$ have total probability $p_i/\omega_i$. Let
+\[
+ E_T=1-\sum_{i\in T}\omega_i\,\frac{\min(a_i,a)-a_{ij}}{a_i},\qquad
+ Z_T=\sum_{i\in T}\frac{\omega_i}{a_i}\min\Bigl(1,\frac{a_i}a\Bigr).
+\]
+All subtracted terms are nonnegative, and a member that is not high subtracts exactly $1$. Summing over multiple sets, and using $\sum_T\pi_T=1-\rho_j$ and $1-aK=1-\rho_j-\sum_{i\in N(j)}x_i(\min(a_i,a)-a_{ij})$, we obtain
+\[
+ E:=1-aK\ \le\ \sum_T\pi_TE_T,\qquad X\ \ge\ \sum_T\pi_TZ_T .
+\]
+The only terms missing on the right are those of the $i$ with $r_i=1$, and they have the appropriate signs.
+
+For $s\ge0$ let $\phi(s)=s\bigl(\frac{a+s}{1+bs}\bigr)^2$. It is increasing, and convex because
+\[
+ \phi''(s)=\frac{2(1-ab)\bigl(2a+(3-ab)s\bigr)}{(1+bs)^4}\ \ge\ 0 .
+\]
+Let $cs-d$ be its tangent at $s_0=E/X$. Then $d\ge0$ since $\phi(0)=0$. We have $\frac{a+s_0}{1+bs_0}=\frac1K$, and $0<c\le3/K^2$, because $s\bigl(\frac{a+s}{1+bs}\bigr)'\le\frac{a+s}{1+bs}$. So the demand of $j$ is
+\begin{equation}\label{demand}
+ \frac{2yE}{K^2}=2yX\phi(s_0)=2y(cE-dX)\ \le\ \sum_{T:\,E_T>0}\pi_T\cdot2y\,(cE_T-dZ_T)_+ .
+\end{equation}
+In a set $T$ with $E_T>0$ all members are high.
+
+Take distinct members $i,k$ of such a set and put $z=1/a_i$, $z'=1/a_k$, $u=1-az$, $u'=1-az'$. Retaining a single subtraction gives $E_T\le\omega_iu$ and $E_T\le\omega_ku'$, so $Z_T/E_T\ge z/u+z'/u'$. The tangent lies below $\phi$ and $s\mapsto\frac{a+s}{1+bs}$ is increasing, hence
+\[
+ cE_T-dZ_T\le Z_T\,\phi(E_T/Z_T)\le\frac{E_T}{D^2},\qquad D=\frac{b+z/u+z'/u'}{1+a(z/u+z'/u')} .
+\]
+The left side is also at most $3E_T/K^2$. Let $M=\max(D,\frac47K)$. As $3<\frac{49}{16}$, it is at most $E_T/M^2$. Now define
+\begin{equation}\label{L12}
+ \eta=\frac7{32b},\qquad G=\frac{3(y-\ell)}{8M},\qquad L_1=(1-\eta)\ell-G,\qquad L_2=\frac y{8M}.
+\end{equation}
+
+\begin{lemma}[Two payments]\label{pair}
+Let $z,z'\ge1$, $b=1+y>1$ and $a\ge0$ with $a\max(z,z',b)<1$. With $u,u',D,\ell$ as above, $M\ge D$, $L_1,L_2$ as in \eqref{L12} and $\gamma(s)=(2+s)/(1+s)^2$,
+\[
+ \frac1{z^2}\,\gamma\Bigl(\frac{uy(1+\log z)}{zL_1}\Bigr)+\frac1{z'^2}\,\gamma\Bigl(\frac{u'y(1+\log z')}{z'L_2}\Bigr)\ >\ \frac2{M^2}.
+\]
+\end{lemma}
+Appendix~\ref{app:pair} contains the proof. It ends with a computation in integer interval arithmetic.
+
+For $i\in U$ put $h_i=1+\log(1/a_i)$, $C_i=\Phi'(B_i)$, and $d_i=a_i(\Phi(B_i)-B_iC_i)/h_i$. These are nonnegative by concavity of $\Phi$. Write $\beta_{ij}=y(a_i-a)_+$. We claim that
+\begin{equation}\label{two}
+ \frac{2yE_T}{M^2}\ <\ \omega_i\bigl(a_iC_i\beta_{ij}+d_iL_1\bigr)+\omega_k\bigl(a_kC_k\beta_{kj}+d_kL_2\bigr).
+\end{equation}
+Multiply Lemma~\ref{pair} by $yE_T$ and use $E_T\le\omega_iu$ in the first term. Since $\Phi(s)=s\gamma(s)$ and $\beta_{ij}=yu/z$, the first term is at most $\omega_ia_i\frac{L_1}{h_i}\Phi\bigl(\frac{h_i\beta_{ij}}{L_1}\bigr)$. The tangent of $\Phi$ at $B_i$ lies above $\Phi$, which bounds this by $\omega_i(a_iC_i\beta_{ij}+d_iL_1)$. The second term is treated in the same way.
+
+For each $T$ with $E_T>0$ let $i,k$ have the smallest and the second smallest value of $d$ on $T$. Since $\sum_{T\ni i}\pi_T\omega_i\le p_i$ and $\sum_{j\in N(i)}\beta_{ij}=B_i$, the terms with $C_i$ and $C_k$ in \eqref{two}, summed over all $j$ and $T$ with weights $\pi_T$, are at most $\sum_{i\in U}p_ia_iC_iB_i$. It remains to pay for the terms with $d_i$ and $d_k$.
+
+\subsection{Entropy with a second payment}
+
+Let $m(T)=\min_{i\in T}d_i$ and $m(\varnothing)=0$. For $j\in W$ let $\mathcal T_j$ be the family of multiple sets with $E_T>0$ if $j$ has positive demand, and empty otherwise.
+
+\begin{lemma}\label{entropy2}
+With $y,\ell,K,\pi_T$ belonging to $j$, and $i,k$ to $T$ as above,
+\begin{equation}\label{ent}
+ \sum_{j\in W}\Bigl[\ell\,\E\,m(I\cap N(j))+\frac{y-\ell}K\sum_{T\in\mathcal T_j}\pi_T(d_k-d_i)\Bigr]\ \le\ \sum_{i\in U}p_ih_id_i .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a level $\theta>0$, and let $A=\{i\in U:d_i\ge\theta\}$ and $R=U\setminus A$. The marginal weights on $U$ are
+\[
+ \mu(S)=\prod_{i\in S}x_i\prod_{j\in W:\,N(j)\cap S=\varnothing}(1+x_j).
+\]
+For $S\subseteq A$ let $w(S)=\sum_{O\subseteq R}\mu(S\cup O)$. Given $I\cap A=S$, the set $O=I\cap R$ has the conditional law with these weights. Therefore
+\begin{equation}\label{delete}
+ \frac{w(\varnothing)}{w(S)}\prod_{i\in S}x_i
+ =\E\Bigl[\,\prod_{j:\,N(j)\cap S\ne\varnothing}\bigl(1+x_j\one_{N(j)\cap O=\varnothing}\bigr)\ \Big|\ I\cap A=S\Bigr].
+\end{equation}
+The conditional weights of $O$ are log-supermodular, because each indicator of avoiding a fixed set is a supermodular function of $O$. The factors in \eqref{delete} are nonnegative decreasing functions of $O$. By the inequality of Fortuin, Kasteleyn and Ginibre \cite{FKG} the expectation of the product is at least the product of the expectations.
+
+Take one factor. Let $q$ be the conditional probability that $N(j)\cap O=\varnothing$, and $Y$ the conditional probability that exactly one member of $N(j)$ is in $O$ and that it is high. Then $Y\le1-q$. Deleting a selected $i$ from $O$ multiplies the weight by at least $1/x_i$, and the activities of the high neighbours have sum at most $X=K-b$. So $Y\le Xq$. We claim
+\begin{equation}\label{logfactor}
+ \log(1+yq)\ \ge\ q\ell+\frac{Y(y-\ell)}K .
+\end{equation}
+The function $q\mapsto\log(1+yq)-q\ell$ is concave and vanishes at $0$ and $1$. At $q_0=1/(1+X)$ it equals
+\[
+ q_0(1-q_0)\int_0^y\frac{s\,ds}{(1+s)(1+q_0s)}\ \ge\ \frac{q_0(1-q_0)(y-\ell)}{1+q_0y}=\frac{(1-q_0)(y-\ell)}{1+X+y}.
+\]
+The two chords from this point to $(0,0)$ and $(1,0)$ give the lower bound $\min(1-q,Xq)(y-\ell)/K$, which proves \eqref{logfactor}.
+
+Average the logarithm of \eqref{delete} over $S=I\cap A$. On the left we get
+\[
+ \sum_{i\in A}p_i\log x_i+\mathcal H(I\cap A)+\log\frac{w(\varnothing)}{\sum_Sw(S)}\ \le\ \sum_{i\in A}p_ih_i ,
+\]
+since the entropy $\mathcal H$ is at most the sum of the entropies of the indicators, $-(1-p)\log(1-p)\le p$ and $x_i/p_i=1/a_i$. On the right, the first term of \eqref{logfactor} contributes $\sum_j\ell\Pr(\varnothing\ne I\cap N(j)\subseteq A)$. The second contributes at least $\frac{y-\ell}K$ times the probability of the sets $T\in\mathcal T_j$ that have exactly one member of $R$. Now integrate over $\theta>0$. The first kind of term gives $\ell\,\E m(I\cap N(j))$. A set $T$ has exactly one member with $d<\theta$ for $\theta$ in an interval of length $d_k-d_i$.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\ref{bip}]
+For each $j$ with positive demand we show that the left side of \eqref{ent} pays at least $\sum_{T\in\mathcal T_j}\pi_T(\omega_id_iL_1+\omega_kd_kL_2)$. First,
+\begin{equation}\label{base}
+ \ell\,\E\,m(I\cap N(j))\ \ge\ \sum_{T\in\mathcal T_j}\pi_T\Bigl[(1-\eta)\ell\bigl(\omega_id_i+(\omega_k-1)d_k\bigr)+\eta\ell\,\frac{d_k}K\Bigr].
+\end{equation}
+Split the left side in the proportion $1-\eta$ to $\eta$. In the first part a set $T\in\mathcal T_j$ contributes $d_i$ itself. The singletons $\{i'\}$ contribute $\sum_{i'}p_{i'}r_{i'}d_{i'}$, and this pays $\sum_{T\ni i'}\pi_T(\omega_{i'}-1)d_{i'}$ for every $i'$, because the multiple sets containing $i'$ have total probability $p_{i'}/\omega_{i'}$. In the second part, remove $i$ from $T$. The rest $T'$ is not empty and $m(T')=d_k$. Moreover $\pi_T\le x_i\pi_{T'}$. For a fixed $T'$ the possible vertices $i$ are distinct and high, so their activities have sum at most $X\le K$. This proves \eqref{base}.
+
+The second term in \eqref{ent} pays $\frac{y-\ell}K(d_k-d_i)\ge G(d_k-d_i)$ on each $T$, as $K\le\frac74M$. The total payment on $T$ minus $\omega_id_iL_1+\omega_kd_kL_2$ is therefore at least
+\[
+ (\omega_i-1)Gd_i+(\omega_k-1)\bigl((1-\eta)\ell-L_2\bigr)d_k+\Bigl(G+\frac{\eta\ell}K-L_2\Bigr)d_k .
+\]
+All three terms are nonnegative. Indeed $M\ge D\ge b$ and $\ell\ge y/b$, so $(1-\eta)\ell\ge y/(8b)\ge L_2$. Also $\eta\ell/K\ge\ell/(8bM)$, and
+\[
+ G+\frac{\eta\ell}K-L_2\ \ge\ \frac{3(y-\ell)+\ell/b-y}{8M}\ \ge\ 0
+\]
+because $2(y-\ell)\ge\ell^2\ge\ell(1-1/b)$.
+
+By \eqref{demand}, \eqref{two} and Lemma~\ref{entropy2} the demands on $W$ sum to at most
+\[
+ \sum_{i\in U}p_i\bigl(a_iC_iB_i+h_id_i\bigr)=\sum_{i\in U}p_ia_i\Phi(B_i),
+\]
+the supply on $U$. This proves \eqref{S}. If there is a positive demand, \eqref{two} is strict on a set of positive probability and so is \eqref{S}. If there is none, then $Q_v=a_v$ for all $v$, and the omitted term $(a_v-\rho_va_v)^2/\rho_v$ in \eqref{split} is positive whenever $\rho_v<1$. This happens at the middle vertex of an induced path with three vertices, which exists in every component that is not complete. On complete components $a_v=1/H_v$ and $\rho_v=1$, so both sides of \eqref{S} agree.
+\end{proof}
+
+\section{Claw-free graphs}\label{f:sec:claw}
+
+\begin{proof}[Proof of Theorem~\ref{f:unequal}\textup{(a)}]
+On a union of complete graphs, Lemma~\ref{f:test} with $t=a$ gives \eqref{f:weighted}. Any other graph has an induced path
+$i$--$j$--$k$. Give $i,j,k$ the activities $10,100,10$ and all other vertices activity zero. Let $g_j=1$ and $g_v=0$ for $v\ne j$. Let $f(S)=1$ if $j\in S$. If $j\notin S$, let
+$f(S)=\frac{100}{101}$ if $S$ meets $\{i,k\}$, and $f(S)=0$ otherwise. All insertions are as required. Here $Z=100+11^2=221$, the mean of $f$ is $\frac{100}{101}$, and
+\[
+  \Var f=\frac{100}{101\cdot221}\approx0.00448,\qquad \frac{x_j}{H_j^2}=\frac{100}{121^2}\approx0.00683 . \qedhere
+\]
+\end{proof}
+
+\paragraph{Claws are an obstruction in (b).}
+Let $c$ be the centre of an induced claw. Give $c$ activity $1$, the three leaves activity $8$, and all other vertices
+activity zero. Let $w_c=1$ and $w_v=0$ for $v\ne c$. Then $\Pr(c\in I)=1/(1+9^3)=1/730$, so
+\[
+  \Var f=\frac{729}{730^2}<\frac1{26^2}=\frac{x_c}{H_c^2}.
+\]
+The activities matter. On the star with six leaves and $x=1$, with score $1$ at the centre and $0$ at the leaves, the centre is selected with probability $\frac1{65}$, the variance is $\frac{64}{4225}$, and the right side of \eqref{f:weighted} is $\frac1{64}$, which is larger.
+
+It remains to prove the inequality in Theorem~\ref{f:unequal}(b), with its cases of equality, when $G$ is claw-free. Let $f(I)=\sum_{v\in I}w_v$ and $g_v=|w_v|$, and let $F$ be the difference of the
+two sides of \eqref{f:weighted}. Induced subgraphs of $G$ are claw-free, so we may delete vertices of activity zero. Both sides add over components. For a
+complete graph with total activity $X$,
+\[
+  F=\frac1{(1+X)^2}\sum_{u<v}x_ux_v(w_u-w_v)^2 .
+\]
+So Theorem~\ref{f:unequal}(b) follows from this statement.
+
+\begin{proposition}\label{f:strict}
+If $G$ is connected, claw-free and not complete, $x>0$ and $w\ne0$, then $F>0$.
+\end{proposition}
+
+\subsection{Paths and even cycles}
+
+\begin{lemma}\label{f:cycles}
+Proposition~\ref{f:strict} holds for paths with at least three vertices and for even cycles.
+\end{lemma}
+
+A path is an even cycle on which one or two consecutive vertices have activity zero. So we take an even cycle with vertices $1,\dots,n$ in cyclic
+order, $n\ge4$, and activities $x_i\ge0$. Indices are modulo $n$. We show that $F\ge0$, and that if $F=0$, then $w$ vanishes on any three consecutive vertices of positive activity.
+On a path with at least three vertices and on a cycle with $x>0$, every vertex of positive activity is in such a triple. So this proves the lemma.
+
+\begin{proof}
+\emph{Messages.} There are $\rho_i,\eta_i\ge0$ with
+\[
+  \rho_i(1+\rho_{i-1})=x_i,\qquad \eta_i(1+\eta_{i+1})=x_i .
+\]
+Indeed, in terms of $\log(1+\rho_i)$ the map $\rho_{i-1}\mapsto x_i/(1+\rho_{i-1})$ is a contraction with constant $X/(1+X)$, where $X=\sum_ix_i$. Put
+\[
+  \theta_i=\frac{\eta_{i+1}}{1+\eta_{i+1}}\in[0,1),\qquad p_i=\frac{\rho_i}{1+\rho_i+\eta_{i+1}},\qquad r=\prod_i\theta_i\in[0,1).
+\]
+The two recursions give $p_{i+1}=\theta_i(1-p_i)$.
+
+\emph{Traces.} Let $\sigma_i\in\{0,1\}$ indicate that $i\in I$. Let $T_i$ be the matrix with rows $(1-\theta_i,\theta_i)$ and $(1,0)$, indexed by the states of $i$ and $i+1$.
+Since $x_i=\eta_i(1+\eta_{i+1})$, the product $\prod_iT_i(\sigma_i,\sigma_{i+1})$ is proportional to the weight of an independent set, and it is zero for all other states.
+If the rows of a $2\times2$ matrix $K_i$ both have the sum $\alpha_i$, then $K_i$ is triangular in the basis consisting of $1$ and the indicator of the state $1$, with diagonal entries $\alpha_i$ and
+$\beta_i=K_i(1,1)-K_i(0,1)$. For matrices of this kind,
+\[
+  \sum_\sigma\prod_iK_i(\sigma_i,\sigma_{i+1})=\prod_i\alpha_i+\prod_i\beta_i .
+\]
+For $K_i=T_i$ we have $\alpha_i=1$ and $\beta_i=-\theta_i$. As $n$ is even, the sum is $1+r$.
+Now let $m_i=(1-\sigma_i)(\sigma_{i+1}-\theta_i)$. Multiplying the entries of $T_i$ by $m_i$ gives a matrix with $\alpha_i=0$ and $\beta_i=-\theta_i(1-\theta_i)$. Hence
+\[
+  (1+r)\,\E m_i=r(1-\theta_i),\qquad (1+r)\,\E m_im_j=r(1-\theta_i)(1-\theta_j)\quad(i\ne j).
+\]
+On independent sets $\sigma_{i+1}=m_i+\theta_i(1-\sigma_i)$. Taking expectations gives a recursion for $\Pr(i\in I)$ around the cycle. It has only one solution, because all $\theta_i<1$, namely
+\begin{equation}\label{f:cov}
+  \Pr(i\in I)=\frac{p_i+r(1-p_i)}{1+r}.
+\end{equation}
+With $m_i^2=(1-2\theta_i)m_i+\theta_i(1-\theta_i)(1-\sigma_i)$ we obtain
+\[
+  (1+r)\,\E m_i^2=r(1-\theta_i)^2+(1-r)\,e_i,\qquad e_i=\theta_i(1-\theta_i)(1-p_i)=\frac{\eta_{i+1}}{(1+\eta_{i+1})(1+\rho_i+\eta_{i+1})} .
+\]
+
+\emph{The variance.} For the same reason there is a unique $W$ with $W_i+\theta_iW_{i+1}=w_i$ for all $i$. Then $\sum_iw_i\sigma_i=\sum_iW_{i+1}(\sigma_{i+1}+\theta_i\sigma_i)=\sum_iW_{i+1}(m_i+\theta_i)$, and therefore
+\begin{equation}\label{f:telescope}
+  \Var\Bigl(\sum_iw_i\sigma_i\Bigr)=\frac{1-r}{1+r}\sum_iW_{i+1}^2e_i+\frac r{(1+r)^2}\Bigl(\sum_iW_{i+1}(1-\theta_i)\Bigr)^2 .
+\end{equation}
+
+\emph{The share of a vertex.} Fix $i$. Let $a,s,d$ be the activities of $i-1$, $i$, $i+1$, and let $b=\rho_{i-1}\le a$ and $c=\eta_{i+1}\le d$. Put
+\[
+  T=(1+b)(1+c),\quad L=1+b+c,\quad D=T+s,\quad J=\frac{bc}T,\quad H=1+a+s+d ,
+\]
+\[
+  A_i=\frac D{1+c}\,(1+a+c+s),\qquad B_i=\frac D{1+b}\Bigl(d+\frac{sc}{1+c}\Bigr).
+\]
+By the Cauchy--Schwarz inequality,
+\begin{equation}\label{f:share}
+  x_iw_i^2=x_i(W_i+\theta_iW_{i+1})^2\le(A_i+B_i)\Bigl(\frac{x_i}{A_i}W_i^2+\frac{x_i\theta_i^2}{B_i}W_{i+1}^2\Bigr),
+\end{equation}
+where the last term is omitted if $\theta_i=0$. The two terms with $W_{i+1}^2$, from $i$ and from $i+1$, fit together. A direct computation gives
+$x_{i+1}/A_{i+1}+x_i\theta_i^2/B_i=e_i$, and all terms are zero if $x_{i+1}=0$. Hence
+\begin{equation}\label{f:shares}
+  \sum_i\frac{x_iw_i^2}{A_i+B_i}\ \le\ \sum_iW_{i+1}^2e_i .
+\end{equation}
+By \eqref{f:telescope} it now suffices to show that, with $K=(1+r)/(1-r)$ and whenever $s>0$,
+\begin{equation}\label{f:K}
+  K(A_i+B_i)\le H^2,\ \text{ with strict inequality if also }a,d>0 .
+\end{equation}
+
+\emph{Row sums.} We have
+\[
+  A_i+B_i=D\Bigl[1+\frac{s+a}{1+c}+\frac{s+d}{1+b}-\frac sT\Bigr]\ \le\ \frac{HDL}T-\frac{Dbc}T .
+\]
+Both sides agree if $a=b$ and $d=c$. The right side grows at least as fast in $a$ and $d$, since $L/T\ge1/(1+c)$ and $L/T\ge1/(1+b)$. Moreover
+\begin{equation}\label{f:HDL}
+  H-\frac{DL}T=(a-b)+(d-c)+sJ\ \ge\ 0 .
+\end{equation}
+Hence $A_i+B_i\le H^2$, and the inequality is strict if $a,d>0$, since then $b,c>0$. This proves \eqref{f:K} if $r=0$.
+
+\emph{The effect of the cycle.} Let $r>0$. Then all activities are positive. Let $j=i-1$, $k=i+1$ and $Q=\Pr(j,k\in I)$. Given that $j,k\notin I$, the odds of $i\in I$ are $s$. So $Q=\Pr(j\in I)+\Pr(k\in I)-1+\Pr(i\in I)(1+s)/s$. Here
+$p_i=s/D$, $p_j=b(1+c)/D$ and $p_k=c(1+b)/D$, and \eqref{f:cov} gives
+\[
+  (1+r)D\,Q=bc+\frac rs(1+b+s)(1+c+s) .
+\]
+Removing $j$ shows that $Q\le a(\Pr(k\in I)-Q)$. With \eqref{f:cov} this becomes
+\[
+  (a-b)sc\ \ge\ r(1+b+s)\bigl(1+c+s+a(1+c)\bigr)=r\bigl(D(1+a+s)+(a-b)sc\bigr) .
+\]
+Put $t=\dfrac{rD}{(1-r)s}>0$. Then $(a-b)c\ge t(1+a+s)$, that is, $(a-b)(c-t)\ge t(1+b+s)$. So $t<c$. Exchanging $j$ and $k$ gives $t<b$ and $(d-c)(b-t)\ge t(1+c+s)$. By
+\eqref{f:HDL} and the Cauchy--Schwarz inequality,
+\[
+  H-\frac{DL}T>ts\Bigl[\frac1{c-t}+\frac1{b-t}+\frac Jt\Bigr]\ge ts\Bigl(1+\sqrt{J/2}\Bigr)^2\Bigl(\frac1b+\frac1c\Bigr)>\frac{2tsL}T=\frac{2r}{1-r}\cdot\frac{DL}T .
+\]
+The last strict inequality says that $2JL/(b+c)<(1+\sqrt{J/2})^2$. To see this put $y=\sqrt J<1$. The inequality between the arithmetic and geometric means gives $y\le(b+c)/(2+b+c)$, so
+$L/(b+c)\le(1+y)/(2y)$ and $2JL/(b+c)\le y+y^2<(1+y/\sqrt2)^2$. Thus $H>K\,DL/T$. Since $A_i+B_i\le HDL/T$, this proves \eqref{f:K}.
+
+\emph{Equality.} By \eqref{f:telescope}, \eqref{f:shares} and \eqref{f:K}, $F\ge0$. Let $F=0$, and let $i-1,i,i+1$ have positive activity. Equality holds for each vertex, so the strict case of \eqref{f:K} shows that the right side of \eqref{f:share} is zero.
+Its coefficients are positive, so $W_i=W_{i+1}=0$ and $w_i=0$. Next, $w_{i+1}=\theta_{i+1}W_{i+2}$. This is zero, because either $x_{i+2}=0$ and $\theta_{i+1}=0$, or the same argument for $i+1$ gives $W_{i+2}=0$.
+Finally, $w_{i-1}=W_{i-1}$. If this were not zero, then equality for $i-1$ would give $H_{i-1}^2=KA_{i-1}$. But $B_{i-1}>0$, so this contradicts \eqref{f:K}.
+\end{proof}
+
+\subsection{Induction}
+
+We prove Proposition~\ref{f:strict} by induction on the number of vertices. For smaller claw-free graphs we then know that $F\ge0$ for all $x\ge0$ and $w$, and that equality holds only if, on the graph induced by the positive activities,
+$w$ is constant on each complete component and zero on every other component. We call this the equality rule. For a given number of vertices we first treat the graphs that contain a triangle.
+
+\medskip\noindent\textbf{Graphs with a triangle.} Let $R$ be the vertex set of a triangle in $G$. Two linear conditions on three numbers have a nonzero solution, so there is $h\ne0$ that vanishes outside $R$ with
+$\sum_vh_v=\sum_vh_va_v=0$. Follow $x+sh$ in both directions to the first points where an activity vanishes. At these two endpoints $F\ge0$ by
+induction, and $F$ is concave in between by Lemma~\ref{f:clique}. So $F\ge0$ at $x$. Suppose that $F=0$ at $x$. Then $F=0$ at both endpoints, where the equality rule applies, and $u_v=0$ for every
+$v\notin R$ with $w_v\ne0$. Each vertex of $R$ is present at one endpoint at least. All vertices outside $R$ are present at both. The vertices of $R$ that vanish at the same endpoint have values $h_v$
+of the same strict sign.
+
+\emph{Case 1: some $v\notin R$ with $w_v\ne0$ has a neighbour in $R$.} The sum of $h$ over $N(v)\cap R$ is $u_v=0$, so these neighbours do not all vanish at the same endpoint. At each endpoint, therefore, $v$ is in one component
+with all present vertices of $R$, and by the equality rule this component is complete. Since each vertex of $R$ is present at some endpoint, $v$ is adjacent to all of $R$. Let $y\ne v$ be another vertex outside $R$. As $G$ is connected, there is a path outside $R$ from $y$ to a vertex with a neighbour $q\in R$. At an endpoint where $q$ is
+present, $y$ is in the complete component of $v$. So $v$ is adjacent to all other vertices of $G$. Hence at each endpoint all present vertices form one component, which is complete. Every pair of
+vertices outside $R$, and every pair with one vertex outside $R$, is present at some endpoint. So $G$ is complete, a contradiction.
+
+\emph{Case 2: there is no such $v$.} Then $w=0$ outside $R$. Otherwise let $w_v\ne0$ with $v\notin R$. Some path outside $R$ leads from $v$ to a vertex with a neighbour $q\in R$. At an endpoint where $q$ is present, $v$ and $q$ are in one
+complete component. So $v$ is adjacent to $q$, which is Case 1. Call a vertex of $R$ \emph{attached} if it has a neighbour outside $R$. At an endpoint where an attached vertex is present,
+its component contains a vertex with $w=0$, so by the equality rule $w=0$ on the component. In particular $w$ vanishes at all attached vertices. Let $w_q\ne0$. Then $q\in R$ is not attached, and at an endpoint where $q$ is present no attached vertex is present. So all
+attached vertices have values $h_v$ of the same strict sign. There is at least one, because $G$ is connected and not complete. For every vertex $v\in R$ that is not attached, $a_v=\Pr(I\cap R=\varnothing)=:a$. For an attached vertex, $a_v<a$. So $\sum_vh_v(a_v-a)\ne0$, which contradicts the choice of $h$.
+
+\medskip\noindent\textbf{Graphs without a triangle.} In a claw-free graph without triangles all degrees are at most two. By Lemma~\ref{f:cycles} only odd cycles with at least five vertices remain. Fix $w\ne0$ and suppose that $F\le0$ for some $x>0$. Consider the minimum of $F$ over all $y\ge0$
+with $\sum_vy_v=\sum_vx_v$. If it is $0$, it is attained at $x$. If it is negative, it is attained at a point with positive activities by induction. So we may assume that $x$ is a minimizer, with $x>0$ and $F\le0$.
+
+Suppose that $a_i=a_j$ for an edge $ij$. By Lemma~\ref{f:clique}, $F$ is concave along $h=\one_i-\one_j$ until $i$ or $j$ vanishes. At both endpoints $F\ge0$. The remaining graph is a path with at least four vertices, and for one of the endpoints $w$ is not zero on it. There $F>0$ by Lemma~\ref{f:cycles}. So $F>0$ at $x$, a contradiction.
+
+Hence $a_i\ne a_j$ on every edge. Around an odd cycle, increases and decreases cannot alternate. So there are consecutive vertices $i,j,k$ such that $a_j$ lies strictly
+between $a_i$ and $a_k$. Apply Lemma~\ref{f:edge}. The left side is at least $0$, because $x$ is a minimizer and $\sum_vh_v=0$. The graph $G^+$ is connected and not complete, and it contains the triangle $ijk$. It is claw-free, because $i$ and $k$ are the only vertices of degree three and each has two
+adjacent neighbours. So $F(G^+,x)>0$ by the first part of the induction step, and the right side is negative. This contradiction proves Proposition~\ref{f:strict} and Theorem~\ref{f:unequal}. \qed
+
+\section{Claws}\label{sec:claws}
+
+This section proves Theorem~\ref{claws}. The two-vertex terms and the comparison with stars come from pairs of independent copies.
+
+\subsection{Two copies}
+
+For a set $S$ of vertices let $a_S$ be the probability that $I$ avoids $N[S]=\bigcup_{v\in S}N[v]$. We use $a_v$ and $a_{uv}$ as before. If $G[S]$ is connected and bipartite, let $h_S$ have the values $+1$ and $-1$ on its two classes and $0$ elsewhere. The sign does not matter below.
+
+\begin{lemma}\label{copies}
+For every $w\in\R^V$,
+\[
+ \Var\Bigl(\sum_{v\in I}w_v\Bigr)=\sum_Sx(S)\,a_S^2\,(w\cdot h_S)^2 ,
+\]
+where $S$ runs over the nonempty sets for which $G[S]$ is connected and bipartite.
+\end{lemma}
+\begin{proof}
+Let $I,J$ be independent copies. The graph induced on $I\bigtriangleup J$ is bipartite. The weight $\prod_{v\in I}x_v\prod_{v\in J}x_v$ depends only on $I\cap J$ and $I\bigtriangleup J$. So, given these two sets, each component of $I\bigtriangleup J$ is distributed between $I$ and $J$ in its two possible ways with equal probability, independently of the other components. Hence twice the variance, which is $\E\bigl(\sum_{v\in I}w_v-\sum_{v\in J}w_v\bigr)^2$, is the sum over $S$ of $(w\cdot h_S)^2$ times the probability that $S$ is a component. For this one of the two classes of $S$ is in $I$ and the other in $J$, and the rest of both copies avoids $N[S]$. The probability is $2x(S)a_S^2$. This component switching is the method of Bencs \cite{Bencs}.
+\end{proof}
+
+\subsection{The bound}
+
+We retain in Lemma~\ref{copies} the single vertices, the edges, and the induced stars $S=\{i\}\cup T$ with centre $i$ and an independent set $T\subseteq N(i)$ of $|T|\ge2$ leaves. Their centre is unique. Write $a_{iT}$ for $a_{\{i\}\cup T}$. Vertices of activity zero may be deleted, so let $x>0$. For $z\in\R^V$ put $(Mz)_i=\sum_jM_{ij}z_j$ with
+\[
+ M_{ii}=1+x_i+\sum_{j\in N(i)}x_j\frac{a_{ij}}{a_i},\qquad M_{ij}=x_j\Bigl(1-\frac{a_{ij}}{a_i}\Bigr)\ (j\in N(i)),
+\]
+and $M_{ij}=0$ otherwise. The entries are nonnegative and row $i$ has the sum $H_i$. Let $\epsilon_i$ be the coordinate vectors. Then
+\begin{equation}\label{stars}
+ \sum_ix_iz_i\epsilon_i=\sum_ix_ia_i(Mz)_i\,\epsilon_i+\sum_{i,T}x_ix(T)a_{iT}\,z_i\Bigl(\epsilon_i-\sum_{j\in T}\epsilon_j\Bigr).
+\end{equation}
+To see this, compare the coefficients of $x_iz_i\epsilon_i$. On the right we get
+$a_i+x_ia_i+\sum_{j\in N(i)}x_ja_{ij}+\sum_Tx(T)a_{iT}$.
+These are the probabilities that $I\cap N[i]$ is empty, is $\{i\}$, is one neighbour, or is a set $T$ of at least two neighbours. Their sum is $1$. For $j\in N(i)$ the coefficient of $z_i\epsilon_j$ is $x_jx_i(a_j-a_{ij})$ from the first sum and $-x_i\sum_{T\ni j}x(T)a_{iT}$ from the second. They cancel. On the event that $I$ avoids $N[j]$ but meets $N[i]$, the set $I\cap N[i]$ is a nonempty independent set outside $N[j]$. Removing it, and adding $j$ to it, shows that $x_j(a_j-a_{ij})=\sum_{T\ni j}x(T)a_{iT}$.
+
+Take the scalar product of \eqref{stars} with $w$, and let $V_0$ be the part of the sum in Lemma~\ref{copies} that belongs to single vertices and stars. By the Cauchy--Schwarz inequality
+\[
+ \Bigl(\sum_ix_iz_iw_i\Bigr)^2\le V_0\Bigl(\sum_ix_i(Mz)_i^2+\sum_ix_iR_iz_i^2\Bigr),
+\]
+because $\sum_Tx(T)=R_i$. Bounding $(Mz)_i^2$ by $H_i\sum_jM_{ij}z_j^2$, the second factor is at most $\sum_ix_iL_i^*z_i^2$ with
+\begin{equation}\label{lstar}
+ L_i^*=R_i+H_iM_{ii}+\sum_{j\in N(i)}x_jH_j\Bigl(1-\frac{a_{ij}}{a_j}\Bigr).
+\end{equation}
+With $z_i=w_i/L_i^*$ we get $V_0\ge\sum_ix_iw_i^2/L_i^*$. Finally $M_{ii}\le H_i$. Removing $I\cap N(i)$ on the event $A_j$ gives $a_j\le W_{ij}a_{ij}$. So $L_i^*\le L_i$, and adding the terms of the edges in Lemma~\ref{copies} proves the inequality of Theorem~\ref{claws}.
+
+\subsection{Equality}
+
+On a complete component with total activity $X$ all vertices have $a=1/(1+X)$, no stars occur, and Lemma~\ref{copies} consists of the vertices and edges that we kept, with $L_i=H_i^2$. So equality holds if every component of $G$ is complete or has $w=0$. Conversely, let equality hold.
+
+If $i,j,k$ is an induced path, then $\{k\}$ witnesses $a_{ij}<a_i$. So $M_{ii}<H_i$ and $L_i^*<L_i$, and equality forces $w_i=0$. In a connected graph a vertex that is not adjacent to all others starts such a path. So $w=0$ at all vertices that are not adjacent to their whole component. Let $i$ be adjacent to its whole component, and suppose that the component is not complete. Choose a neighbour $j$ of $i$ that is not adjacent to the whole component. Then $j,i,k$ is an induced path for some $k$. Hence $a_{ij}<a_j$ and $M_{ji}>0$, and always $M_{jj}>0$. Equality in the bound for $(Mz)_j^2$ requires $z_i=z_j=0$. So $w_i=0$.
+
+\subsection{Combining the two bounds}
+
+Both sides of the last claim of Theorem~\ref{claws} add over the components of $G$. On components without an induced claw use Theorem~\ref{f:unequal}, and on the others the bound just proved.
+
+\begin{example}\label{ex:star}
+The correction has the right order. Let $T$ be an independent set of at least three neighbours of $v$. Give $v$ a fixed activity $s>0$, the vertices of $T$ activity $t$, and all others activity zero. Then $\Var\one_{v\in I}=s(1+t)^{|T|}/(s+(1+t)^{|T|})^2$, and $\Var\one_{v\in I}\cdot L_v/s\to1$ as $t\to\infty$. So every denominator that is valid for all activities is at least $(1-o(1))L_v\sim t^{|T|}$ here.
+\end{example}
+
+For a bound that uses only the graph near an edge, the probability in Theorem~\ref{claws} can be replaced by the reciprocal of the partition function of the subgraph induced on $N[u]\cup N[v]$. This is smaller, and the equality cases are the same.
+
+\section{The size}\label{sec:size}
+
+\subsection{Maximum degree, mean and partition function}
+
+The function $d\mapsto\lambda/(1+(d+1)\lambda)^2$ is strictly decreasing, so Corollary~\ref{main} contains the theorem of Zhang and Xu.
+
+\begin{corollary}[{\cite[Theorem~1.3]{ZX}}]\label{maxdeg}
+Let $G$ have $n\ge1$ vertices and maximum degree $\Delta$, with common activity $\lambda>0$. Then
+$\Var|I|/n\ \ge\ \lambda/(1+(\Delta+1)\lambda)^2$,
+with equality if and only if $G$ is a disjoint union of copies of $K_{\Delta+1}$.
+\end{corollary}
+
+Write $s_v=\sum_{u\in N[v]}x_u=H_v-1$. For $x\geq0$ and $\theta\in\R$ let
+\[
+ \Lambda(\theta)=\log Z(G,e^\theta x)-\sum_{v\in P}\frac{x_v}{s_v}\log(1+e^\theta s_v).
+\]
+
+\begin{theorem}\label{ray}
+The function $\Lambda$ is convex. It is identically zero if every component of $G[P]$ is complete, and otherwise it is positive, strictly increasing and strictly convex, with $\Lambda(\theta)\to0$ as $\theta\to-\infty$. In particular
+\[
+  \E|I|\ \ge\ \sum_v\frac{x_v}{1+s_v},\qquad
+  \log Z\ \ge\ \sum_{v\in P}\frac{x_v}{s_v}\log(1+s_v),
+\]
+and in each case equality holds if and only if every component of $G[P]$ is complete.
+\end{theorem}
+\begin{proof}
+An independent set $S$ has weight proportional to $t^{|S|}$ along the ray $tx$. With $t=e^\theta$,
+\[
+ \Lambda'(\theta)=\E|I|-\sum_v\frac{tx_v}{1+ts_v},\qquad \Lambda''(\theta)=\Var|I|-\sum_v\frac{tx_v}{(1+ts_v)^2},
+\]
+taken at the activities $tx$. The last expression is the difference in Corollary~\ref{main}. It is identically zero if every component of $G[P]$ is complete and positive otherwise. Both $\Lambda$ and $\Lambda'$ tend to zero as $\theta\to-\infty$.
+\end{proof}
+
+The first bound is the theorem of Codex and Davis \cite{CD}, and this derivation is not independent of theirs, since it uses Proposition~\ref{squares}. At common activity the second becomes
+\[
+  Z\ \ge\ \prod_v\bigl(1+(d_v+1)\lambda\bigr)^{1/(d_v+1)},
+\]
+a theorem of Sah, Sawhney, Stoner and Zhao \cite[Theorem~1.7]{SSSZ}. That a bound
+on variances integrates to one on means and then to one on partition functions
+is well known, see \cite[Theorem~1.9]{DST}.
+
+\subsection{The largest sizes}
+
+Let $x>0$, let $\alpha\ge1$ be the largest size of an independent set, and let
+$c_k=\sum_{|S|=k}x(S)$, summed over independent sets.
+
+\begin{proposition}\label{high}
+Let every independent set of size $\alpha$ have the same score $C=\sum_{v\in S}w_v$. If $G$ is claw-free, or if $0<\max_vw_v^2\le2\min_vw_v^2$, then
+\[
+ \sum_{|S|=\alpha-1}x(S)\Bigl(C-\sum_{v\in S}w_v\Bigr)^2\ \ge\ c_\alpha\sum_v\frac{x_vw_v^2}{s_v^2}.
+\]
+\end{proposition}
+\begin{proof}
+Let $f(I)=\sum_{v\in I}w_v$ at activities $tx$ with $t\to\infty$. Then $\Pr(|I|=\alpha-1)=O(t^{-1})$ and $\Pr(|I|\le\alpha-2)=O(t^{-2})$. So
+\[
+ t\,\E(f(I)-C)^2\to\frac1{c_\alpha}\sum_{|S|=\alpha-1}x(S)\Bigl(C-\sum_{v\in S}w_v\Bigr)^2 ,
+\]
+and $(\E f(I)-C)^2=O(t^{-2})$. On the other side $t\sum_v\frac{tx_vw_v^2}{(1+ts_v)^2}\to\sum_v\frac{x_vw_v^2}{s_v^2}$. Apply Theorem~\ref{f:unequal} or~\ref{ratio}.
+\end{proof}
+If the maximum sets have different scores, the limiting variance is positive and this argument gives nothing. Vertices with $w_v=0$ can be deleted before $\alpha$ is computed.
+
+For the size the hypothesis on scores holds on every graph, and there the equality cases can be determined.
+
+\begin{theorem}\label{top}
+We have
+\[
+  \frac{c_{\alpha-1}}{c_\alpha}\ \ge\ \sum_v\frac{x_v}{s_v^2},
+\]
+with equality if and only if $G$ is a disjoint union of complete graphs. In particular, a graph
+with $n\ge1$ vertices and $i_k$ independent sets of size $k$ satisfies
+$i_{\alpha-1}/i_\alpha\ge\sum_v(d_v+1)^{-2}$, with the same equality cases.
+\end{theorem}
+\begin{proof}
+The inequality is Proposition~\ref{high} with $w=1$. If $G$ is a disjoint union of complete graphs with total activities
+$\sigma_1,\dots,\sigma_\alpha$, then $c_\alpha=\prod_l\sigma_l$ and both sides equal
+$\sum_l1/\sigma_l$. The limit does not preserve strict inequalities, so the converse needs an argument. It repeats the steps of Section~\ref{sec:order} but not the comparison of squares.
+
+Suppose that equality holds for some $(G,x)$ with $x>0$, where $G$ is not a disjoint union
+of complete graphs, and choose such an instance with the fewest vertices. Write
+\[
+  D=c_\alpha,\quad A=c_{\alpha-1},\quad r=\frac AD,\quad
+  \beta=\sum_v\frac{x_v}{s_v^2},\quad b_v=\frac1D\,\frac{\partial D}{\partial x_v}.
+\]
+\emph{Adjacent vertices $i,j$ have $N[i]\neq N[j]$.} Otherwise delete $j$ and give $i$ the activity $x_i+x_j$. This changes neither $D$ nor $A$ nor $\beta$. By the choice of $G$ the smaller graph is a disjoint union of complete graphs, and then so is $G$.
+
+\emph{Moves inside a clique.} Let $h\ne0$ be supported on a clique $Q$, with
+$\sum_vh_v=\sum_vh_vb_v=0$. Along $x\pm sh$ both $D$ and $A$ are affine and $D$ is constant, so
+$r$ is the average of $r_+$ and $r_-$. If some sum $u_v=\sum_{y\in N[v]}h_y$ were not zero, then
+$\beta$ would be smaller than the average of $\beta_+$ and $\beta_-$, and $r_\pm\ge\beta_\pm$ could not both
+hold. As in the proof of Proposition~\ref{reduction} it follows that $b_i\ne b_j$ for adjacent $i,j$, and that $b_i<b_j<b_k$ is impossible for a triangle $ijk$.
+
+\emph{Paths.} Suppose that $j$ is adjacent to $i$ and $k$, that $i$ and $k$ are not adjacent, and that $b_i<b_j<b_k$. Define
+$h$ and $G^+$ as in Lemma~\ref{f:edge}, with $b$ in place of $a$, and put $\eta=s^2h_ih_k/(x_ix_k)$. Let $D^+$ and $A^+$ be the sums $c_\alpha$ and
+$c_{\alpha-1}$ for $G^+$, with $\alpha=\alpha(G)$. The weights of an independent set of $G$ at $x\pm sh$ average to its weight at $x$, times $1+\eta$ if the set contains both $i$ and $k$. The sets that contain both are those that are not independent in $G^+$. Also $D_+=D_-$, because the linear coefficient of $D(x+sh)$ is $D\sum_vh_vb_v=0$. So the averages are
+\[
+  \overline D=D_+=D_-=(1+\eta)D-\eta D^+,\qquad \overline A=(1+\eta)A-\eta A^+ .
+\]
+Let $\beta^+$ belong to $G^+$. We have $A^+\ge\beta^+D^+$. This is trivial if $D^+=0$, and otherwise $\alpha$
+is also the largest size of an independent set of $G^+$ and the inequality already proved applies. Since $A=rD$, $r=\beta$ and $D^+\le D\le\overline D$,
+\[
+  \overline r-r=\frac{\overline A-r\,\overline D}{\overline D}
+  =\frac{\eta\,(rD^+-A^+)}{\overline D}\le\eta\,\frac{D^+}{\overline D}(\beta-\beta^+)\le\eta(\beta-\beta^+) .
+\]
+The estimate for the averaged sums in Lemma~\ref{f:edge}, with $g=1$ and $s_v$ in place of $H_v$, gives $\overline\beta-\beta>\eta(\beta-\beta^+)$. Hence $\overline r<\overline\beta$, which is
+impossible.
+
+So, as in Proposition~\ref{reduction}, the graph $G$ is bipartite. Let it have $n$ vertices. By K\"onig's theorem a maximum matching of $G$ has $n-\alpha$ edges. Its edges and the remaining
+single vertices partition the vertex set into $\alpha$ blocks, and every independent set of size $\alpha$
+has exactly one vertex in each block. For a block $C$ let $\mathcal F_C$ be the family of sets that arise from
+independent sets of size $\alpha$ by deleting their vertex in $C$. The families for different blocks are disjoint, since $C$ is the only block that a member
+of $\mathcal F_C$ misses. A given member arises from sets of total weight at most
+$x(C):=\sum_{v\in C}x_v$ times its own weight, so the total weight of $\mathcal F_C$ is at least $D/x(C)$. Therefore
+\[
+  r\ \ge\ \sum_C\frac1{x(C)}=\sum_C\sum_{v\in C}\frac{x_v}{x(C)^2}\ \ge\ \sum_v\frac{x_v}{s_v^2}=\beta ,
+\]
+because $C\subseteq N[v]$ for $v\in C$. Since $r=\beta$ and $x>0$, we have $N[v]=C$ whenever $v\in C$. So no edge joins
+different blocks, and $G$ is a disjoint union of complete graphs, a contradiction.
+\end{proof}
+
+\section{Matchings with one edge missing}\label{sec:matchings}
+
+For the line graph of a graph $G$ with activities $x_e>0$ on its edges, Proposition~\ref{high} becomes the following. Let $\nu\ge1$ be the matching number and let every matching with $\nu$ edges have score $C$. Then
+\begin{equation}\label{highm}
+  \sum_{|J|=\nu-1}x(J)\Bigl(C-\sum_{e\in J}w_e\Bigr)^2
+  \ \ge\ \Bigl(\sum_{|M|=\nu}x(M)\Bigr)\sum_e\frac{x_e w_e^2}{s_e^2},\qquad s_e=\sum_{f\cap e\ne\varnothing}x_f .
+\end{equation}
+With unit activities $s_e$ can be as large as $2D-1$, where $D$ is the maximum degree, so the right side loses a factor $D^2$ in the worst case. Theorem~\ref{deficit} loses only $5D$. One may always keep the larger bound.
+
+\begin{proof}[Proof of Theorem~\ref{deficit}]
+Write $c(J)=C-\sum_{e\in J}w_e$. We charge $w_e^2$ once for each pair of a perfect matching $M$ and an edge $e=uv$ to matchings $J$ with one edge less than a perfect one. Such a $J$ has two exposed vertices. Call it completable if they are adjacent, in which case the completion is unique.
+\begin{itemize}
+\item If $e\in M$, charge $w_e^2=c(M-e)^2$ to $M-e$.
+\item Otherwise let $ux,vy\in M$. If $xy$ is an edge, switch the four-cycle and obtain $M'=M-ux-vy+uv+xy$. Charge $w_e^2=c(M'-e)^2$ to $M'-e$. For a fixed receiving pair $(M',e)$ the inverse choices are the edges outside $M'$ at $u$ which, together with the edge at $v$ to the partner of their other endpoint, form such a four-cycle. Let $t$ be their number. There are equally many choices at $v$, by partnership.
+\item If $xy$ is not an edge, then $J=M-ux-vy+uv$ is not completable and $w_e=w_{ux}+w_{vy}-c(J)$. By the Cauchy--Schwarz inequality
+\[
+ w_e^2\le \tfrac52(w_{ux}^2+w_{vy}^2)+5c(J)^2 .
+\]
+Charge $\frac52w_{ux}^2$ to $M-ux$, $\frac52w_{vy}^2$ to $M-vy$ and $5c(J)^2$ to $J$.
+\end{itemize}
+Let $J$ be not completable, with exposed vertices $x,y$. An inverse is specified by a neighbour $u$ of $x$. Its partner $v$ in $J$ is forced, and $vy$ must be an edge. Hence at most $D$ charges of size $5c(J)^2$ arrive.
+
+Now consider a completable set $M'-e$. The first two cases charge $1+t$ times its squared deficit. In the last case the original matching must be $M'$ by uniqueness, and the edge outside $M'$ that was charged must touch one end of $e$. At each end the $t$ choices that give four-cycles are excluded. So the total coefficient is at most
+\[
+             1+t+\tfrac52(2D-2-2t)\le5D .
+\]
+Summing over all $J$ proves the bound. In $K_{D,D}$ with unit scores every matching with $D-1$ edges has a unique completion, so there are $Dp$ of them, against $D^2$ edges. So no factor of larger order than $1/D$ is possible.
+\end{proof}
+
+The proof does not divide by the probability that an edge occurs. Edges that belong to no perfect matching are counted as well. The constant $5$ has not been optimized.
+
+\paragraph{Vertex form.} Let $z_v$ be real numbers and $w_{uv}=z_u+z_v$. Then all perfect matchings have the same score. Write $\operatorname{pm}(H)$ for the number of perfect matchings of $H$, with $\operatorname{pm}(\varnothing)=1$. Theorem~\ref{deficit} gives
+\[
+ \sum_{\{x,y\}\subseteq V} \operatorname{pm}(G-x-y)(z_x+z_y)^2
+     \ \ge\ \frac{\operatorname{pm}(G)}{5D}\sum_{uv\in E}(z_u+z_v)^2 .
+\]
+In a bipartite graph change the signs on one side to obtain an inequality for differences of potentials, since the deletion of two vertices on one side leaves no perfect matching. For a graph with one edge the left side is exactly the squared score. Neither \eqref{highm} nor Theorem~\ref{deficit} counts the extensions of a prescribed matching to a Hamilton cycle.
+
+\section{The covariance matrix and local conditions}\label{f:sec:cons}
+
+\begin{proof}[Proof of Theorem~\ref{f:matrix}]
+Let $B>0$ and let $K$ be the compact convex set of all $\delta\ge0$ with $\sum_v\delta_v=B$. For each $w$ the condition
+$\sum_v\delta_vw_v^2\le\Var(\sum_{v\in I}w_v)$ defines a closed subset of $K$. By compactness it is enough to satisfy finitely many
+of these conditions, say for $w^1,\dots,w^n$ with variances $V_1,\dots,V_n$. If this is impossible, then the compact convex set of points
+$\bigl(\sum_v\delta_v(w^i_v)^2\bigr)_{i\le n}$ with $\delta\in K$ does not meet the closed convex set $\prod_i(-\infty,V_i]$. By separation there are $\lambda_i\ge0$ with
+\[
+  \sum_i\lambda_iV_i<\min_{\delta\in K}\sum_v\delta_v|\mathbf w_v|^2=B\min_v|\mathbf w_v|^2 ,\qquad \mathbf w_v=\bigl(\sqrt{\lambda_i}\,w^i_v\bigr)_{i\le n}.
+\]
+Hence $m=\min_v|\mathbf w_v|>0$. The vector-valued statistic $f(I)=\sum_{v\in I}\mathbf w_v/m$ satisfies \eqref{f:unit} with $e_v=\mathbf w_v/|\mathbf w_v|$. So
+$\sum_i\lambda_iV_i=m^2\Var f\ge m^2B$ by Theorem~\ref{f:main}, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{f:local}
+Let $W$ be a set of vertices and suppose that \eqref{f:unit} holds for all $v\in W$, with no condition on the other
+vertices. Then $\Var f(I)\ge\sum x_v/H_v^2$, where the sum is over the $v$ with $N[v]\subseteq W$.
+\end{proposition}
+\begin{proof}
+Condition on $J=I\setminus W$. The rest of $I$ is a random independent set, with the same activities, of the graph induced on the vertices of $W$ without neighbours in $J$. By
+Theorem~\ref{f:main} the conditional variance of $f$ is at least the sum $B$ of this smaller graph. All $v$ with $N[v]\subseteq W$ are vertices of
+this graph, and their values $H_v$ are not larger than in $G$. Average over $J$ and use $\Var f\ge\E[\Var(f\mid J)]$.
+\end{proof}
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+Does \eqref{S} hold on every graph? It would give Theorem~\ref{ratio} without the reduction to bipartite graphs. The proof above uses that the neighbours of a vertex are independent.
+\end{question}
+
+\begin{question}
+For $R>2$ let $\kappa(R)$ be the largest constant such that $\Var f\ge\kappa(R)\sum_vx_vw_v^2/H_v^2$ on all graphs, for all activities and all scores with $\max w_v^2\le R\min w_v^2$. What is $\kappa(R)$? The family in the proof of Theorem~\ref{ratio} gives $\kappa(R)\le4(R-1)/R^2$.
+\end{question}
+
+\begin{question}
+Is it true on every graph and for all scores that
+\[
+ \Var\Bigl(\sum_{v\in I}w_v\Bigr)\ \ge\ \sum_v\frac{x_vw_v^2}{H_v^2+\sum_{T}x(T)}\ ,
+\]
+where $T$ runs over the independent sets of at least three neighbours of $v$? Only claws centred at $v$ would enter. This contains the claw-free theorem and improves $L_v$ everywhere, and by Example~\ref{ex:star} the coefficient of the last sum cannot be lowered. Random searches on connected graphs with four to eight vertices found no counterexample.
+\end{question}
+
+\begin{question}
+What is the best constant in place of $5$ in Theorem~\ref{deficit}?
+\end{question}
+
+\section{What is verified}\label{sec:lean}
+
+The statements in the first part of the table have Lean proofs in the repository \url{https://github.com/Sinity/independent-sets}, from the definition of the model as a finite sum over independent sets. They use Lean 4.37.1 and Mathlib revision \lean{58f6e1abecd1}, and the reported axioms are \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Declarations without a prefix are in the namespace \lean{HardCore}. The proofs for claws and for convexity along rays are newer than the public release and come with this paper.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.12}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.67\textwidth}@{}}
+\toprule
+Statement & Lean declarations\\
+\midrule
+Theorem~\ref{f:main} & \lean{variance_statistic_lower_bound}, \lean{variance_statistic_eq_iff}\\
+Corollary~\ref{main} & \lean{variance_lower_bound}, \lean{variance_eq_iff}, \lean{variance_degree_lower_bound}, \lean{variance_degree_eq_iff}\\
+Corollary~\ref{f:examples} & \lean{variance_score_unit_lower_bound}, \lean{variance_score_unit_eq_iff}, \lean{variance_covered_lower_bound}, \lean{variance_covered_eq_iff}\\
+Theorem~\ref{f:unequal}(a) & \lean{variance_unequal_iff}, \lean{variance_unequal_of_cliques}\\
+Theorem~\ref{f:unequal}(b), equality & \lean{clawFree_iff_variance}, \lean{variance_clawFree_lower_bound}, \lean{claw_counterexample}, \lean{variance_clawFree_eq_iff}\\
+Theorem~\ref{claws} & \lean{variance_corrected_lower_bound}, \lean{variance_corrected_eq_iff}, \lean{variance_allGraphs_lower_bound}, \lean{variance_allGraphs_eq_iff}, \lean{scoreDenominator_of_clawFree}\\
+Example~\ref{ex:star} & \lean{star_center_variance}, \lean{corrected_sharp_at_claw}\\
+Inequality \eqref{matching} & \lean{variance_matching_lower_bound}, \lean{closedSum_lineGraph}\\
+Theorem~\ref{f:matrix} & \lean{covariance_diagonal_lower_bound}\\
+Proposition~\ref{f:rho}: first bound, and second bound for sums and for the size & \lean{variance_insertion_lower_bound}, \lean{variance_score_lower_bound}, \lean{variance_marginal_lower_bound}\\
+Proposition~\ref{f:local} & \lean{variance_local_lower_bound}\\
+Corollary~\ref{maxdeg} & \lean{variance_fraction_maxDegree}\\
+Theorem~\ref{ray} & \lean{logRay_convex}, \lean{logRay_strict_iff}, \lean{logRay_zero_iff}, \lean{logRay_curvature}, \lean{gap_strictMono}, \lean{mean_lower_bound}, \lean{mean_eq_iff}, \lean{mean_degree_lower_bound}, \lean{log_partition_lower_bound}, \lean{log_partition_eq_iff}, \lean{log_partition_degree_lower_bound}\\
+Theorem~\ref{top} & \lean{top_sizes_lower_bound}, \lean{top_sizes_eq_iff}, \lean{top_sizes_count_lower_bound}, \lean{top_sizes_count_eq_iff}\\
+Inequality \eqref{score} & \lean{DaviesKangOccupancy.var_lower}\\
+Proposition~\ref{squares}, Lemma~\ref{scalar} & \lean{DaviesKangOccupancy.squares_comparison}, \lean{DaviesKangOccupancy.scalar_estimate}\\
+\midrule
+Theorems~\ref{ratio} and~\ref{bip} & written proof. Lemma~\ref{pair} uses \texttt{pair.py}\\
+Theorem~\ref{deficit}, Proposition~\ref{high} for scores, \eqref{highm}, vertex form & written proof\\
+Second bound of Proposition~\ref{f:rho} for general $f$, its matrix form, all numerical examples & written, examples checked in exact rational arithmetic\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first line of the table covers Theorem~\ref{ratio} when all $g_v$ are equal. In Theorem~\ref{ray} the limit at $-\infty$ and the monotonicity of $\Lambda$ are not separate Lean statements. The latter follows from the bound on the mean. The modules behind the last line of the first part are the work of Codex and Davis \cite{CDL}, used under the MIT license with two small changes to proofs for a newer Lean version.
+The formal proofs differ from the text in some places. The size bound was formalized separately before Theorem~\ref{f:main}. The bound for claws is derived there by switching only the stars that are kept, without Lemma~\ref{copies}. The inequality in Theorem~\ref{top} is obtained by differentiating at $1/t=0$, and the partition into blocks comes from Hall's theorem instead of K\"onig's.
+
+The programs beside this paper check the examples and test all statements on small graphs in exact arithmetic. Except for \texttt{pair.py} no proof depends on them. A second program, \texttt{replay.py}, repeats the computation of \texttt{pair.py} on a different grid.
+
+\provenance{AI systems developed the arguments, the formal proofs, the programs and the text under Sinity's direction. The test function method, the matrix $C$, Proposition~\ref{squares}, Lemma~\ref{scalar} and the plan of ordering a minimal counterexample are due to OpenAI Codex and Cinna Davis \cite{CD,CDL}. Appendices~\ref{app:squares} and~\ref{app:scalar} follow their text, with some changes of notation and of detail. There has been no independent human review, and we make no claim of priority. This paper replaces \emph{A degree-sequence lower bound for hard-core variance}, \emph{Variance bounds for statistics of a random independent set} and \emph{Score deficits of near-perfect matchings}. Theorems~\ref{ratio}, \ref{claws} and~\ref{bip} are new here. The ratio theorem answers a question of the second of these papers. Text licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The license notice for the material adapted from \cite{CDL} is at the end.}
+
+\appendix
+\section{Two payments}\label{app:pair}
+
+This appendix proves Lemma~\ref{pair}. Write $l=\log z$ and $m=\log z'$. By expansion
+\[
+ D=z+bu+u^2\lambda,\qquad \lambda=\frac{(1-ab)z'}{1-a^2zz'},\qquad D\ge\max(z,z',b).
+\]
+Let $\psi=\ell/(1-e^{-\ell})$ and $p=\ell/y$, so that $\psi=bp\ge1$ and $0<p\le1$, and put
+\[
+ J=(1-\eta)\psi-\tfrac38(1-p)\min\Bigl(1,\frac bz\Bigr),\qquad C=\frac{3(1+l)b}{4J}.
+\]
+Since $\eta\psi=\frac7{32}p$ and $M\ge\max(z,b)$, we have $bL_1/y\ge J\ge\psi-\frac38\ge\frac58$.
+
+For $s\ge0$ we have $\gamma(s)\ge2/(1+\frac34s)^2$, because $(2+s)(1+\frac34s)^2-2(1+s)^2=\frac58s^2+\frac9{16}s^3$, and $\gamma(s)\ge1/(1+s)$. Apply these to the first and to the second term of the lemma. Their sum is at least
+\[
+ \frac2{(z+uC)^2}+\frac1{z'\bigl(z'+8u'(1+m)M\bigr)}.
+\]
+The first term falls short of $2/M^2$ by at most $4(z+uC-M)_+/M^3$, by the tangent of $2/t^2$ at $M$. Also $z+uC-M\le u(C-b)-u^2\lambda$. It is therefore enough that
+\begin{equation}\label{box}
+ 4\,\frac{z'}M\Bigl(\frac{z'}M+8u'(1+m)\Bigr)\frac{\bigl(u(C-b)-u^2\lambda\bigr)_+}M\ <\ 1 .
+\end{equation}
+Only the case $C>b$ matters. Then $\ell\le\psi<\frac34(1+l)+\frac38$.
+
+\paragraph{Large $l$.} Let $l\ge24$. Then $b/z\le\exp(\frac98-\frac l4)<\frac12$, hence $ab<\frac12$ and $\lambda\ge z'/2$. Moreover $C/z\le2\exp(\frac98-\frac l4)$. For $\ell\ge l/2$ this follows from $J\ge\frac l2-\frac38$. For $\ell<l/2$ use $C/z\le\frac65(1+l)e^{-l/2}$ and the monotonicity of $(1+l)e^{-l/4}$. The quadratic in \eqref{box} is at most $C^2/(4\lambda)\le C^2/(2z')$, so the left side of \eqref{box} is at most
+\[
+ \frac{2(9+8\log M)C^2}{M^2}\ \le\ 8(9+8l)\exp\bigl(\tfrac94-\tfrac l2\bigr)\ <\ 1 .
+\]
+
+\paragraph{Large $m$.} Let $l<24$. Then $\ell<20$ and $C\le30e^{20}$. For $m\ge40$ the left side of \eqref{box} is at most $120(9+8m)e^{20-m}<1$.
+
+\paragraph{The remaining box.} Let $0\le l\le24$, $0\le\ell\le20$, $0\le m\le40$ and $0\le u\le1$. The program \texttt{pair.py} covers this box by subdivision, with integers in units of $2^{-60}$ and directed rounding. It uses no floating point numbers and visits $162{,}245$ boxes, including the ones that it divides. The bounds on a box are as follows.
+\begin{itemize}
+\item For $0\le t\le40$ the value of $\exp(t/64)$ lies between the Taylor sum of degree $18$ and this sum plus twice the term of degree $19$. The result is squared six times.
+\item The function $\psi$ increases and $p$ decreases in $\ell$. The lower bound for $J$ uses the lower values of $\psi$, $1-\eta$ and $p$ and the upper value of $\min(1,b/z)$. This gives an upper bound for $(C-b)_+$.
+\item With $\sigma=1-u=az$, the lower bound for $\lambda$ uses the upper value of $\sigma b/z$ and the lower value of $\sigma^2z'/z$. Boxes on which $a\max(z',b)<1$ is impossible are dropped. The lower bound for $M$ is the maximum of $z+bu+u^2\lambda$, $b$ and $z'$ at the lower endpoints, and $u'\le1-\sigma z'/z$ at the endpoints that give the largest value.
+\item The quadratic $u(C-b)-u^2\lambda$ is bounded by its value at the nearer endpoint or at its vertex, and $z'/M$ by $1$ or by the quotient of the endpoints. Then \eqref{box} is compared after clearing denominators. If it is not certified, the box is halved.
+\end{itemize}
+This finishes the proof of Lemma~\ref{pair}. \qed
+
+\section{The comparison of squares}\label{app:squares}
+
+This appendix proves Proposition~\ref{squares}, following \cite{CD}. We use Latin indices and write $q_i=1/H_i$ and $p_i=\Pr(i\in I)=x_ia_i$. An isolated
+vertex has $a_i=q_i=1/(1+x_i)$ and contributes equally to both sides. Deleting it affects no other
+vertex, so we assume that every vertex has a neighbour. We must show that
+\begin{equation}\label{goal}
+  \sum_{j\in W}x_j(q_j^2-a_j^2)\le\sum_{i\in U}x_i(a_i^2-q_i^2).
+\end{equation}
+Throughout, $i$ denotes a vertex of $U$ and $j$ a vertex of $W$. Logarithms are natural, and
+$r_+=\max(r,0)$.
+
+\subsection{An estimate at each vertex of \texorpdfstring{$U$}{U}}
+
+For $i\in U$ let $L_i=|I\cap N(i)|$ and
+\[
+  R_i=\frac{a_i}{q_i}-1,\qquad m_i=\E[(L_i-1)_+],\qquad h_i=1+\log\frac1{a_i}-\frac{p_i}2 ,
+\]
+and for $j\in N(i)$ let
+\[
+  \beta_{ij}=x_j(a_i-a_j)>0,\qquad \rho_{ij}=\bigl(1-(1+x_j)a_i-p_i\bigr)_+ .
+\]
+
+\begin{lemma}\label{local}
+For every $i\in U$,
+\[
+  \sum_{j\in N(i)}\beta_{ij}=R_i-m_i,\qquad \sum_{j\in N(i)}p_j\rho_{ij}\le2m_i .
+\]
+In particular $R_i>0$.
+\end{lemma}
+
+\begin{proof}
+We have $R_i+1=a_i(1+x_i+\sum_{j\in N(i)}x_j)$ and $x_ja_j=p_j$, so
+\[
+  \sum_{j\in N(i)}\beta_{ij}=R_i+1-a_i-p_i-\E L_i .
+\]
+No neighbour of $i$ is selected exactly when $A_i$ occurs or $i\in I$, so
+$\Pr(L_i=0)=a_i+p_i$. Hence $m_i=\E L_i-\Pr(L_i\ge1)=\E L_i-1+a_i+p_i$, and the
+identity follows. The left side is positive since $i$ has a neighbour, so $R_i>0$.
+
+For the second claim, order independent sets by $S\preceq S'$ if
+$S\cap W\subseteq S'\cap W$ and $S\cap U\supseteq S'\cap U$. The join of $S$ and
+$S'$ has the union of the parts in $W$ and the intersection of the parts in $U$, and for the
+meet these are exchanged. Both are independent sets, so we have a distributive lattice. The product of the
+weights of the join and the meet equals the product of the weights of $S$ and $S'$. By the inequality of
+Fortuin, Kasteleyn and Ginibre \cite{FKG}, increasing functions are nonnegatively correlated. Let $j\in N(i)$ and let $E$ be the event that some
+neighbour of $i$ other than $j$ is selected. Both $\{j\in I\}$ and $E$ are increasing. So
+\[
+  \Pr(E\mid j\in I)\ge\Pr(E)\ge\Pr(L_i\ge1)-p_j=1-a_i-p_i-x_ja_j\ge1-(1+x_j)a_i-p_i ,
+\]
+where the last step uses $a_j<a_i$. Thus $p_j\rho_{ij}\le\Pr(j\in I,\,L_i\ge2)$. Summing
+over $j\in N(i)$ gives at most $\E[L_i\one_{L_i\ge2}]\le2m_i$.
+\end{proof}
+
+\subsection{The entropy of covered neighbourhoods}
+
+For $j\in W$ let $T_j=I\cap N(j)$ and $\ell_j=\log(1+x_j)$.
+
+\begin{lemma}\label{entropy}
+For all numbers $b_i\ge0$ on $U$,
+\[
+  \sum_{j\in W}\ell_j\,\E\Bigl[\one_{T_j\ne\varnothing}\min_{i\in T_j}b_i\Bigr]
+  \le\sum_{i\in U}b_ip_ih_i .
+\]
+\end{lemma}
+
+\begin{proof}
+Suppose first that $b$ is the indicator of a set $D\subseteq U$. The
+integrand is then $1$ if $\varnothing\ne T_j\subseteq D$, and otherwise $0$. Let $S=I\cap U$. Summing the weights over
+the choices in $W$ shows that $\Pr(S)$ is proportional to
+\[
+  \prod_{i\in S}x_i\prod_{j:\,T_j=\varnothing}(1+x_j)\ \propto\
+  \prod_{i\in S}x_i\,\exp\Bigl(-\sum_{j:\,T_j\ne\varnothing}\ell_j\Bigr).
+\]
+Condition on $S\setminus D$. The indices $j$ for which $T_j$ meets $S\setminus D$ contribute a
+constant factor. After dropping it, the conditional weight of $S\cap D$ is
+\[
+  \omega(S\cap D)=\prod_{i\in S\cap D}x_i\,\exp\Bigl(-\sum_{j:\,\varnothing\ne T_j\subseteq D}\ell_j\Bigr).
+\]
+The empty choice has weight $1$, so the logarithm of the sum of these weights is nonnegative. This logarithm is
+the conditional entropy of $S\cap D$ plus the conditional mean of $\log\omega(S\cap D)$. Averaging over
+$S\setminus D$ gives
+\[
+  \sum_{j\in W}\ell_j\Pr(\varnothing\ne T_j\subseteq D)
+  \le H(S\cap D\mid S\setminus D)+\sum_{i\in D}p_i\log x_i .
+\]
+By the chain rule the conditional entropy is at most the sum of the entropies of the indicators $\one_{i\in I}$ for $i\in D$.
+Finally $-p_i\log p_i+p_i\log x_i=p_i\log(1/a_i)$, and
+\[
+  -(1-p)\log(1-p)=p-\sum_{n\ge2}\frac{p^n}{n(n-1)}\le p-\frac{p^2}2\qquad(0\le p<1).
+\]
+So each $i\in D$ contributes at most $p_ih_i$. This proves the lemma for indicators.
+For general $b$ apply it to $D_t=\{i:b_i\ge t\}$ and integrate over $t>0$, using
+$\min_{T}b=\int_0^\infty\one_{T\subseteq D_t}\,dt$ for nonempty $T$.
+\end{proof}
+
+\subsection{Neighbourhoods with two or more selections}
+
+Fix $j\in W$ and write
+\[
+  y=x_j,\quad a=a_j,\quad T=T_j,\quad \gamma=\Pr(T\ne\varnothing)=1-(1+y)a>0 .
+\]
+For $i\in N(j)$ let $d_i=a/a_i<1$. Inserting $i$ shows that
+$\Pr(T=\{i\})=x_i\Pr(A_i\cap A_j)$, so
+\[
+  \theta_i:=\frac{\Pr(T=\{i\})}{p_i}=\frac{\Pr(A_i\cap A_j)}{a_i}\le d_i<1,\qquad
+  \omega_i:=\frac1{1-\theta_i}\ge1 .
+\]
+Thus $\Pr(i\in T,\,|T|\ge2)=p_i/\omega_i$. Write $\br{g}=\E[g\,\one_{|T|\ge2}]$ and, when $|T|\ge2$,
+\[
+  \widehat B=1+\sum_{i\in T}(\omega_i-1),\qquad
+  \widehat Z=\sum_{i\in T}\frac{\omega_i}{a_i},\qquad
+  E=\widehat B-a\widehat Z .
+\]
+Since $(\omega_i-1)/\omega_i=\theta_i$,
+\begin{equation}\label{brackets}
+  \br{\widehat B}=\Pr(|T|\ge2)+\sum_{i\in N(j)}p_i\theta_i=\gamma,\qquad
+  \br{\widehat Z}=\sum_{i\in N(j)}\frac{p_i}{a_i}=\sum_{i\in N(j)}x_i .
+\end{equation}
+By the first identity, $\widehat B/\gamma$ is a probability density on the event $|T|\ge2$. Under the resulting
+law, $\gamma\widehat Z/\widehat B$ has mean $\sum_{i\in N(j)}x_i$. Let
+\[
+  Q=\frac1{1+y+\gamma\widehat Z/\widehat B}=\frac{\widehat B}{\widehat Z+(1+y)E},
+  \qquad\text{so that}\qquad Q-a=\frac{\gamma E}{\widehat Z+(1+y)E}.
+\]
+Since $s\mapsto(1+y+s)^{-2}$ is convex, Jensen's inequality gives
+\begin{equation}\label{jensen}
+  y(q_j^2-a^2)\le\br{\frac{y\widehat B}\gamma(Q^2-a^2)}=\br{yEQ(Q+a)} .
+\end{equation}
+
+We now bound the integrand in terms of any single $i\in T$. Since $\omega_k-1=\omega_k\theta_k$,
+\[
+  E=1-\sum_{k\in T}\omega_k(d_k-\theta_k)\le1-\omega_i(d_i-\theta_i)=\omega_i(1-d_i),
+\]
+and $\widehat Z\ge\omega_i/a_i$. Suppose $E>0$. Then $E/\widehat Z\le a_i(1-d_i)=a_i-a$. The
+function $s\mapsto(a+s)/(1+(1+y)s)$ is increasing for $s\ge0$ because
+$1-(1+y)a=\gamma>0$, and its value at $s=E/\widehat Z$ is $Q$. Hence
+\[
+  Q\le\frac{a_i}{1+t_i},\qquad t_i=(1+y)(a_i-a).
+\]
+With $\beta_{ij}=ya_i(1-d_i)$ we obtain, for every $i\in T$,
+\begin{equation}\label{each}
+  yEQ(Q+a)\le a_i\omega_i\,\beta_{ij}\Bigl(\frac1{(1+t_i)^2}+\frac{d_i}{1+t_i}\Bigr).
+\end{equation}
+If $E\le0$ this holds because the left side is not positive.
+
+\subsection{Conclusion}
+
+The following scalar estimate is proved in Appendix~\ref{app:scalar}. It is essential that its three
+coefficients do not depend on $y$ and $d$.
+
+\begin{lemma}[{\cite{CD}}]\label{scalar}
+Let $z\ge1$, $0\le p\le1-1/z$, $R>0$ and $h=1+\log z-p/2$. There are numbers $C,K,F\ge0$, depending
+only on $z,p,R$, such that
+\begin{equation}\label{scalar1}
+  CR+Kh\le1-\frac1{(1+R)^2},\qquad 2F\le C,
+\end{equation}
+and such that for all $y>0$ and $0<d<1$ with $(1+y)d\le z$,
+\begin{equation}\label{scalar2}
+  \beta\Bigl(\frac1{(1+t)^2}+\frac d{1+t}\Bigr)\le C\beta+K\ell+F\alpha\rho ,
+\end{equation}
+where
+\[
+  \ell=\log(1+y),\quad v=\frac z{1+y},\quad \beta=\frac{y(1-d)}z,\quad
+  \alpha=\frac{yd}z,\quad t=\frac{1-d}v,\quad \rho=\Bigl(1-\frac1v-p\Bigr)_+ .
+\]
+\end{lemma}
+
+For each $i\in U$ apply the lemma with $z=1/a_i$, $p=p_i$ and $R=R_i$. Here
+$p_i\le1-a_i$ since $a_i+p_i=\Pr(L_i=0)$, and $R_i>0$ by Lemma~\ref{local}. Let $C_i,K_i,F_i$ be the coefficients. For
+$j\in N(i)$ take $y=x_j$ and $d=a_j/a_i$. Then $(1+y)d\le z$ says that
+$(1+x_j)a_j\le1$, which holds since $a_j+p_j\le1$. The
+quantities $h,\beta,\alpha,t,\rho$ of the lemma are $h_i$, $\beta_{ij}$, $p_j$, $t_i$ and
+$\rho_{ij}$. Put
+\[
+  b_i=a_iK_i,\qquad f_{ij}=a_i(C_i\beta_{ij}+F_ip_j\rho_{ij}).
+\]
+By \eqref{each} and \eqref{scalar2}, $yEQ(Q+a)\le\omega_i(f_{ij}+\ell_jb_i)$ for every
+$i\in T$. Choose $i\in T$ with $b_i$ minimal and enlarge the nonnegative terms $\omega_if_{ij}$ and $(\omega_i-1)b_i$ to
+sums over $T$. This gives
+\[
+  yEQ(Q+a)\le\sum_{i\in T}\omega_if_{ij}+\ell_j\sum_{i\in T}(\omega_i-1)b_i+\ell_j\min_{i\in T}b_i .
+\]
+Now apply $\br{\cdot}$. The first sum gives $\sum_{i\in N(j)}p_if_{ij}$. The second gives
+\[
+  \ell_j\sum_{i\in N(j)}p_i\theta_ib_i=\ell_j\sum_{i\in N(j)}\Pr(T=\{i\})\,b_i ,
+\]
+which is exactly the contribution of the event $|T|=1$ that is missing from the third. With \eqref{jensen},
+\[
+  x_j(q_j^2-a_j^2)\le\sum_{i\in N(j)}p_if_{ij}
+  +\ell_j\,\E\Bigl[\one_{T_j\ne\varnothing}\min_{i\in T_j}b_i\Bigr].
+\]
+Sum over $j\in W$. By Lemmas~\ref{entropy} and~\ref{local}, then $2F_i\le C_i$ and \eqref{scalar1}, the right side is at most
+\begin{align*}
+  \sum_{i\in U}p_ia_i\bigl(C_i(R_i-m_i)+2F_im_i+K_ih_i\bigr)
+  &\le\sum_{i\in U}p_ia_i\Bigl(1-\frac1{(1+R_i)^2}\Bigr)\\
+  &=\sum_{i\in U}x_i(a_i^2-q_i^2),
+\end{align*}
+where the last step uses $p_i=x_ia_i$ and $1+R_i=a_i/q_i$. This is \eqref{goal}, which proves
+Proposition~\ref{squares}. \qed
+
+\section{The scalar estimate}\label{app:scalar}
+
+This appendix proves Lemma~\ref{scalar}, again following \cite{CD}. Note that $d\le v$, and that
+$h\ge\frac12$ since $p\le1$.
+
+\subsection{Logarithmic estimates}
+
+Let $\psi=\ell/(1-e^{-\ell})$. We claim that
+\begin{equation}\label{psi}
+  \psi\ge1,\qquad 4\psi-3(1+\ell)>\tfrac3{20},\qquad \psi-\ell+\log\psi\ge1 .
+\end{equation}
+The first inequality is immediate. Let $s=\ell/2$, so that $\psi=se^s/\sinh s=s+s\coth s$. In the
+power series of $\sinh^2s=\frac12(\cosh2s-1)$ the first term is $s^2$ and the ratio of
+successive coefficients of even powers is at most $\frac13$. Hence $\sinh^2s\le s^2/(1-s^2/3)$ for
+$s^2<3$, and $(s/\sinh s)^2\ge1-s^2/3$ for all $s>0$. Therefore
+$s\coth s=\sqrt{s^2+(s/\sinh s)^2}\ge\sqrt{1+2s^2/3}$ and
+\[
+  4\psi-3(1+\ell)=4s\coth s-2s-3\ge4\sqrt{1+\tfrac23s^2}-2s-3\ge\sqrt{10}-3>\tfrac3{20}.
+\]
+The middle step follows from
+$16(1+\frac23s^2)-(2s+\sqrt{10})^2=\frac{20}3\bigl(s-\frac3{\sqrt{10}}\bigr)^2\ge0$. For the last
+part of \eqref{psi}, $\psi-\ell+\log\psi=s\coth s+\log(s/\sinh s)$. This tends to $1$ as $s\to0$ and has derivative
+$1/s-s/\sinh^2s\ge0$.
+
+Now let
+\[
+  J=1+\frac{v-d}4\ge1,\qquad H=4\psi J-3h .
+\]
+We claim that
+\begin{equation}\label{H}
+  H>-\tfrac3{10},\qquad H\ge-\tfrac32\rho,\qquad
+  H<0\ \Longrightarrow\ v>1\text{ and }d>\tfrac7{10}.
+\end{equation}
+Since $z=v(1+y)$, we have $h=1+\ell+\log v-p/2$. If $v\le1$ then $h\le1+\ell$, and $H>0$ by
+\eqref{psi}. Let $v\ge1$ and put
+\[
+  N=(3+v)\psi-3(1+\ell+\log v),\qquad\text{so that}\qquad H=N+(1-d)\psi+\tfrac32p .
+\]
+For fixed $\ell$ the minimum of $v\psi-3\log v$ over $v>0$ is at $v=3/\psi$. With \eqref{psi},
+\[
+  N\ge3(\psi-\ell+\log\psi-\log3)\ge3(1-\log3)>-\tfrac3{10},
+\]
+because $\log3<\frac{11}{10}$. This gives the first claim in \eqref{H}. If $H<0$, then $v>1$ and
+$1-d\le(1-d)\psi<\frac3{10}$, which is the third claim. For the second claim, $\rho\ge1-1/v-p$ gives
+\[
+  H+\tfrac32\rho\ge N+\tfrac32\Bigl(1-\frac1v\Bigr).
+\]
+If $v\ge\frac54$, the right side exceeds $-\frac3{10}+\frac3{10}=0$. If
+$1\le v\le\frac54$, then by \eqref{psi} it exceeds
+\[
+  g(v)=\frac3{20}+(v-1)-3\log v+\frac32\Bigl(1-\frac1v\Bigr).
+\]
+Here $g'(v)=(2v^2-6v+3)/(2v^2)<0$ on this interval, and
+$g(\frac54)=\frac7{10}-3\log\frac54>0$ because $\log\frac54<\frac9{40}$. The two numerical bounds follow from
+partial sums of the exponential series. Through degree five it exceeds $3$ at $\frac{11}{10}$,
+and through degree two it exceeds $\frac54$ at $\frac9{40}$.
+
+\subsection{A rational upper bound}
+
+Let $\kappa=\frac34$ and $F=\frac15$ if $R<\frac12$, and let $\kappa=\frac{11}{16}$ and $F=0$ if
+$R\ge\frac12$. Put $\sigma=\kappa\beta h/\ell$. Since $\beta=ty/(1+y)=t\ell/\psi$, we also have
+$\sigma=\kappa th/\psi$. We show that
+\begin{equation}\label{rational}
+  \beta\Bigl(\frac1{(1+t)^2}+\frac d{1+t}\Bigr)\le\frac{2\beta}{(1+\sigma)^2}+F\alpha\rho .
+\end{equation}
+Since $1-d(1+t)=t(v-d)$ and $1-2r\le(1+r)^{-2}$ for $r\ge0$,
+\[
+  \frac1{(1+t)^2}+\frac d{1+t}=\frac{2\bigl(1-\frac12t(v-d)\bigr)}{(1+t)^2}
+  \le\frac2{(1+t)^2\bigl(1+\frac14t(v-d)\bigr)^2}\le\frac2{(1+tJ)^2}.
+\]
+It remains to compare $\sigma$ with $tJ$.
+
+If $H\ge0$, then $3h\le4\psi J$ and $\sigma\le\frac43\kappa tJ\le tJ$. This proves \eqref{rational}.
+
+If $H<0$ and $\kappa=\frac{11}{16}$, then by \eqref{H}
+$\frac{3h}{4\psi}<J+\frac3{40\psi}\le\frac{43}{40}J$. Hence
+$\sigma\le\frac43\cdot\frac{11}{16}\cdot\frac{43}{40}\,tJ=\frac{473}{480}\,tJ\le tJ$, and \eqref{rational} follows again.
+
+If $H<0$ and $\kappa=\frac34$, then $\sigma-tJ=-\frac{tH}{4\psi}\le\frac{3t\rho}{8\psi}$ by
+\eqref{H}. Moreover $t=(1-d)/v<\frac3{10}$ and $\beta/\alpha=(1-d)/d<\frac37$. The derivative of
+$2/(1+s)^2$ has absolute value at most $4$ for $s\ge0$. So replacing $tJ$ by $\sigma$
+costs at most
+\[
+  4\beta\cdot\frac{3t\rho}{8\psi}\le\frac32\cdot\frac37\cdot\frac3{10}\,\alpha\rho
+  =\frac{27}{140}\,\alpha\rho\le\frac15\,\alpha\rho=F\alpha\rho .
+\]
+This completes the proof of \eqref{rational}.
+
+\subsection{A tangent line}
+
+Let $f(s)=2s/(1+s)^2$ and
+\[
+  \tau=\min(1,\kappa R),\qquad C=\frac{2(1-\tau)}{(1+\tau)^3},\qquad
+  K=\frac{4\tau^2}{(1+\tau)^3\kappa h}.
+\]
+These and $F$ depend only on $z,p,R$. The function $f$ is concave on $[0,1]$ and decreasing on
+$[1,\infty)$. Its tangent at $\tau$ is $Cs+K\kappa h$, with slope $C\ge0$. The tangent therefore lies above $f$ on
+$[0,\infty)$, and $f(\sigma)\le C\sigma+K\kappa h$. Multiplying by $\ell/(\kappa h)$ gives
+\[
+  \frac{2\beta}{(1+\sigma)^2}\le C\beta+K\ell .
+\]
+With \eqref{rational} this proves \eqref{scalar2}.
+
+For $R<\frac12$ we have $\tau<\frac38$. Since $C$ decreases in $\tau$, it is at least
+$\frac{640}{1331}>\frac25=2F$. For $R\ge\frac12$ we have $F=0$. So $2F\le C$.
+
+Finally, let $\kappa R\le1$. Then $\tau=\kappa R$ and
+$CR+Kh=\frac1\kappa(C\tau+K\kappa h)=\frac1\kappa f(\tau)=\frac{2R}{(1+\kappa R)^2}$. The first part of \eqref{scalar1} reads
+\[
+  \frac{2R}{(1+\kappa R)^2}\le\frac{R(2+R)}{(1+R)^2},
+\]
+and it is equivalent to
+\[
+  \frac{(2+R)(1+\kappa R)^2-2(1+R)^2}R
+  =4\kappa-3+(2\kappa^2+2\kappa-2)R+\kappa^2R^2\ge0 .
+\]
+For $\kappa=\frac34$ all coefficients are nonnegative. For $\kappa=\frac{11}{16}$ the coefficients
+of $R$ and $R^2$ are positive and the value at $R=\frac12$ is $\frac{29}{1024}$, so the
+expression is positive for $R\ge\frac12$. If $\kappa R\ge1$, then $\kappa=\frac{11}{16}$, $C=0$ and
+$CR+Kh=\frac1{2\kappa}$. This does not depend on $R$, while the right side of \eqref{scalar1} increases with $R$. So the
+inequality follows from the case $\kappa R=1$. This proves Lemma~\ref{scalar}. \qed
+
+\begin{thebibliography}{9}
+\bibitem{Bencs} F.~Bencs, \emph{Christoffel--Darboux type identities for the independence polynomial}, Combin. Probab. Comput. \textbf{27} (2018), 716--724, \href{https://arxiv.org/abs/1409.2527}{arXiv:1409.2527}.
+\bibitem{CD} OpenAI Codex and C.~Davis, \emph{Davies--Kang occupancy conjecture}, 2026,
+  \url{https://itsdavis.com/solved-conjectures/results/davies-kang-occupancy/}. Text at revision
+  \href{https://github.com/1337isnot1337/solved-conjectures/tree/508bcd48849de29f36762492a40131491e15952a}{\texttt{508bcd4}}
+  of the repository \cite{CDL}.
+\bibitem{CDL} OpenAI Codex and C.~Davis, \emph{Solved conjectures}, Lean sources, 2026,
+  \url{https://github.com/1337isnot1337/solved-conjectures}, revision
+  \href{https://github.com/1337isnot1337/solved-conjectures/tree/7321bdbfad2d8114b73205d94ea99c337c31c0aa/lean/Conjectures/DaviesKangOccupancy}{\texttt{7321bdb}}.
+  See also \url{https://itsdavis.com/}.
+\bibitem{CN} OpenAI Codex and C.~Davis, \emph{Weighted covariance}, note in the repository \cite{CDL}, revision
+  \href{https://github.com/1337isnot1337/solved-conjectures/blob/a028ccae5b30ff9856db665d75b4ffc6b73d7c4d/research/davies-sandhu-tan-variance/WEIGHTED-COVARIANCE.md}{\texttt{a028cca}},
+  24 November 2026.
+\bibitem{DK} E.~Davies and R.~J. Kang, \emph{The hard-core model in graph theory},
+  \href{https://arxiv.org/abs/2501.03379v3}{arXiv:2501.03379v3}, 2026.
+\bibitem{DST} E.~Davies, J.~S. Sandhu and B.~Tan, \emph{On expectations and variances in the hard-core
+  model on bounded degree graphs}, \href{https://arxiv.org/abs/2505.13396v2}{arXiv:2505.13396v2}, 2025.
+\bibitem{FKG} C.~M. Fortuin, P.~W. Kasteleyn and J.~Ginibre, \emph{Correlation inequalities on some
+  partially ordered sets}, Comm. Math. Phys. \textbf{22} (1971), 89--103.
+\bibitem{SSSZ} A.~Sah, M.~Sawhney, D.~Stoner and Y.~Zhao, \emph{The number of independent sets in an
+  irregular graph}, J. Combin. Theory Ser. B \textbf{138} (2019), 172--195,
+  \href{https://arxiv.org/abs/1805.04021}{arXiv:1805.04021}.
+\bibitem{ZX} W.~Zhang and K.~Xu, \emph{On the variance fraction of the hard-core model on graphs with
+  bounded maximum degree}, \href{https://arxiv.org/abs/2604.01717v3}{arXiv:2604.01717v3}, 2026.
+\end{thebibliography}
+\section*{License for the material adapted from Codex and Davis}
+\begingroup\footnotesize
+MIT License
+
+Copyright (c) 2026 Repository contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+\endgroup
+\end{document}
