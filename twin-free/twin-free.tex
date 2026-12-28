@@ -314,7 +314,12 @@ this paper does not settle the triangle-free conjecture
 of~\cite[Conjecture 15]{CW}.
 
 \paragraph{Verification.}
-All theorems have written proofs. There is no Lean formalization.
+All theorems have written proofs. Lean also proves the order of growth in
+Theorem~\ref{cover}, in the file \texttt{lean/Twin.lean}. For every $k\ge4$ it
+constructs a finite twin-free graph with $\mis(G)=k$ and
+$\tau(G)\ge2^{\floor{k/2}-1}$. Every finite twin-free graph with $\mis(G)=k$ has
+a cover with at most $2306\cdot2^{\floor{k/2}}$ vertices. The other theorems are
+not formalized.
 The accompanying \href{https://github.com/Sinity/independent-sets/tree/main/twin-free}{source and checker}
 include a small enumeration of maximal independent sets. No theorem relies
 on those examples.
@@ -323,7 +328,8 @@ on those examples.
 \toprule
 Statement & Scope\\
 \midrule
-Theorem~\ref{cover} and Lemma~\ref{local} & Written proof only\\
+Theorem~\ref{cover} & Written proof, order of growth also in Lean\\
+Lemma~\ref{local} & Written proof only\\
 Theorem~\ref{colours} & Written proof only\\
 Theorem~\ref{chains} and equality description & Written proof only\\
 Theorems~\ref{boxes} and~\ref{products} & Written proof only\\

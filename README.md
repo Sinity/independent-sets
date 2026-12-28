@@ -67,11 +67,11 @@ AI systems developed the mathematical argument, formal proofs and text under Sin
 
 ## Small cliques and distinct open neighbourhoods
 
-[Preprint](twin-free-cliques/twin-free-cliques.pdf) · [LaTeX](twin-free-cliques/twin-free-cliques.tex) · [Finite checks](twin-free-cliques/check.py)
+[Preprint](twin-free-cliques/twin-free-cliques.pdf) · [LaTeX](twin-free-cliques/twin-free-cliques.tex) · [What Lean proves](twin-free-cliques/README.md) · [Finite checks](twin-free-cliques/check.py)
 
 For triangle-free graphs without isolates or equal open neighbourhoods, the number of maximal independent sets is at least ⌈n/2⌉ + 1. Even-order equality forces bipartiteness. This proves both parts of Cambie and Wagner’s Conjecture 15. For Question 23 the paper gives the logarithmic order for graphs excluding a four-clique or a five-clique. The latter uses recent Ramsey bounds. The general sharpness statement is conditional.
 
-AI systems developed and checked these written proofs under Sinity’s direction. No human peer review or Lean verification of this paper. Run `python3 twin-free-cliques/check.py` for small examples and intermediate identities. Build the paper with three pdfLaTeX runs in its directory (TeX Live 2025).
+[Lean](twin-free-cliques/Trace.lean) proves Conjecture 15 completely. For the four-clique case it proves both reductions, with two published estimates as [hypotheses](twin-free-cliques/README.md#what-lean-proves). The other results have written proofs. AI systems developed and checked all of this under Sinity’s direction. No human peer review. Run `python3 twin-free-cliques/check.py` for small examples and intermediate identities. Build the paper with three pdfLaTeX runs in its directory (TeX Live 2025).
 
 ## Score deficits of near-perfect matchings
 
