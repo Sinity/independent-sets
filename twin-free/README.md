@@ -17,6 +17,12 @@ For their [Question 23](https://arxiv.org/pdf/2211.04357v2#page=14), the paper a
 | Disjointness graphs of axis-parallel boxes in fixed dimension $b$ | Minimum $k$ has order $n^{1/(2b)}$. |
 | Cartesian products of connected factors of order $m$ each | Minimum $k$ grows exponentially in $m$. |
 
-The proofs are written, with no Lean formalization. Run `bash check.sh` here with Python 3 to enumerate the six examples on the last page. The program enumerates maximal cliques of the complement by the Bron–Kerbosch recursion and checks twin-freeness, independence and maximality. These examples illustrate the proofs. To build the PDF, run `pdflatex -halt-on-error twin-free.tex` three times with TeX Live.
+[Lean](lean/Twin.lean) proves the order of growth in Question 24. The results on Question 23 have written proofs. Run `bash check.sh` here with Python 3 to enumerate the six examples on the last page. The program enumerates maximal cliques of the complement by the Bron–Kerbosch recursion and checks twin-freeness, independence and maximality. These examples illustrate the proofs. To build the PDF, run `pdflatex -halt-on-error twin-free.tex` three times with TeX Live.
 
 OpenAI Codex agents developed the proofs, code and text under Sinity’s direction and performed a separate proof review. No independent human review or claim of priority. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the text and [Apache 2.0](../LICENSE) for the code.
+
+## Vertex covers in Lean
+
+For each k ≥ 4, `lower` constructs a finite twin-free graph with exactly k maximal independent sets whose minimum cover has size at least 2^(⌊k/2⌋ − 1). In the other direction `sharp` gives a cover of size at most 2306 · 2^⌊k/2⌋ in every finite twin-free graph with k maximal independent sets. These constants suffice for the order of growth. The theorem `sixty` gives the 60-vertex example with k = 15 and minimum cover 44.
+
+From the repository root run `lake exe cache get` and `lake env bash twin-free/lean/check.sh`. AI agents developed and checked this supplement under Sinity’s direction. No independent human review is claimed.
