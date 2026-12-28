@@ -23,9 +23,9 @@ Give each vertex $v$ of a finite graph an activity $x_v\ge0$ and draw an indepen
 
 Section 12 of the paper lists every declaration and its scope. In short:
 
-- **Lean:** steps of equal size, claw-free graphs, the corrected bound for all graphs, the matrix form, the size, the mean, the partition function and the two largest sizes, with their cases of equality. The files in [`lean/`](lean) are new with this paper. All others are in the [main project](../README.md) and in [`statistics`](../statistics).
+- **Lean:** steps of equal size, claw-free graphs, the corrected bound for all graphs, the size, the mean, the partition function and the two largest sizes, with their cases of equality. Also the diagonal lower bound for the covariance matrix (Theorem 1.8). The files in [`lean/`](lean) are new with this paper. All others are in the [main project](../README.md) and in [`statistics`](../statistics).
 - **Written proof with an integer interval computation:** the exact ratio two (Theorems 1.4 and 5.1). The computation is [`pair.py`](programs/pair.py).
-- **Written proof:** the score deficits of matchings (Theorem 1.7).
+- **Written proof:** the score deficits of matchings (Theorem 1.7), and for general $f$ the second bound of Proposition 2.2 with its matrix form.
 
 A separate AI session of the same model family read the proofs, compared the Lean statements with the text, rebuilt the Lean files from source and repeated the interval computation with a program of its own. There was no human review, and we make no claim of priority.
 
