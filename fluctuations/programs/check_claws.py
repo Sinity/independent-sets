@@ -1,4 +1,4 @@
-"""Exact rational check of the Lean statements, coded from their printed definitions. Run: python3 -I -B check.py"""
+"""Exact rational check of the Lean statements, coded from their printed definitions. Run: python3 -I -B check_claws.py"""
 from fractions import Fraction as F
 from itertools import combinations
 import random

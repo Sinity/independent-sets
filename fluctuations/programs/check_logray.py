@@ -1,4 +1,4 @@
-"""Independent exact tests for LogRay. Run with python3 -B check.py."""
+"""Independent exact tests for LogRay. Run with python3 -I -B check_logray.py."""
 from fractions import Fraction as Q
 from itertools import combinations, product
 from math import lcm, prod
