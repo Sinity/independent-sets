@@ -2,6 +2,8 @@
 
 **Sinity · 27 December 2026 · Research preprint**
 
+> This paper is now part of [*Fluctuations of random independent sets and matchings*](../fluctuations/README.md). The open question on the critical ratio is answered there: it is 2. The files in this folder stay in place, and the new paper uses their Lean proofs.
+
 [Paper (PDF)](statistics.pdf) · [LaTeX](statistics.tex) · Lean: [unit insertions](Statistics/Theorems.lean), [claw-free graphs](Statistics/ClawFree.lean) · [Exact examples](check_statistics.py)
 
 Give each vertex $v$ of a finite graph an activity $x_v\ge0$. Draw an independent set $I$ with probability proportional to the product of its activities. Let $s_v$ be the sum of the activities in the closed neighborhood of $v$. The [main paper](../README.md) of this repository proves
