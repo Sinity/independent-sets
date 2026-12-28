@@ -72,3 +72,11 @@ AI systems developed the mathematical argument, formal proofs and text under Sin
 For triangle-free graphs without isolates or equal open neighbourhoods, the number of maximal independent sets is at least ⌈n/2⌉ + 1. Even-order equality forces bipartiteness. This proves both parts of Cambie and Wagner’s Conjecture 15. For Question 23 the paper gives the logarithmic order for graphs excluding a four-clique or a five-clique. The latter uses recent Ramsey bounds. The general sharpness statement is conditional.
 
 AI systems developed and checked these written proofs under Sinity’s direction. No human peer review or Lean verification of this paper. Run `python3 twin-free-cliques/check.py` for small examples and intermediate identities. Build the paper with three pdfLaTeX runs in its directory (TeX Live 2025).
+
+## Score deficits of near-perfect matchings
+
+[Preprint](matching-scores/matching-scores.pdf) · [LaTeX](matching-scores/matching-scores.tex)
+
+When all perfect matchings have the same score, a switch on a four-cycle gives a bound for the sum of squared deficits one edge below perfection. Its dependence on maximum degree is optimal up to a constant. The weighted high-activity limit in Section 1 applies more generally when the score is constant on maximum matchings.
+
+AI systems developed and checked these written proofs under Sinity’s direction. No human peer review or Lean verification of this paper. Build with three pdfLaTeX runs in the paper directory using TeX Live 2025.
